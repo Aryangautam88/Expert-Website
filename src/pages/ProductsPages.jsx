@@ -1,3 +1,4 @@
+import { DragonArt, RuleExample } from './DragonSections';
 import React, { useState } from 'react';
 import { COMPARE_ROWS, EA_PRODUCTS } from '../data/siteData';
 import { NextPageBridge, PageHero } from './PageShared';
@@ -25,7 +26,7 @@ export function ProductDetailPage({ productId }) {
               </svg>
             </a>
             <a href="#backtesting" className="btn btn-ghost">
-              View 5-year backtest
+              View sample backtests
             </a>
           </>
         }
@@ -33,6 +34,13 @@ export function ProductDetailPage({ productId }) {
 
       <section className="sp-sec">
         <div className="wrap">
+          <div className="product-identity">
+            <DragonArt product={product} />
+            <div>
+              <h2 style={{ fontSize: 'clamp(24px, 2.6vw, 36px)' }}>{product.traits}</h2>
+              <p className="lede">{product.meaning}</p>
+            </div>
+          </div>
           <div className="sp-grid-2" style={{ alignItems: 'start' }}>
             <div className="sp-panel">
               <span className="chip">
@@ -52,13 +60,13 @@ export function ProductDetailPage({ productId }) {
               </ul>
             </div>
 
-            <div className="sp-panel dark">
+            <div className="sp-panel tinted">
               <div className="ui-row" style={{ marginBottom: 14 }}>
                 <div>
-                  <span className="eyebrow" style={{ color: '#9ed9b9' }}>
+                  <span className="eyebrow" style={{ color: 'var(--em2)' }}>
                     Interactive preset
                   </span>
-                  <h3 style={{ marginTop: 4, color: '#ffffff' }}>Risk profile &amp; parameters</h3>
+                  <h3 style={{ marginTop: 4, color: 'var(--fg)' }}>Risk profile &amp; sample performance</h3>
                 </div>
               </div>
               <div className="sp-tabs" role="tablist" aria-label={`${product.name} risk presets`}>
@@ -93,7 +101,7 @@ export function ProductDetailPage({ productId }) {
                   <b>{activePreset.pf}</b>
                 </div>
                 <div className="sp-preset-box">
-                  <span>Max Historical DD</span>
+                  <span>Sample max drawdown</span>
                   <b>{activePreset.dd}</b>
                 </div>
                 <div className="sp-preset-box">
@@ -106,6 +114,7 @@ export function ProductDetailPage({ productId }) {
         </div>
       </section>
 
+      <RuleExample key={product.id} productId={product.id} />
       <section className="sp-sec">
         <div className="wrap">
           <div className="sp-panel">
@@ -132,7 +141,7 @@ export function CompareEasPage() {
   const plans = [
     {
       badge: 'Ready Engine',
-      title: 'Gold Dragon or Trend Rider',
+      title: 'Gold Dragon or Jade Dragon',
       price: '$290',
       sub: 'One-time setup · MT4 or MT5',
       items: ['Full licensed .ex4 / .ex5 delivery', 'Conservative & Balanced .set presets', 'Hard drawdown & spread guards built-in', '1-on-1 VPS onboarding session'],
@@ -141,10 +150,10 @@ export function CompareEasPage() {
     },
     {
       badge: 'Most Popular · Bundle',
-      title: 'All 3 Engines + Prop Shield',
+      title: 'All three Dragons',
       price: '$540',
       sub: 'Complete suite + dual terminal license',
-      items: ['Gold Dragon + Trend Rider + Apex Shield', 'Funded evaluation risk profiles ready', 'Equinix LD4 VPS pre-install checklist', 'Priority Relationship Manager desk'],
+      items: ['Gold Dragon + Jade Dragon + Shadow Dragon', 'Funded evaluation risk profiles ready', 'Equinix LD4 VPS pre-install checklist', 'Priority Relationship Manager desk'],
       href: '#ea-03',
       cta: 'Explore EA Product 03',
       featured: true,
@@ -194,8 +203,8 @@ export function CompareEasPage() {
                 <tr>
                   <th>Specification</th>
                   <th>EA 01 · Gold Dragon</th>
-                  <th>EA 02 · Trend Rider</th>
-                  <th>EA 03 · Apex Shield</th>
+                  <th>EA 02 · Jade Dragon</th>
+                  <th>EA 03 · Shadow Dragon</th>
                 </tr>
               </thead>
               <tbody>
@@ -227,15 +236,15 @@ export function CompareEasPage() {
           <h2 style={{ marginBottom: 20, fontSize: 'clamp(24px, 3vw, 34px)' }}>Licensing &amp; onboarding options</h2>
           <div className="sp-grid-3">
             {plans.map((p) => (
-              <div key={p.title} className={`sp-panel${p.featured ? ' dark' : ''}`} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <span className="eyebrow" style={{ color: p.featured ? '#9ed9b9' : 'var(--dim)' }}>
+              <div key={p.title} className={`sp-panel${p.featured ? ' tinted' : ''}`} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <span className="eyebrow" style={{ color: p.featured ? 'var(--em2)' : 'var(--dim)' }}>
                   {p.badge}
                 </span>
-                <h3 style={{ color: p.featured ? '#ffffff' : 'var(--fg)' }}>{p.title}</h3>
+                <h3 style={{ color: 'var(--fg)' }}>{p.title}</h3>
                 <div style={{ fontFamily: 'var(--f-display)', fontSize: 38, fontWeight: 700, letterSpacing: '-0.03em' }}>
                   {p.price}
                 </div>
-                <p style={{ fontSize: 13.5, color: p.featured ? '#b8d9c7' : 'var(--muted)' }}>{p.sub}</p>
+                <p style={{ fontSize: 13.5, color: p.featured ? 'var(--muted)' : 'var(--muted)' }}>{p.sub}</p>
                 <ul className="ticks" style={{ marginTop: 6, flex: 1 }}>
                   {p.items.map((item) => (
                     <li key={item}>{item}</li>

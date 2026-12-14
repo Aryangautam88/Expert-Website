@@ -1,0 +1,135 @@
+.page:not([data-page="home"]) {
+  --dim: #566b5f;
+  overflow-wrap: anywhere;
+}
+.phero {
+  padding-block: clamp(32px, 4vw, 64px) 20px;
+}
+.phero .wrap { grid-template-columns: minmax(0, 1fr); }
+.phero .lede { max-width: 66ch; }
+.sh-grid, .sh-split, .guide .wrap, .projection {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 30px);
+}
+.sh-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sh-panel, .projection {
+  --pad: clamp(20px, 2.5vw, 36px);
+  padding: var(--pad);
+  border: 1px solid var(--line-strong);
+  border-radius: 24px;
+  color: var(--fg);
+  background: var(--white);
+  box-shadow: 0 20px 48px -38px #174a3355;
+  overflow: hidden;
+  transition: transform .35s, box-shadow .35s;
+}
+.sh-grid .sh-panel:hover { transform: translateY(-4px); box-shadow: 0 24px 44px -28px #174a3338; }
+.sh-panel :is(h2, h3), .projection h3 {
+  color: var(--fg);
+  font-size: clamp(22px, 2.1vw, 31px);
+  line-height: 1.16;
+}
+.sh-panel p, .projection p, .guide p, .risk-notice p {
+  color: var(--muted);
+  margin-block: 14px;
+  line-height: 1.65;
+}
+.sh-panel > svg {
+  color: var(--em2);
+  background: var(--mint);
+  width: 52px;
+  height: 52px;
+  padding: 13px;
+  border-radius: 16px;
+  margin-bottom: 22px;
+}
+.sh-panel .btn { margin-top: 10px; }
+.sh-offer, .plan-price, .scenario { background: linear-gradient(125deg, #f8fcf9, #e5f4eb); }
+.sh-follow { margin-top: 26px; }
+.guide .wrap { align-items: start; gap: clamp(28px, 5vw, 84px); }
+.guide h2 { font-size: clamp(30px, 3.3vw, 50px); margin-top: 12px; }
+.sh-options { display: flex; gap: 8px; flex-wrap: wrap; margin-block: 18px; }
+.sh-options button {
+  padding: 9px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  color: var(--em1);
+  background: white;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.sh-options button:hover { border-color: var(--em2); }
+.sh-options button[aria-pressed=true] { background: var(--em2); color: white; }
+.plan-tabs button { padding: 12px 22px; font-size: 16px; }
+.plan-layout .sh-panel { animation: sh-arrive .4s ease; }
+.plan-price { display: flex; flex-direction: column; align-items: start; }
+.plan-price .btn { margin-top: auto; }
+.sh-amount {
+  font: 600 clamp(52px, 6vw, 84px)/1.1 var(--f-display);
+  color: var(--em2);
+  letter-spacing: -.045em;
+  margin: 26px 0 18px;
+}
+.sh-metrics div { display: flex; justify-content: space-between; gap: 12px; padding-block: 10px; border-bottom: 1px solid var(--line); }
+.sh-metrics dt { color: var(--muted); }
+.sh-metrics dd { color: var(--em1); font-weight: 700; font-variant-numeric: tabular-nums; }
+.projection { padding: 0; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); gap: 0; }
+.scenario, .forecast { padding: var(--pad); min-width: 0; }
+.scenario { border-right: 1px solid var(--line); }
+.scenario label { display: block; font-size: 14px; font-weight: 600; color: var(--em1); }
+.scenario input { display: block; width: 100%; min-width: 0; accent-color: var(--em2); }
+.scenario input[type=number] {
+  margin-top: 8px;
+  border-radius: 14px;
+  background: white;
+  border: 1px solid var(--line-strong);
+  padding: 12px 14px;
+  font: 600 22px var(--f-display);
+  color: var(--fg);
+}
+.scenario input[type=range] { margin: 24px 0; cursor: pointer; }
+.scenario-pair { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; margin-top: 24px; }
+.scenario .sh-options button { padding: 8px 12px; font-size: 13px; }
+.projection p { font-size: 13px; color: var(--muted); }
+
+html:has(.risk-notice[open]) { overflow: hidden; }
+.risk-notice {
+  width: min(510px, calc(100% - 28px));
+  max-height: 92dvh;
+  margin: auto;
+  padding: clamp(22px, 4vw, 38px);
+  border: 1px solid #d5e8da;
+  border-radius: 28px;
+  background: radial-gradient(ellipse at top, #e2f5e8, white 55%);
+  color: var(--fg);
+  text-align: center;
+  box-shadow: 0 32px 100px #10271d40;
+  overscroll-behavior: contain;
+}
+.risk-notice[open] { animation: sh-arrive .4s ease; }
+.risk-notice::backdrop { background: #102a205c; backdrop-filter: blur(7px); }
+.notice-close { position: absolute; top: 14px; right: 14px; padding: 10px; border-radius: 50%; }
+.notice-mark { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 21px; margin: 4px auto 22px; background: var(--em2); color: white; box-shadow: 0 0 0 10px #1f6a470d, 0 12px 24px #174a3326; }
+.risk-notice h2 { font-size: clamp(30px, 4vw, 40px); margin-block: 12px; }
+.risk-notice .eyebrow { color: var(--em2); font-weight: 700; }
+.risk-notice p { font-size: 15px; }
+.risk-notice a { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 600; color: var(--em1); border-top: 1px solid var(--line-strong); padding: 12px 4px; }
+.risk-notice .btn { width: 100%; margin-top: 10px; }
+@keyframes sh-arrive { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
+@media (max-width: 980px) {
+  .projection { grid-template-columns: minmax(0, 1fr); }
+  .sh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scenario { border-right: none; }
+}
+@media (max-width: 740px) {
+  .sh-grid, .sh-split, .guide .wrap { grid-template-columns: minmax(0, 1fr); }
+  .plan-tabs button { font-size: 14px; padding: 9px 12px; }
+  .sh-panel .btn, .page:not([data-page=home]) .btn { white-space: normal; text-align: center; }
+  .projection { --pad: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page, .risk-notice[open], .plan-layout .sh-panel { animation: none; }
+  .sh-panel { transition: none; }
+}

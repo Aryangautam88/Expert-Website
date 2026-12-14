@@ -1,5 +1,7 @@
+import { ContactChannels } from './Features';
 import React, { useState } from 'react';
-import { NextPageBridge, PageHero } from './PageShared';
+import { HeroArt } from './HeroArt';
+import { PageHero } from './PageShared';
 
 export function RelationshipManagerPage({
   formData,
@@ -10,44 +12,33 @@ export function RelationshipManagerPage({
   onSubmit,
   onCopy,
 }) {
-  const specialists = [
-    {
-      name: 'Aarav Mehta',
-      role: 'Lead Quant Onboarding',
-      desk: 'Gold Dragon & Custom EA Architecture',
-      hours: 'Mon – Fri · 07:00 – 18:00 UTC',
-    },
-    {
-      name: 'Layla Al-Hashimi',
-      role: 'Senior Client Desk (Dubai)',
-      desk: 'Prop-Firm Setup, VPS & Account Sizing',
-      hours: 'Sun – Fri · 05:00 – 16:00 UTC',
-    },
+  const topics = [
+    ['Choose an advisor', 'EA Product 01 · Gold Dragon', 'Compare instruments, platforms and license options.'],
+    ['Plan a custom build', 'Custom EA Build', 'Describe the trade you want to automate and the conditions that should stop it.'],
+    ['Set up a VPS', 'VPS Onboarding', 'Ask about server location, hosting options and terminal capacity.'],
   ];
 
   return (
     <div className="page" data-page="relationship-manager">
       <PageHero
         group="Support"
-        current="Relationship Manager"
-        title="Dedicated desk for"
-        accent="every account."
-        lede="Speak directly with a Shenron onboarding engineer for EA recommendations, custom MQL4/MQL5 scoping, or live Equinix VPS setup."
+        current="Contact"
+        title="What are you"
+        accent="working on?"
+        lede="Pick a topic to start your message. You can review the details before opening your email app."
       />
 
       <section className="sp-sec">
         <div className="wrap">
-          <div className="sp-grid-2" style={{ marginBottom: 24 }}>
-            {specialists.map((sp) => (
-              <div key={sp.name} className="sp-panel dark">
-                <div className="ui-row">
-                  <span className="sp-pill win">Active Desk</span>
-                  <span style={{ fontSize: 12, color: '#9ed9b9' }}>{sp.hours}</span>
-                </div>
-                <h3 style={{ marginTop: 12, color: '#ffffff' }}>{sp.name}</h3>
-                <p style={{ marginTop: 4, color: '#6fdba3', fontWeight: 600, fontSize: 13.5 }}>{sp.role}</p>
-                <p style={{ marginTop: 8, fontSize: 14 }}>{sp.desk}</p>
-              </div>
+          <div className="topic-options" role="group" aria-label="Contact topic">
+            {topics.map(([title, topic, text]) => (
+              <button type="button" key={topic} aria-pressed={formData.interest === topic || (topic.startsWith('EA Product') && formData.interest.startsWith('EA Product'))}
+                onClick={() => {
+                  setSummaryText('');
+                  setFormData({ ...formData, interest: topic });
+                }}>
+                <strong>{title}</strong><span>{text}</span>
+              </button>
             ))}
           </div>
 
@@ -100,10 +91,10 @@ export function RelationshipManagerPage({
                       onChange={(e) => setFormData({ ...formData, interest: e.target.value })}
                     >
                       <option>EA Product 01 · Gold Dragon</option>
-                      <option>EA Product 02 · Trend Rider</option>
-                      <option>EA Product 03 · Apex Shield</option>
+                      <option>EA Product 02 · Jade Dragon</option>
+                      <option>EA Product 03 · Shadow Dragon</option>
                       <option>Custom EA Build</option>
-                      <option>Equinix VPS Onboarding</option>
+                      <option>VPS Onboarding</option>
                     </select>
                   </label>
                   <label className="full">
@@ -115,7 +106,7 @@ export function RelationshipManagerPage({
                     />
                   </label>
                   <button className="btn btn-gold full" type="submit">
-                    Generate briefing for manager{' '}
+                    Review my message{' '}
                     <svg>
                       <use href="#arr" />
                     </svg>
@@ -125,10 +116,11 @@ export function RelationshipManagerPage({
                 <div className="summary show">
                   <h3>Briefing ready to send</h3>
                   <p style={{ color: 'var(--muted)' }}>
-                    Copy your formatted request and send directly to your Relationship Manager via WhatsApp or shenronglobal.ae.
+                    Check your details and open the draft in your email app to send it to the support desk.
                   </p>
                   <pre>{summaryText}</pre>
                   <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                    <a className="btn btn-gold" href={`mailto:support@shenronglobal.ae?subject=${encodeURIComponent(formData.interest)}&body=${encodeURIComponent(summaryText)}`}>Open email draft</a>
                     <button className="btn btn-ink" type="button" onClick={onCopy}>
                       {copyLabel}
                     </button>
@@ -167,8 +159,8 @@ export function RelationshipManagerPage({
                   <path d="M12 7v5l3 2" />
                 </svg>
                 <div>
-                  <b>Response SLA</b>
-                  <span>Under 4 working hours</span>
+                  <b>Support email</b>
+                  <span>support@shenronglobal.ae</span>
                 </div>
               </div>
               <a
@@ -186,8 +178,8 @@ export function RelationshipManagerPage({
             </div>
           </div>
         </div>
-        <NextPageBridge small="Account access" label="Client Login Portal" href="#login" />
       </section>
+      <ContactChannels />
     </div>
   );
 }
@@ -219,34 +211,24 @@ export function AuthPage({ mode = 'login' }) {
         <div className="wrap">
           <div className="sp-auth-wrap">
             <div className="sp-auth-side">
-              <div>
-                <span className="sp-pill win">{isLogin ? 'Client Portal' : '2-Minute Onboarding'}</span>
-                <h1 style={{ fontSize: 'clamp(30px, 3.6vw, 46px)', marginTop: 18, color: '#ffffff' }}>
-                  {isLogin ? 'Welcome back to Shenron.' : 'Start automating your rules.'}
-                </h1>
-                <p style={{ marginTop: 14, color: '#cfe7d8', fontSize: 15, lineHeight: 1.6 }}>
-                  {isLogin
-                    ? 'Access licensed .ex4/.ex5 builds, download risk preset files, manage Equinix VPS slots, and connect with your Relationship Manager.'
-                    : 'Register your trader profile to request demo EA builds, test MetaTrader presets safely, and schedule onboarding with our Dubai desk.'}
-                </p>
-              </div>
-              <ul className="ticks" style={{ margin: 0 }}>
-                <li style={{ color: '#e6f5ec' }}>MT4 &amp; MT5 license key management</li>
-                <li style={{ color: '#e6f5ec' }}>Direct .set preset &amp; backtest downloads</li>
-                <li style={{ color: '#e6f5ec' }}>1-on-1 Relationship Manager access</li>
-              </ul>
+              <h1>
+                {isLogin ? 'Welcome back' : 'Create your'}{' '}
+                <span className="grad">{isLogin ? 'to Shenron.' : 'trader profile.'}</span>
+              </h1>
+              <p className="lede">This is a preview of the client portal. Use sample details to explore the form. For a license or help with MetaTrader, <a href="#contact">contact our team</a>.</p>
+              <HeroArt page="Client portal" />
             </div>
 
             <div className="sp-auth-card">
               {submitted ? (
                 <div className="sp-alert-ok">
                   <h3 style={{ marginBottom: 8 }}>
-                    {isLogin ? 'Portal Verification Dispatched' : 'Trader Profile Prepared'}
+                    {isLogin ? 'Sign-in preview' : 'Trader profile preview'}
                   </h3>
                   <p style={{ fontSize: 14, lineHeight: 1.55 }}>
                     {isLogin
-                      ? `Security verification link prepared for ${email || 'your account'}. Because this is a front-end preview portal, contact your Relationship Manager if you need immediate EA file delivery.`
-                      : `Profile created for ${name || 'Trader'} (${platform} · ${email}). Next step: connect with your Relationship Manager to activate your demo license.`}
+                      ? `You entered ${email}. No verification email was sent. Contact our team for account access.`
+                      : `Your sample profile for ${name} (${platform} · ${email}) is complete. Contact our team to request access.`}
                   </p>
                   <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
                     <a href="#relationship-manager" className="btn btn-gold">
@@ -260,7 +242,7 @@ export function AuthPage({ mode = 'login' }) {
               ) : (
                 <form onSubmit={handleAuthSubmit}>
                   <h2 style={{ fontSize: 28, marginBottom: 6 }}>
-                    {isLogin ? 'Sign in to client desk' : 'Create trader account'}
+                    {isLogin ? 'Sign in to the client portal' : 'Create trader account'}
                   </h2>
                   <p style={{ color: 'var(--muted)', fontSize: 14, marginBottom: 22 }}>
                     {isLogin ? 'Need access first? ' : 'Already have credentials? '}
@@ -337,7 +319,7 @@ export function AuthPage({ mode = 'login' }) {
                   </label>
 
                   <button type="submit" className="btn btn-gold" style={{ width: '100%', marginTop: 8 }}>
-                    {isLogin ? 'Sign in securely' : 'Create trader account'}{' '}
+                    {isLogin ? 'Preview sign-in' : 'Preview registration'}{' '}
                     <svg>
                       <use href="#arr" />
                     </svg>

@@ -1,7 +1,20 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import './Home.css';
 import './pages/Subpages.css';
+import './pages/StorePages.css';
+import { PageHero } from './pages/PageShared';
+import { PageGuide } from './pages/Guides';
+import RiskNotice from './pages/RiskNotice';
+import { ReturnCalculator } from './pages/Projection';
+import { Reviews } from './pages/Reviews';
+import { OurBots, PartnerSections, Community, RuleExample } from './pages/DragonSections';
+import './pages/Dragons.css';
+import './pages/Features.css';
+import './pages/Editorial.css';
+import { SiteFooter } from './pages/SiteFooter';
+import { HeroPanel } from './pages/Laptop';
+import { HomeCalculator, PlanSelector, StorePage } from './pages/StorePages';
 import {
   FAQ_ITEMS_EXPANDED,
   LEGACY_ALIASES,
@@ -22,7 +35,7 @@ import {
   TimeframesPage,
   VpsServicesPage,
 } from './pages/ToolsPages';
-import { TestimonialsPage, TutorialsPage } from './pages/ResourcesPages';
+import { TutorialsPage } from './pages/ResourcesPages';
 import { AuthPage, RelationshipManagerPage } from './pages/SupportAndAuthPages';
 
 const INITIAL_SWITCHES = [
@@ -38,110 +51,6 @@ const getHashRoute = () => {
   const h = LEGACY_ALIASES[raw] || raw;
   return VALID_PAGE_IDS.has(h) ? h : 'home';
 };
-
-function HeroPanel({ interactive = true }) {
-  return (
-    <div className="panel">
-      <div className="h2-grid">
-        <div className="h2-copy">
-          <span className="chip">
-            <i />
-            Expert Advisors for MT4 &amp; MT5
-          </span>
-          <h1>
-            <span className="ln">
-              <span>Automated trading,</span>
-            </span>
-            <span className="ln">
-              <span className="grad">radically disciplined.</span>
-            </span>
-          </h1>
-          <p className="lede">
-            Shenron turns your trading rules into an Expert Advisor that runs 24/5 on MetaTrader,
-            with hard risk limits coded into every single order.
-          </p>
-          <div className="row">
-            <a
-              href="#contact"
-              className={`btn btn-gold${interactive ? ' mag' : ''}`}
-              tabIndex={interactive ? undefined : -1}
-            >
-              Build my EA{' '}
-              <svg>
-                <use href="#arr" />
-              </svg>
-            </a>
-            <a
-              href="#advisors"
-              className="btn btn-ghost"
-              tabIndex={interactive ? undefined : -1}
-            >
-              Explore EAs
-            </a>
-          </div>
-          <div className="h2-stats">
-            <div>
-              <b>24/5</b>
-              <span>Runs on MetaTrader</span>
-            </div>
-            <div>
-              <b>3</b>
-              <span>EA products</span>
-            </div>
-            <div>
-              <b>5</b>
-              <span>Risk guards per order</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="h2-vis">
-          <div className="ui h2-c1">
-            <div className="ui-h">
-              Gold Dragon EA <span className="live">RUNNING</span>
-            </div>
-            <div className="ui-b">
-              <div className="ui-row">
-                <span className="ui-k">Symbol</span>
-                <span className="ui-v">XAUUSD · M15</span>
-              </div>
-              <div className="ui-row">
-                <span className="ui-k">Trading</span>
-                <span className="sw on" />
-              </div>
-              <div className="ui-row">
-                <span className="ui-k">News filter</span>
-                <span className="sw on" />
-              </div>
-            </div>
-          </div>
-
-          <div className="ui h2-c2">
-            <div className="ui-h">Risk today</div>
-            <div className="ui-b">
-              <div className="ui-row">
-                <span className="ui-k">Per trade</span>
-                <span className="ui-v">1.0%</span>
-              </div>
-              <div>
-                <div className="ui-row" style={{ marginBottom: 6 }}>
-                  <span className="ui-k">Daily cap used</span>
-                  <span className="ui-v">0.4 / 3%</span>
-                </div>
-                <div className="meterbar">
-                  <i style={{ width: '14%' }} />
-                </div>
-              </div>
-              <div className="logline">
-                <em>●</em> Spread guard passed
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 const TV_SYMBOLS = [
   { id: 'OANDA:XAUUSD', label: 'XAUUSD' },
@@ -174,8 +83,8 @@ const BOT_STAGES = [
     label: 'Execute & Trail',
     tag: 'Auto Management',
     title: 'Places SL/TP on entry & trails profit',
-    desc: 'Sends the order in ~11ms with hard Stop Loss and Take Profit attached, then shifts Stop Loss to break-even once +1R hits.',
-    facts: ['Speed: ~11ms fill', 'Reward ratio: 1 : 2.0', 'Trailing SL: Automatic'],
+    desc: 'In this example, sends the order with hard Stop Loss and Take Profit attached, then shifts Stop Loss to break-even once +1R hits.',
+    facts: ['Orders: Example settings', 'Reward ratio: 1 : 2.0', 'Trailing SL: Automatic'],
   },
 ];
 
@@ -217,7 +126,11 @@ function BotTradeDemo() {
   useEffect(() => {
     const host = tvWrapRef.current;
     if (!host) return;
-    host.innerHTML = '';
+    const container = document.createElement('div');
+    container.className = 'tradingview-widget-container';
+    const widget = document.createElement('div');
+    widget.className = 'tradingview-widget-container__widget';
+    container.appendChild(widget);
 
     const script = document.createElement('script');
     script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
@@ -228,11 +141,11 @@ function BotTradeDemo() {
       symbol: tvSymbol,
       interval: '15',
       timezone: 'Etc/UTC',
-      theme: 'dark',
+      theme: 'light',
       style: '1',
       locale: 'en',
-      backgroundColor: '#05150d',
-      gridColor: 'rgba(111, 219, 163, 0.08)',
+      backgroundColor: '#FFFFFF',
+      gridColor: 'rgba(31, 106, 71, 0.08)',
       hide_top_toolbar: true,
       hide_side_toolbar: true,
       allow_symbol_change: false,
@@ -242,10 +155,18 @@ function BotTradeDemo() {
       support_host: 'https://www.tradingview.com',
     });
 
-    host.appendChild(script);
-
+    // The embed replaces its own script. Keep its parent intact if a symbol
+    // changes while the download is in flight, and only load near the chart.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      host.appendChild(container);
+      container.appendChild(script);
+    }, { rootMargin: '450px' });
+    observer.observe(host);
     return () => {
-      host.innerHTML = '';
+      observer.disconnect();
+      container.remove();
     };
   }, [tvSymbol]);
 
@@ -262,13 +183,14 @@ function BotTradeDemo() {
       <div className="bot-head">
         <div className="bot-title">
           <span className="bot-live-dot" aria-hidden="true" />
-          <span className="bot-pair">Gold Dragon EA · {activeSymLabel} M15</span>
+          <span className="bot-pair">Market chart · {activeSymLabel} M15</span>
         </div>
         <div className="bot-syms" role="group" aria-label="Select live TradingView instrument">
           {TV_SYMBOLS.map((sym) => (
             <button
               key={sym.id}
               type="button"
+              aria-pressed={tvSymbol === sym.id}
               className={`bot-sym${tvSymbol === sym.id ? ' on' : ''}`}
               onClick={() => setTvSymbol(sym.id)}
             >
@@ -281,15 +203,9 @@ function BotTradeDemo() {
       {/* Live TradingView Embed Chart */}
       <div className="bot-tv-wrap">
         <div className="bot-tv-fallback" aria-hidden="true">
-          Connecting live {tvSymbol} feed from TradingView...
+          The {activeSymLabel} chart is loading. If it stays blank, open the TradingView link below.
         </div>
-        <div className="tradingview-widget-container" style={{ height: '100%', width: '100%' }}>
-          <div
-            ref={tvWrapRef}
-            className="tradingview-widget-container__widget"
-            style={{ height: '100%', width: '100%' }}
-          />
-        </div>
+        <div ref={tvWrapRef} className="tv-mount" />
       </div>
 
       <div className="bot-tv-attr-row">
@@ -299,7 +215,7 @@ function BotTradeDemo() {
           rel="noopener nofollow noreferrer"
           target="_blank"
         >
-          Live {activeSymLabel} feed by TradingView
+          View {activeSymLabel} on TradingView ↗
         </a>
       </div>
 
@@ -320,7 +236,7 @@ function BotTradeDemo() {
         ))}
       </div>
 
-      <div className="bot-insight" aria-live="polite">
+      <div className="bot-insight" key={step}>
         <div className="bot-insight-top">
           <h4>{active.title}</h4>
           <span className="bot-insight-tag">{active.tag}</span>
@@ -336,12 +252,48 @@ function BotTradeDemo() {
   );
 }
 
+function Questions() {
+  const [faqTab, setFaqTab] = useState('g');
+  return <>
+    <div className="ftabs" role="tablist">
+      {[
+        ['g', 'General'],
+        ['c', 'Custom builds'],
+        ['t', 'Technical'],
+        ['r', 'Risk'],
+      ].map(([k, label]) => (
+        <button
+          key={k}
+          role="tab"
+          aria-selected={faqTab === k}
+          onClick={() => setFaqTab(k)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+    <div>
+      {FAQ_ITEMS_EXPANDED.filter((item) => item.cat === faqTab).map((item, idx) => (
+        <details key={item.q} open={idx === 0}>
+          <summary>
+            {item.q}
+            <i />
+          </summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </>;
+}
+
 export default function Home() {
   const [page, setPage] = useState(getHashRoute);
   const [leaving, setLeaving] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openDrop, setOpenDrop] = useState(null);
   const navRef = useRef(null);
+  const [introDone, setIntroDone] = useState(false);
+  const afterZoom = useRef(null);
 
   // Risk calculator state
   const [instrument, setInstrument] = useState('XAUUSD');
@@ -350,8 +302,6 @@ export default function Home() {
   const [sl, setSl] = useState(30);
   const [switches, setSwitches] = useState(INITIAL_SWITCHES);
 
-  // FAQ state
-  const [faqTab, setFaqTab] = useState('g');
 
   // Contact form state
   const [formData, setFormData] = useState({
@@ -359,7 +309,7 @@ export default function Home() {
     email: '',
     wa: '',
     pf: 'MT5',
-    interest: 'Gold Dragon EA',
+    interest: 'EA Product 01 · Gold Dragon',
     msg: '',
   });
   const [summaryText, setSummaryText] = useState('');
@@ -385,10 +335,7 @@ export default function Home() {
   const lenisRef = useRef(null);
   const cringRef = useRef(null);
   const progRef = useRef(null);
-  const galleryRef = useRef(null);
   const deckRef = useRef(null);
-  const deckTextRef = useRef(null);
-  const deckCardsRef = useRef(null);
   const slSecRef = useRef(null);
   const slARef = useRef(null);
   const slBRef = useRef(null);
@@ -397,8 +344,6 @@ export default function Home() {
   const engRef = useRef(null);
   const etrackRef = useRef(null);
   const edotsRef = useRef(null);
-  const phasesRef = useRef(null);
-  const fanRef = useRef(null);
 
   const calcStats = useMemo(() => {
     const amt = (bal * rsk) / 100;
@@ -422,26 +367,45 @@ export default function Home() {
     };
   }, [bal, rsk, sl]);
 
-  // Close dropdown menus on outside click / Escape
+  // Discard the pinned portion of the page without moving the visible content.
+  useLayoutEffect(() => {
+    if (!introDone || afterZoom.current === null) return;
+    const position = afterZoom.current;
+    afterZoom.current = null;
+    window.scrollTo({ top: position, behavior: 'instant' });
+    lenisRef.current?.resize();
+    lenisRef.current?.reset();
+  }, [introDone]);
+
+  const backToTop = () => {
+    if (lenisRef.current) lenisRef.current.scrollTo(0, { force: true });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
   useEffect(() => {
-    const onDocDown = (e) => {
-      if (navRef.current && !navRef.current.contains(e.target)) {
-        setOpenDrop(null);
-      }
+    if (!openDrop && !menuOpen) return;
+    const dismiss = () => {
+      setOpenDrop(null);
+      setMenuOpen(false);
     };
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setOpenDrop(null);
-        setMenuOpen(false);
-      }
+    const outside = (event) => {
+      if (!navRef.current?.contains(event.target)) dismiss();
+      else if (!event.target.closest('.nav-item.open')) setOpenDrop(null);
     };
-    document.addEventListener('pointerdown', onDocDown);
-    document.addEventListener('keydown', onKeyDown);
+    const escape = (event) => {
+      if (event.key === 'Escape') dismiss();
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    document.addEventListener('keydown', escape);
+    window.addEventListener('scroll', dismiss, { passive: true });
     return () => {
-      document.removeEventListener('pointerdown', onDocDown);
-      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+      document.removeEventListener('keydown', escape);
+      window.removeEventListener('scroll', dismiss);
     };
-  }, []);
+  }, [openDrop, menuOpen]);
 
   // Hash navigation
   useEffect(() => {
@@ -450,15 +414,14 @@ export default function Home() {
       const next = getHashRoute();
       setOpenDrop(null);
       if (next === page) {
-        if (lenisRef.current) lenisRef.current.scrollTo(0);
-        else window.scrollTo({ top: 0, behavior: 'smooth' });
+        backToTop();
         return;
       }
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduce) {
         setPage(next);
         setMenuOpen(false);
-        window.scrollTo(0, 0);
+        window.scrollTo({ top: 0, behavior: "instant" });
         return;
       }
       if (busy) return;
@@ -466,10 +429,10 @@ export default function Home() {
       setLeaving(true);
       setTimeout(() => {
         setLeaving(false);
-        setPage(next);
+        setPage(getHashRoute());
         setMenuOpen(false);
         if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true, force: true });
-        window.scrollTo(0, 0);
+        window.scrollTo({ top: 0, behavior: "instant" });
         busy = false;
       }, 230);
     };
@@ -477,14 +440,14 @@ export default function Home() {
     return () => window.removeEventListener('hashchange', onHash);
   }, [page]);
 
-  // Lenis + scroll progress + deck + split + how + exact scenic zoom into laptop
+  // Lenis + scroll progress + split + how + exact scenic zoom into laptop
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const fine = window.matchMedia('(pointer:fine)').matches && !reduce;
 
     let rafId = 0;
     let lenis = null;
-    if (!reduce) {
+    if (fine) {
       try {
         lenis = new Lenis({ lerp: 0.085, smoothWheel: true });
         lenisRef.current = lenis;
@@ -597,6 +560,7 @@ export default function Home() {
       const H = stick ? stick.clientHeight : window.innerHeight;
 
       if (reduce) {
+        txt.inert = false;
         img.style.width = '';
         img.style.height = '';
         img.style.left = '';
@@ -610,6 +574,7 @@ export default function Home() {
         hero.style.opacity = '';
         hero.style.zIndex = '';
         hero.style.pointerEvents = '';
+        hero.inert = false;
         hero.style.removeProperty('--he');
         if (scHeroFillRef.current) {
           scHeroFillRef.current.style.opacity = '';
@@ -683,13 +648,22 @@ export default function Home() {
       const sw = SW * w;
       const sh = SH * h;
       const r = st.getBoundingClientRect();
-      const p = clamp(-r.top / (r.height - H));
+      const runway = r.height - H;
+      // The laptop is fully revealed once the last easing phase reaches 90%.
+      const approach = 0.62;
+      const reveal = 1 - approach;
+      if (runway > 0 && -r.top >= runway * (approach + reveal * 0.9)) {
+        afterZoom.current = Math.max(0, -r.top - runway);
+        setIntroDone(true);
+        return;
+      }
+      const p = clamp(-r.top / runway);
 
       const k = isPortrait
         ? Math.min((W * (isMobHero ? 0.8 : 0.72)) / sw, (H * 0.44) / sh)
         : Math.min((W * 0.5) / sw, (H * 0.5) / sh);
-      const zA = clamp(p / 0.62);
-      const zB = clamp((p - 0.62) / 0.38);
+      const zA = clamp(p / approach);
+      const zB = clamp((p - approach) / reveal);
       const e = eo(zB);
       const sA = 1 + (k - 1) * eio(zA);
       const sB = Math.max(W / sw, H / sh) * 1.02;
@@ -703,6 +677,7 @@ export default function Home() {
 
       txt.style.opacity = `${1 - clamp(p / 0.16)}`;
       txt.style.transform = `translateY(${-clamp(p / 0.16) * 30}px)`;
+      txt.inert = p > 0.1;
       txt.style.pointerEvents = p > 0.1 ? 'none' : '';
       if (scCueRef.current) scCueRef.current.style.opacity = `${1 - clamp(p / 0.08)}`;
       if (scShadeRef.current) scShadeRef.current.style.opacity = `${1 - clamp(p / 0.25)}`;
@@ -809,6 +784,7 @@ export default function Home() {
       hero.style.opacity = '1';
       hero.style.zIndex = p > 0.18 ? '5' : '3';
       hero.style.pointerEvents = zB > 0.9 ? 'auto' : 'none';
+      hero.inert = zB <= 0.9;
       hero.style.setProperty('--he', e.toFixed(3));
 
       const fillEl = scHeroFillRef.current;
@@ -893,6 +869,8 @@ export default function Home() {
       }
     };
 
+    const deck = deckRef.current;
+    const deckText = deck?.querySelector('.deck-text');
     const onScroll = () => {
       const H = window.innerHeight;
       const max = document.documentElement.scrollHeight - H;
@@ -903,34 +881,27 @@ export default function Home() {
       if (page === 'home') {
         updateScene();
 
-        if (
-          !reduce &&
-          deckRef.current &&
-          deckTextRef.current &&
-          deckCardsRef.current &&
-          isSticky(deckRef.current.firstElementChild)
-        ) {
-          const p = pinProg(deckRef.current, H);
-          deckTextRef.current.style.setProperty(
-            '--dx',
-            `${window.innerWidth * 0.6 - p * deckTextRef.current.scrollWidth}px`
-          );
-          const dcards = deckCardsRef.current.querySelectorAll('.dcard');
-          dcards.forEach((c, i) => {
-            const o = i - 1;
-            c.style.transform = `translateZ(${-Math.abs(o) * 80}px) rotateY(${
-              o * 28 - (p - 0.5) * 50
-            }deg) translateY(${Math.abs(o) * 20 - (p - 0.5) * 40 * (o ? 1 : -1)}px)`;
-          });
+        if (!reduce && deckText && isSticky(deck.firstElementChild)) {
+          const progress = pinProg(deck, H);
+          const offset = progress - 0.5;
+          const textX = window.innerWidth * 0.6 - progress * deckText.scrollWidth;
+          deckText.style.setProperty('--dx', `${textX}px`);
+          deck.style.setProperty('--turn', `${-50 * offset}deg`);
+          deck.style.setProperty('--lift', `${40 * offset}px`);
         }
 
-        if (!reduce && slSecRef.current && isSticky(slSecRef.current.firstElementChild)) {
-          const p = pinProg(slSecRef.current, H);
-          const span = window.innerWidth <= 1024 ? 4 : 22;
+        if (!reduce && slSecRef.current) {
+          const mobile = window.innerWidth <= 680;
+          const bounds = slSecRef.current.getBoundingClientRect();
+          const p = mobile ? clamp((H - bounds.top) / (H + bounds.height)) : pinProg(slSecRef.current, H);
+          const span = mobile ? 0 : window.innerWidth <= 1024 ? 4 : 22;
+          if (mobile) {
+            slSecRef.current.style.setProperty('--glide', `${(0.5 - p) * 14}vw`);
+          }
           slARef.current?.style.setProperty('--a', `${-p * span}vw`);
           slBRef.current?.style.setProperty('--b', `${p * span}vw`);
           slStarRef.current?.style.setProperty('--r', `${p * 270}deg`);
-          slStarRef.current?.style.setProperty('--s', `${1 + p * 1.6}`);
+          slStarRef.current?.style.setProperty('--s', `${mobile ? .8 + Math.sin(p * Math.PI) * .42 : 1 + p * 1.6}`);
         }
       }
 
@@ -979,6 +950,7 @@ export default function Home() {
       if (lenis) {
         lenis.off('scroll', onScroll);
         lenis.destroy();
+        lenisRef.current = null;
       }
       window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('pointerover', onPointerOver);
@@ -987,7 +959,7 @@ export default function Home() {
     };
   }, [page]);
 
-  // Page-level observers (counters, phases, fan, card glow, reveal)
+  // Page-level observers (card glow and reveal)
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const fine = window.matchMedia('(pointer:fine)').matches && !reduce;
@@ -1003,7 +975,12 @@ export default function Home() {
       { threshold: 0.12 }
     );
     if (!reduce) {
-      document.querySelectorAll('[data-r]').forEach((el, i) => {
+      const selectors = ['[data-r]'];
+      if (window.innerWidth <= 740) selectors.push('.collection .dragon-card');
+      if (!CSS.supports('animation-timeline: view()')) {
+        selectors.push('.sec > .wrap', '.sp-sec > .wrap', '.end-invite');
+      }
+      document.querySelectorAll(selectors.join(',')).forEach((el, i) => {
         if (el.getBoundingClientRect().top > window.innerHeight * 0.92) {
           el.classList.add('r-wait');
           requestAnimationFrame(() => el.classList.add('r-in'));
@@ -1012,47 +989,6 @@ export default function Home() {
         }
       });
     }
-
-    const cio = new IntersectionObserver(
-      (es) =>
-        es.forEach((en) => {
-          if (!en.isIntersecting) return;
-          const el = en.target;
-          const to = Number(el.dataset.count);
-          cio.unobserve(el);
-          if (reduce) {
-            el.textContent = String(to);
-            return;
-          }
-          const t0 = performance.now();
-          const tick = (t) => {
-            const p = Math.min(1, (t - t0) / 1400);
-            el.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3))));
-            if (p < 1) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        }),
-      { threshold: 0.5 }
-    );
-    document.querySelectorAll('[data-count]').forEach((el) => cio.observe(el));
-
-    const onIO = new IntersectionObserver(
-      (es) =>
-        es.forEach((en) => {
-          if (en.isIntersecting) {
-            const el = en.target;
-            if (el === phasesRef.current) {
-              [...el.children].forEach((c, i) => setTimeout(() => c.classList.add('on'), i * 280));
-            } else {
-              el.classList.add('open');
-            }
-            onIO.unobserve(el);
-          }
-        }),
-      { threshold: 0.4 }
-    );
-    if (phasesRef.current) onIO.observe(phasesRef.current);
-    if (fanRef.current) onIO.observe(fanRef.current);
 
     const cleanups = [];
     document.querySelectorAll('.card').forEach((c) => {
@@ -1107,8 +1043,6 @@ export default function Home() {
 
     return () => {
       io.disconnect();
-      cio.disconnect();
-      onIO.disconnect();
       cleanups.forEach((fn) => fn());
     };
   }, [page]);
@@ -1137,7 +1071,6 @@ export default function Home() {
     }
   };
 
-  const [year] = useState(() => new Date().getFullYear());
 
   return (
     <>
@@ -1170,6 +1103,7 @@ export default function Home() {
         </defs>
       </svg>
 
+      <RiskNotice />
       <header className={`nav${menuOpen ? ' open' : ''}`} id="nav" ref={navRef}>
         <div className="wrap">
           <div className="bar">
@@ -1178,6 +1112,7 @@ export default function Home() {
               className="logo"
               aria-label="Shenron Global home"
               onClick={() => {
+                if (page === 'home') backToTop();
                 setOpenDrop(null);
                 setMenuOpen(false);
               }}
@@ -1185,7 +1120,7 @@ export default function Home() {
               <img src="/shenron-logo.png" alt="Shenron Global" width="940" height="302" />
             </a>
 
-            <ul id="menu" className="nav-menu">
+            <ul id="menu" className="nav-menu" data-lenis-prevent="">
               {NAV_GROUPS.map((grp) => {
                 if (!grp.items) {
                   return (
@@ -1196,6 +1131,7 @@ export default function Home() {
                         onClick={() => {
                           setOpenDrop(null);
                           setMenuOpen(false);
+                          if (grp.id === page) backToTop();
                         }}
                       >
                         {grp.label}
@@ -1204,17 +1140,24 @@ export default function Home() {
                   );
                 }
 
-                const isOpen = openDrop === grp.id;
+                const isOpen = openDrop?.id === grp.id;
                 const isGroupActive = ROUTE_TO_GROUP[page] === grp.id;
 
                 return (
-                  <li key={grp.id} className={`nav-item${isOpen ? ' open' : ''}`}>
+                  <li key={grp.id} className={`nav-item${isOpen ? ' open' : ''}`}
+                    onPointerEnter={event => {
+                      if (event.pointerType === 'mouse' && !menuOpen && !isOpen) setOpenDrop({ id: grp.id });
+                    }}
+                    onPointerLeave={() => {
+                      if (!openDrop?.pinned) setOpenDrop(null);
+                    }}
+                  >
                     <button
                       type="button"
                       className={`nav-trigger${isGroupActive ? ' act' : ''}`}
                       aria-expanded={isOpen}
                       aria-haspopup="menu"
-                      onClick={() => setOpenDrop((prev) => (prev === grp.id ? null : grp.id))}
+                      onClick={() => setOpenDrop(openDrop?.pinned ? null : { id: grp.id, pinned: true })}
                     >
                       {grp.label}
                       <svg
@@ -1236,6 +1179,7 @@ export default function Home() {
                           role="menuitem"
                           className={page === item.id ? 'act' : ''}
                           onClick={() => {
+                            if (item.id === page) backToTop();
                             setOpenDrop(null);
                             setMenuOpen(false);
                           }}
@@ -1254,33 +1198,19 @@ export default function Home() {
                   href="#login"
                   className={`nav-login${page === 'login' ? ' act' : ''}`}
                   onClick={() => setMenuOpen(false)}
-                >
-                  Login
-                </a>
-                <a
-                  href="#register"
-                  className="nav-reg"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  Register
-                </a>
+                >Log in</a>
               </li>
             </ul>
 
             <div className="nav-auth">
-              <a href="#login" className={`nav-login${page === 'login' ? ' act' : ''}`}>
-                Login
-              </a>
-              <a href="#register" className="nav-reg mag">
-                Register
-              </a>
+              <a href="#login" className={`nav-login${page === 'login' ? ' act' : ''}`}>Log in</a>
             </div>
 
             <button
               className="menu-btn"
-              aria-label="Open menu"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((o) => !o)}
+              onClick={() => { setOpenDrop(null); setMenuOpen((o) => !o); }}
             >
               <svg
                 width="18"
@@ -1297,495 +1227,122 @@ export default function Home() {
         </div>
       </header>
 
-      <main id="main" className={leaving ? 'leaving' : ''}>
+      <main key={page} id="main" className={leaving ? 'leaving' : ''}>
         {/* HOME */}
         {page === 'home' && (
           <div className="page" data-page="home">
-            <section className="scene" id="scene" ref={sceneRef}>
-              <div className="sc-stick">
-                <div className="sc-img" ref={scImgRef}>
+            {introDone ? (
+              <section className="sc-hero completed-hero">
+                <div className="wrap"><HeroPanel primary /></div>
+              </section>
+            ) : (
+              <section className="scene" id="scene" ref={sceneRef}>
+                <div className="sc-stick">
+                  <div className="sc-img" ref={scImgRef}>
+                    <img
+                      src="/scenic-hero.jpg"
+                      alt="Expert Advisor running on a laptop on a hilltop at sunrise"
+                      width="1738"
+                      height="905"
+                    />
+                    {/* Live miniature hero panel rendered directly onto the laptop screen */}
+                    <div className="scr" ref={scrBoxRef} aria-hidden="true">
+                      <div className="scr-in" ref={scrInnRef}>
+                        <HeroPanel interactive={false} />
+                      </div>
+                    </div>
+                  </div>
+
                   <img
-                    src="/scenic-hero.jpg"
-                    alt="Expert Advisor running on a laptop on a hilltop at sunrise"
-                    width="1738"
-                    height="905"
+                    src="/scenic-closeup.jpg"
+                    alt=""
+                    aria-hidden="true"
+                    className="sc-closeup"
+                    ref={scCloseupRef}
+                    width="1376"
+                    height="768"
                   />
-                  {/* Live miniature hero panel rendered directly onto the laptop screen */}
-                  <div className="scr" ref={scrBoxRef} aria-hidden="true">
-                    <div className="scr-in" ref={scrInnRef}>
-                      <HeroPanel interactive={false} />
-                    </div>
-                  </div>
-                </div>
 
-                <img
-                  src="/scenic-closeup.jpg"
-                  alt=""
-                  aria-hidden="true"
-                  className="sc-closeup"
-                  ref={scCloseupRef}
-                  width="1376"
-                  height="768"
-                />
+                  <img
+                    src="/scenic-laptop-macro.jpg"
+                    alt=""
+                    aria-hidden="true"
+                    className="sc-macro"
+                    ref={scMacroRef}
+                    width="1376"
+                    height="768"
+                  />
 
-                <img
-                  src="/scenic-laptop-macro.jpg"
-                  alt=""
-                  aria-hidden="true"
-                  className="sc-macro"
-                  ref={scMacroRef}
-                  width="1376"
-                  height="768"
-                />
+                  <div className="sc-edge-blur" ref={scEdgeBlurRef} aria-hidden="true" />
+                  <div className="sc-shade" ref={scShadeRef} />
 
-                <div className="sc-edge-blur" ref={scEdgeBlurRef} aria-hidden="true" />
-                <div className="sc-shade" ref={scShadeRef} />
-
-                <div className="sc-text" ref={scTextRef}>
-                  <h1 className="sc-head">Precision Expert Advisors</h1>
-                  <p className="sc-sub">
-                    Turn your trading rules into automated MT4 &amp; MT5 systems running calmly across
-                    every session, 24/5.
-                  </p>
-                  <div className="sc-actions">
-                    <form
-                      className="sc-pill-form"
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        if (heroEmail.trim()) {
-                          setFormData((prev) => ({ ...prev, email: heroEmail.trim() }));
-                        }
-                        window.location.hash = '#contact';
-                      }}
-                    >
-                      <input
-                        type="email"
-                        aria-label="Work email"
-                        placeholder="Enter your email"
-                        value={heroEmail}
-                        onChange={(e) => setHeroEmail(e.target.value)}
-                      />
-                      <button type="submit" className="sc-cta-main">
-                        Build my EA
-                      </button>
-                    </form>
-                    <a href="#advisors" className="sc-cta-ghost">
-                      Explore EAs
-                    </a>
-                  </div>
-                </div>
-
-                <span className="sc-cue" ref={scCueRef}>
-                  <i />
-                  Scroll to zoom in
-                </span>
-
-                <div className="sc-hero" ref={scHeroRef}>
-                  <div className="sc-hero-fill" ref={scHeroFillRef} aria-hidden="true" />
-                  <div className="sc-mob-scr" ref={scMobScrRef} aria-hidden="true">
-                    <HeroPanel interactive={false} />
-                  </div>
-                  <div className="wrap">
-                    <HeroPanel interactive />
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <div className="marquee" aria-label="Supported platforms and instruments">
-              <div className="track">
-                {[0, 1].map((dup) => (
-                  <React.Fragment key={dup}>
-                    <span>MetaTrader 4</span>
-                    <span>MetaTrader 5</span>
-                    <span>XAUUSD</span>
-                    <span>EURUSD</span>
-                    <span>GBPUSD</span>
-                    <span>USDJPY</span>
-                    <span>US30</span>
-                    <span>NAS100</span>
-                    <span>VPS ready</span>
-                  </React.Fragment>
-                ))}
-              </div>
-            </div>
-
-            <section className="sec sec-intro">
-              <div className="wrap">
-                <div className="split" style={{ alignItems: 'end', marginBottom: 36 }}>
-                  <div className="sec-head" style={{ margin: 0 }}>
-                    <span className="eyebrow">
-                      <b>01</b> &nbsp;The product
-                    </span>
-                    <h2>
-                      Trading on autopilot. <span className="grad">Control in your hands.</span>
-                    </h2>
-                  </div>
-                  <p className="lede">
-                    Watch the EA work, change its settings and see exactly how much risk is in play.
-                    Everything stays inside your own MetaTrader account.
-                  </p>
-                </div>
-
-                <div className="trio">
-                  <figure data-r>
-                    <div className="stage s1">
-                      <div className="ui">
-                        <div className="ui-h">
-                          Account overview <span className="live">LIVE</span>
-                        </div>
-                        <div className="ui-b">
-                          <div className="ui-k">EA status</div>
-                          <div className="ui-big">Running</div>
-                          <div className="ui-row">
-                            <span className="ui-k">Trades today</span>
-                            <span className="ui-v">3</span>
-                          </div>
-                          <div className="ui-row">
-                            <span className="ui-k">Open positions</span>
-                            <span className="ui-v">1</span>
-                          </div>
-                          <div className="logline">
-                            <em>●</em> 10:42 SL moved to break-even
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <figcaption>
-                      <h3>Always-on execution</h3>
-                      <p>Your EA watches every tick and acts the moment your rules line up.</p>
-                    </figcaption>
-                  </figure>
-
-                  <figure data-r>
-                    <div className="stage s2">
-                      <div className="ui">
-                        <div className="ui-h">Risk per trade</div>
-                        <div
-                          className="ui-b"
-                          style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}
-                        >
-                          <div className="ring" style={{ '--p': 33 }}>
-                            <b>1.0%</b>
-                          </div>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
-                            <span className="ui-k">Daily cap</span>
-                            <span className="ui-v">3.0%</span>
-                            <span className="ui-k">Equity stop</span>
-                            <span className="ui-v">-8%</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <figcaption>
-                      <h3>Risk you can see</h3>
-                      <p>
-                        Lot size, daily limits and an equity floor, set once and enforced on every
-                        order.
-                      </p>
-                    </figcaption>
-                  </figure>
-
-                  <figure data-r>
-                    <div className="stage s3">
-                      <div className="ui">
-                        <div className="ui-h">Sessions</div>
-                        <div className="ui-b">
-                          <div className="sess">
-                            <span>Asia</span>
-                            <span className="on">London</span>
-                            <span className="on">New York</span>
-                          </div>
-                          <div className="ui-row">
-                            <span className="ui-k">News pause</span>
-                            <span className="sw on" />
-                          </div>
-                          <div className="ui-row">
-                            <span className="ui-k">Friday close</span>
-                            <span className="sw on" />
-                          </div>
-                          <div className="ui-row">
-                            <span className="ui-k">Max spread</span>
-                            <span className="ui-v">2.5</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <figcaption>
-                      <h3>Trades when you would</h3>
-                      <p>Pick sessions, pause around news and close before the weekend.</p>
-                    </figcaption>
-                  </figure>
-                </div>
-              </div>
-            </section>
-
-            {/* Three Engines 3D Deck */}
-            <section className="deck" id="deck" ref={deckRef}>
-              <div className="deck-pin">
-                <div className="deck-text" ref={deckTextRef} aria-hidden="true">
-                  Gold Dragon <em>· Trend Rider</em> ✦ Apex Shield <em>· Three EAs</em> ✦
-                </div>
-
-                <div className="deck-head">
-                  <span className="eyebrow">
-                    <b>✦</b> Three Expert Advisors
-                  </span>
-                  <h2>
-                    Built for <span className="grad">three distinct edges.</span>
-                  </h2>
-                  <p className="lede">
-                    Explore all three Shenron automated engines — tuned for XAUUSD volatility, FX
-                    majors momentum, and strict prop-firm equity protection.
-                  </p>
-                </div>
-
-                <div className="deck-cards" ref={deckCardsRef}>
-                  <a href="#ea-02" className="dcard c1">
-                    <div className="dcard-top">
-                      <span className="dt">EA Product 02</span>
-                      <span className="dcard-tag">FX Majors</span>
-                    </div>
-                    <div className="dcard-mid">
-                      <h3>Trend Rider</h3>
-                      <p>Multi-pair momentum across EURUSD, GBPUSD &amp; USDJPY with correlation caps.</p>
-                      <div className="dcard-stat">1.95 PF · -6.4% Max DD</div>
-                    </div>
-                    <div className="dcard-bot">
-                      <span className="dt">MT4 · MT5</span>
-                      <span className="dcard-go">View EA →</span>
-                    </div>
-                  </a>
-
-                  <a href="#ea-01" className="dcard c2">
-                    <div className="dcard-top">
-                      <span className="dt">EA Product 01</span>
-                      <span className="dcard-tag">Flagship · Gold</span>
-                    </div>
-                    <div className="dcard-mid">
-                      <img src="/mark.png" alt="" width="40" height="40" />
-                      <h3>Gold Dragon</h3>
-                      <p>Intraday XAUUSD engine for London &amp; NY sessions with ATR trailing stops.</p>
-                      <div className="dcard-stat">2.08 PF · -7.6% Max DD</div>
-                    </div>
-                    <div className="dcard-bot">
-                      <span className="dt">MT4 · MT5</span>
-                      <span className="dcard-go">View EA →</span>
-                    </div>
-                  </a>
-
-                  <a href="#ea-03" className="dcard c3">
-                    <div className="dcard-top">
-                      <span className="dt">EA Product 03</span>
-                      <span className="dcard-tag">Prop Shield</span>
-                    </div>
-                    <div className="dcard-mid">
-                      <h3>Apex Shield</h3>
-                      <p>Real-time equity floor &amp; daily drawdown defense for XAUUSD, US30 &amp; NAS100.</p>
-                      <div className="dcard-stat">2.22 PF · -4.9% Max DD</div>
-                    </div>
-                    <div className="dcard-bot">
-                      <span className="dt">MT5 Native</span>
-                      <span className="dcard-go">View EA →</span>
-                    </div>
-                  </a>
-                </div>
-              </div>
-            </section>
-
-            <section className="sec sec-bento">
-              <div className="wrap">
-                <div className="sec-head center">
-                  <span className="eyebrow">
-                    <b>02</b> &nbsp;Core capabilities
-                  </span>
-                  <h2>
-                    One engine. <span className="grad">Every safeguard.</span>
-                  </h2>
-                  <p className="lede">
-                    The same core ships inside every Shenron EA, whether you pick a ready engine or
-                    bring your own strategy.
-                  </p>
-                </div>
-
-                <div className="bento">
-                  <div className="card tall bento-hero">
-                    <div className="bento-hero-top">
-                      <span className="bento-status-pill">
-                        <i aria-hidden="true" />
-                        24/5 Engine Active
-                      </span>
-                      <span className="bento-plat-pill">MT4 · MT5 Native</span>
-                    </div>
-
-                    <div className="bento-core" aria-label="Automated EA pre-trade safety gates">
-                      <div className="bento-core-head">
-                        <img src="/mark.png" alt="" width="34" height="34" />
-                        <div>
-                          <b>Shenron Guard Pipeline</b>
-                          <span>Pre-order checks · 0.9 ms avg</span>
-                        </div>
-                      </div>
-                      <div className="bento-checks">
-                        <div className="bento-chk">
-                          <span>Trend Structure</span>
-                          <b>EMA21 &gt; EMA50</b>
-                          <em>Pass</em>
-                        </div>
-                        <div className="bento-chk">
-                          <span>Broker Spread</span>
-                          <b>1.1p / 2.5p max</b>
-                          <em>Pass</em>
-                        </div>
-                        <div className="bento-chk">
-                          <span>Daily DD Guard</span>
-                          <b>0.4% / 3.0% used</b>
-                          <em>Safe</em>
-                        </div>
-                        <div className="bento-chk">
-                          <span>Position Sizing</span>
-                          <b>1.0% → 0.33 lots</b>
-                          <em>Ready</em>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="cap">
-                      <span className="eyebrow">
-                        <b>✦</b> Meet your EA
-                      </span>
-                      <h3>A trader that never sleeps, panics or chases.</h3>
-                      <a href="#risk-management" className="bento-cap-link">
-                        Inspect 5 risk safeguards →
+                  <div className="sc-text" ref={scTextRef}>
+                    <h1 className="sc-head">Precision Expert Advisors</h1>
+                    <p className="sc-sub">
+                      Turn your trading rules into automated MT4 &amp; MT5 systems running calmly across
+                      every session, 24/5.
+                    </p>
+                    <div className="sc-actions">
+                      <form
+                        className="sc-pill-form"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          if (heroEmail.trim()) {
+                            setFormData((prev) => ({ ...prev, email: heroEmail.trim() }));
+                          }
+                          window.location.hash = '#contact';
+                        }}
+                      >
+                        <input
+                          type="email"
+                          aria-label="Work email"
+                          placeholder="Enter your email"
+                          value={heroEmail}
+                          onChange={(e) => setHeroEmail(e.target.value)}
+                        />
+                        <button type="submit" className="sc-cta-main">
+                          Build my EA
+                        </button>
+                      </form>
+                      <a href="#advisors" className="sc-cta-ghost">
+                        Explore EAs
                       </a>
                     </div>
                   </div>
 
-                  <article className="card tilt" data-r>
-                    <div className="viz viz-sessions" aria-hidden="true">
-                      <div className="viz-ses-top">
-                        <span>07:00 – 16:30 UTC</span>
-                        <b>Active Window</b>
-                      </div>
-                      <div className="viz-ses-pills">
-                        <span className="dim">Tokyo</span>
-                        <span className="live">● London</span>
-                        <span className="live">● NY Open</span>
-                      </div>
-                    </div>
-                    <h3>Session filters</h3>
-                    <p>Trades only the hours your strategy is built for.</p>
-                  </article>
+                  <span className="sc-cue" ref={scCueRef}>
+                    <i />
+                    Scroll to zoom in
+                  </span>
 
-                  <article className="card tilt" data-r>
-                    <div className="viz viz-spread" aria-hidden="true">
-                      <div className="bars">
-                        <i style={{ height: '42%' }} />
-                        <i style={{ height: '68%', animationDelay: '.2s' }} />
-                        <i style={{ height: '54%', animationDelay: '.4s' }} />
-                        <i style={{ height: '88%', animationDelay: '.6s' }} />
-                        <i style={{ height: '38%', animationDelay: '.8s' }} />
-                      </div>
-                      <div className="viz-tag">1.1p ≤ 2.5p</div>
+                  <div className="sc-hero" ref={scHeroRef}>
+                    <div className="sc-hero-fill" ref={scHeroFillRef} aria-hidden="true" />
+                    <div className="sc-mob-scr" ref={scMobScrRef} aria-hidden="true">
+                      <HeroPanel interactive={false} />
                     </div>
-                    <h3>Spread guard</h3>
-                    <p>Skips entries when spreads widen around news or rollover.</p>
-                  </article>
-
-                  <article className="card tilt" data-r>
-                    <div className="viz viz-trail" aria-hidden="true">
-                      <div className="viz-trail-labels">
-                        <span>Entry</span>
-                        <span>+1R BE</span>
-                        <b>Trail Locked</b>
-                      </div>
-                      <div className="slide">
-                        <b />
-                        <i />
-                      </div>
+                    <div className="wrap">
+                      <HeroPanel interactive />
                     </div>
-                    <h3>Trailing stop</h3>
-                    <p>Follows price and locks in a move as it extends.</p>
-                  </article>
-
-                  <article className="card tilt" data-r>
-                    <div className="viz viz-vps" aria-hidden="true">
-                      <div className="rack">
-                        <span>
-                          <i />
-                          <b>LD4</b>
-                          <em>0.9ms</em>
-                        </span>
-                        <span>
-                          <i />
-                          <b>NY4</b>
-                          <em>1.4ms</em>
-                        </span>
-                        <span>
-                          <i />
-                          <b>24/5</b>
-                          <em>Online</em>
-                        </span>
-                      </div>
-                    </div>
-                    <h3>VPS ready</h3>
-                    <p>Runs 24/5 on a server near your broker.</p>
-                  </article>
-
-                  <article className="card tilt wide bento-split" data-r>
-                    <div className="bento-wide-copy">
-                      <span className="eyebrow">
-                        <b>✦</b> Portfolio scale
-                      </span>
-                      <h3>Multi-account licences</h3>
-                      <p>Run the same EA on several accounts, each with its own risk settings.</p>
-                    </div>
-                    <div className="bento-accounts" aria-hidden="true">
-                      <div className="bento-acc">
-                        <span>IC Markets · Live A</span>
-                        <b>1.0% Risk</b>
-                      </div>
-                      <div className="bento-acc">
-                        <span>Prop Firm · Shield B</span>
-                        <b>0.5% Risk</b>
-                      </div>
-                      <div className="bento-acc muted">
-                        <span>Forward · Demo C</span>
-                        <b>Test Mode</b>
-                      </div>
-                    </div>
-                  </article>
-
-                  <article className="card tilt wide bento-split" data-r>
-                    <div className="bento-wide-copy">
-                      <span className="eyebrow">
-                        <b>✦</b> Audit log
-                      </span>
-                      <h3>Full trade journal</h3>
-                      <p>Every decision is logged, so you always know why the EA acted.</p>
-                    </div>
-                    <div className="bento-journal" aria-hidden="true">
-                      <div>
-                        <span>14:15:00</span>
-                        <em>RISK</em>
-                        <b>Spread 1.1p · DD OK</b>
-                      </div>
-                      <div>
-                        <span>14:15:00</span>
-                        <em>EXEC</em>
-                        <b>BUY 0.30 @ 2,642.4</b>
-                      </div>
-                      <div>
-                        <span>14:42:18</span>
-                        <em>EXIT</em>
-                        <b>Trail SL → BE +20p</b>
-                      </div>
-                    </div>
-                  </article>
+                  </div>
                 </div>
+              </section>
+            )}
+
+            <OurBots deckRef={deckRef} />
+            <PlanSelector />
+            <PartnerSections />
+            <section className="sec ea-walkthrough">
+              <div className="wrap sh-split">
+                <div className="walk-copy">
+                  <span className="eyebrow">How an EA works</span>
+                  <h2>From a price move <span className="grad">to a decision.</span></h2>
+                  <p className="lede">A candle closes above the morning high. Gold Dragon checks the session, the spread and your loss limit before it can send an order.</p>
+                  <p className="lede">Follow the three steps in this demo to see how the rules work. The chart provides market context. The walkthrough uses example settings.</p>
+                  <a href="#how" className="tlink">See the full process →</a>
+                </div>
+                <BotTradeDemo />
               </div>
             </section>
-
             {/* Split headline */}
             <section className="splitline" id="splitline" ref={slSecRef}>
               <div className="sl-pin">
@@ -1799,270 +1356,9 @@ export default function Home() {
                   <span>without</span> emotion
                 </div>
                 <p className="sl-note">
-                  Fear and greed cost traders more than bad setups do. An EA executes the plan exactly
-                  as written, every single time.
+                  Decide how to enter, when to exit and how much to risk before prices start moving.
                 </p>
                 <p className="sl-note2">✦ Rule-based · No impulse trades · No revenge trades</p>
-              </div>
-            </section>
-
-            {/* Use cases gallery */}
-            <section className="band band-usecases">
-              <div className="wrap gal-head">
-                <div className="sec-head" style={{ margin: 0 }}>
-                  <span className="eyebrow">
-                    <b>03</b> &nbsp;Use cases
-                  </span>
-                  <h2>
-                    Built for traders <span className="grad">like you.</span>
-                  </h2>
-                </div>
-                <div className="gal-nav">
-                  <button
-                    aria-label="Previous use case"
-                    onClick={() => galleryRef.current?.scrollBy({ left: -360, behavior: 'smooth' })}
-                  >
-                    <svg viewBox="0 0 24 24" style={{ transform: 'rotate(180deg)' }}>
-                      <use href="#arr" />
-                    </svg>
-                  </button>
-                  <button
-                    aria-label="Next use case"
-                    onClick={() => galleryRef.current?.scrollBy({ left: 360, behavior: 'smooth' })}
-                  >
-                    <svg viewBox="0 0 24 24">
-                      <use href="#arr" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              <div className="gallery" ref={galleryRef} tabIndex={0}>
-                {[
-                  {
-                    tag: 'XAUUSD',
-                    metric: 'London · NY Impulse',
-                    title: 'Gold traders',
-                    desc: 'Catch London and New York moves on XAUUSD without staring at charts all day.',
-                    art: 'radial-gradient(circle at 75% 22%, rgba(111, 219, 163, 0.38), rgba(20, 74, 48, 0.72) 52%, #071911 92%)',
-                    icon: <path d="M3 18h18M5 18l2-6h10l2 6M8 12l1.5-4h5L16 12" />,
-                    scene: (
-                      <svg viewBox="0 0 280 120" className="gscene" aria-hidden="true">
-                        <path d="M16 92 L58 84 L92 90 L132 68 L170 74 L214 38 L264 26 L264 114 L16 114 Z" fill="rgba(70,207,142,0.16)" />
-                        <path d="M16 92 L58 84 L92 90 L132 68 L170 74 L214 38 L264 26" fill="none" stroke="#6fdba3" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                        <circle cx="132" cy="68" r="4.5" fill="#fff" stroke="#46cf8e" strokeWidth="2" />
-                        <circle cx="214" cy="38" r="4.5" fill="#46cf8e" stroke="#fff" strokeWidth="2" />
-                      </svg>
-                    ),
-                  },
-                  {
-                    tag: '9 TO 5',
-                    metric: '24/5 Autopilot',
-                    title: 'Busy professionals',
-                    desc: 'Your day job keeps going. So does your strategy, with risk limits that hold.',
-                    art: 'radial-gradient(circle at 25% 25%, rgba(126, 224, 174, 0.34), rgba(24, 79, 53, 0.72) 55%, #081b12 92%)',
-                    icon: (
-                      <>
-                        <rect x="3" y="7" width="18" height="13" rx="2" />
-                        <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                      </>
-                    ),
-                    scene: (
-                      <svg viewBox="0 0 280 120" className="gscene" aria-hidden="true">
-                        <rect x="78" y="24" width="186" height="24" rx="8" fill="rgba(255,255,255,0.08)" stroke="rgba(111,219,163,0.3)" />
-                        <circle cx="94" cy="36" r="4" fill="#46cf8e" />
-                        <rect x="106" y="33" width="96" height="6" rx="3" fill="rgba(232,247,238,0.65)" />
-                        <rect x="102" y="58" width="162" height="24" rx="8" fill="rgba(70,207,142,0.14)" stroke="rgba(111,219,163,0.4)" />
-                        <rect x="116" y="67" width="112" height="6" rx="3" fill="#8cf2c0" />
-                      </svg>
-                    ),
-                  },
-                  {
-                    tag: 'CHALLENGE',
-                    metric: '4% Daily DD Floor',
-                    title: 'Prop-firm challenges',
-                    desc: 'Daily loss and drawdown rules coded in, so one bad day never breaks the account.',
-                    art: 'radial-gradient(circle at 70% 72%, rgba(92, 198, 146, 0.34), rgba(18, 66, 44, 0.78) 54%, #06170f 92%)',
-                    icon: <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z" />,
-                    scene: (
-                      <svg viewBox="0 0 280 120" className="gscene" aria-hidden="true">
-                        <line x1="20" y1="88" x2="262" y2="88" stroke="#e7a23a" strokeWidth="1.6" strokeDasharray="5 4" />
-                        <path d="M20 74 L68 62 L114 66 L164 46 L210 50 L262 28" fill="none" stroke="#6fdba3" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                        <circle cx="262" cy="28" r="4.5" fill="#6fdba3" stroke="#fff" strokeWidth="2" />
-                      </svg>
-                    ),
-                  },
-                  {
-                    tag: 'YOUR SYSTEM',
-                    metric: 'MQL4 / MQL5 Logic',
-                    title: 'Strategy owners',
-                    desc: 'You have a system that works manually. We turn it into code that runs it the same way.',
-                    art: 'radial-gradient(circle at 30% 68%, rgba(111, 219, 163, 0.32), rgba(21, 70, 47, 0.78) 52%, #071810 92%)',
-                    icon: <path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14" />,
-                    scene: (
-                      <svg viewBox="0 0 280 120" className="gscene" aria-hidden="true">
-                        <rect x="86" y="22" width="174" height="58" rx="10" fill="rgba(5,19,12,0.58)" stroke="rgba(111,219,163,0.3)" />
-                        <rect x="100" y="34" width="66" height="5" rx="2.5" fill="#6fdba3" />
-                        <rect x="174" y="34" width="42" height="5" rx="2.5" fill="rgba(255,255,255,0.3)" />
-                        <rect x="108" y="48" width="96" height="5" rx="2.5" fill="rgba(255,255,255,0.65)" />
-                        <rect x="108" y="62" width="128" height="5" rx="2.5" fill="#9ceec4" />
-                      </svg>
-                    ),
-                  },
-                  {
-                    tag: 'SCALE',
-                    metric: 'Multi-Account Sync',
-                    title: 'Account managers',
-                    desc: 'One EA across several accounts, each with its own lot sizing and limits.',
-                    art: 'radial-gradient(circle at 75% 32%, rgba(92, 198, 146, 0.34), rgba(19, 64, 43, 0.78) 54%, #071810 92%)',
-                    icon: (
-                      <>
-                        <circle cx="9" cy="8" r="3" />
-                        <circle cx="17" cy="10" r="2.5" />
-                        <path d="M3 20c0-3 3-5 6-5s6 2 6 5M14 20c0-2 1.5-4 4-4s3 1.5 3 4" />
-                      </>
-                    ),
-                    scene: (
-                      <svg viewBox="0 0 280 120" className="gscene" aria-hidden="true">
-                        <rect x="92" y="24" width="168" height="12" rx="6" fill="rgba(255,255,255,0.12)" />
-                        <rect x="92" y="24" width="132" height="12" rx="6" fill="#46cf8e" />
-                        <rect x="92" y="46" width="168" height="12" rx="6" fill="rgba(255,255,255,0.12)" />
-                        <rect x="92" y="46" width="98" height="12" rx="6" fill="#6fdba3" />
-                        <rect x="92" y="68" width="168" height="12" rx="6" fill="rgba(255,255,255,0.12)" />
-                        <rect x="92" y="68" width="146" height="12" rx="6" fill="#9ceec4" />
-                      </svg>
-                    ),
-                  },
-                  {
-                    tag: 'LEARN',
-                    metric: '1% Disciplined Rules',
-                    title: 'New traders',
-                    desc: 'Start with a tested engine and a strict rulebook instead of guesswork.',
-                    art: 'radial-gradient(circle at 35% 30%, rgba(111, 219, 163, 0.35), rgba(20, 68, 45, 0.78) 54%, #071911 92%)',
-                    icon: (
-                      <>
-                        <path d="M3 8l9-4 9 4-9 4z" />
-                        <path d="M7 10v5c3 2 7 2 10 0v-5" />
-                      </>
-                    ),
-                    scene: (
-                      <svg viewBox="0 0 280 120" className="gscene" aria-hidden="true">
-                        <path d="M24 88 Q 104 82, 160 54 T 260 28" fill="none" stroke="#6fdba3" strokeWidth="2.5" strokeLinecap="round" />
-                        <circle cx="96" cy="74" r="4" fill="#6fdba3" />
-                        <circle cx="176" cy="48" r="4" fill="#8cf2c0" />
-                        <circle cx="260" cy="28" r="5" fill="#fff" stroke="#46cf8e" strokeWidth="2" />
-                      </svg>
-                    ),
-                  },
-                ].map((item) => (
-                  <article className="gcard" key={item.tag}>
-                    <div className="gart" style={{ '--art': item.art }}>
-                      {item.scene}
-                      <span className="gtag">{item.tag}</span>
-                      <span className="gmetric">{item.metric}</span>
-                      <span className="gico" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
-                          {item.icon}
-                        </svg>
-                      </span>
-                    </div>
-                    <div className="gbody">
-                      <h3>{item.title}</h3>
-                      <p>{item.desc}</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
-
-            {/* Why Shenron */}
-            <section className="xp" id="xp">
-              <div className="xp-pin">
-                <div className="xp-box" />
-                <div className="wrap xp-in">
-                  <div>
-                    <span className="eyebrow">
-                      <b>04</b> &nbsp;Why Shenron
-                    </span>
-                    <h2 style={{ margin: '18px 0 22px' }}>
-                      Built beyond <span className="grad">every limit.</span>
-                    </h2>
-                    <p className="lede">
-                      We are traders and developers in Dubai. We build EAs the way we would want our
-                      own money handled: tested, transparent and strict about risk.
-                    </p>
-                    <ul className="ticks">
-                      <li>Every EA backtested and forward-tested before go-live</li>
-                      <li>Risk limits written into the code, not left as settings to forget</li>
-                      <li>Clean MQL4 / MQL5 with optional full source code</li>
-                      <li>Install help and updates after launch</li>
-                    </ul>
-                    <div className="row">
-                      <a href="#how" className="btn btn-gold">
-                        See how we build{' '}
-                        <svg>
-                          <use href="#arr" />
-                        </svg>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Stats */}
-            <section className="sec sec-stats">
-              <div className="wrap">
-                <div className="stats-shell">
-                  <div className="stats-head">
-                    <div className="sec-head" style={{ margin: 0 }}>
-                      <span className="eyebrow">
-                        <b>05</b> &nbsp;By the numbers
-                      </span>
-                      <h2>
-                        Made to <span className="grad">stand the test</span> of every session.
-                      </h2>
-                    </div>
-                    <p className="lede" style={{ fontSize: 15.5, maxWidth: '38ch' }}>
-                      Deterministic rules coded cleanly once — executing across Asia, London, and New York without manual hesitation.
-                    </p>
-                  </div>
-
-                  <div className="stats">
-                    <div className="stat" data-r>
-                      <span className="stat-tag">Session Uptime</span>
-                      <b>
-                        <span data-count="24">24</span>
-                        <sup>/5</sup>
-                      </b>
-                      <p>Continuous monitoring across Tokyo, London &amp; New York sessions</p>
-                    </div>
-                    <div className="stat" data-r>
-                      <span className="stat-tag">Execution</span>
-                      <b>
-                        <span data-count="100">100</span>
-                        <sup>%</sup>
-                      </b>
-                      <p>Rule-based entries, hard stops &amp; dynamic position sizing</p>
-                    </div>
-                    <div className="stat" data-r>
-                      <span className="stat-tag">Delivery</span>
-                      <b>
-                        <span data-count="4">4</span>
-                        <sup>Steps</sup>
-                      </b>
-                      <p>Structured workflow from written rules to audited live VPS</p>
-                    </div>
-                    <div className="stat" data-r>
-                      <span className="stat-tag">Platforms</span>
-                      <b>
-                        <span data-count="2">2</span>
-                        <sup>MT</sup>
-                      </b>
-                      <p>Native builds engineered for both MetaTrader 4 &amp; MetaTrader 5</p>
-                    </div>
-                  </div>
-                </div>
               </div>
             </section>
 
@@ -2072,7 +1368,7 @@ export default function Home() {
                 <div className="prot-head">
                   <div className="sec-head" style={{ margin: 0 }}>
                     <span className="eyebrow">
-                      <b>06</b> &nbsp;Protection
+                      Protection
                     </span>
                     <h2>
                       Standard EAs trade. <span className="grad">Ours protect first.</span>
@@ -2177,152 +1473,14 @@ export default function Home() {
               </div>
             </section>
 
-            {/* Roadmap */}
-            <section className="sec sec-roadmap">
+            <HomeCalculator />
+            <Reviews />
+            <Community />
+            <section className="sec home-questions">
               <div className="wrap">
-                <div className="prot-head" style={{ marginBottom: 32 }}>
-                  <div className="sec-head" style={{ margin: 0 }}>
-                    <span className="eyebrow">
-                      <b>07</b> &nbsp;Your roadmap
-                    </span>
-                    <h2>
-                      From idea to <span className="grad">autopilot.</span>
-                    </h2>
-                  </div>
-                  <p className="lede" style={{ fontSize: 15, maxWidth: '36ch' }}>
-                    Clear milestones from specification through 99.9% tick testing and live VPS deployment.
-                  </p>
-                </div>
-
-                <div className="phases" ref={phasesRef}>
-                  <div className="phase">
-                    <div className="phase-top">
-                      <span className="pn">Phase 01</span>
-                      <span className="phase-time">Day 1</span>
-                    </div>
-                    <h3>Define the rules</h3>
-                    <p>We formalize your entries, exits, session filters, and risk caps into an exact spec.</p>
-                  </div>
-                  <div className="phase">
-                    <div className="phase-top">
-                      <span className="pn">Phase 02</span>
-                      <span className="phase-time">Days 2–4</span>
-                    </div>
-                    <h3>Code &amp; backtest</h3>
-                    <p>Native MQL4/MQL5 engineering stress-tested across multi-year real tick data.</p>
-                  </div>
-                  <div className="phase">
-                    <div className="phase-top">
-                      <span className="pn">Phase 03</span>
-                      <span className="phase-time">Live Demo</span>
-                    </div>
-                    <h3>Forward verification</h3>
-                    <p>Watch the EA trade real live quotes on demo while every fill is audited.</p>
-                  </div>
-                  <div className="phase">
-                    <div className="phase-top">
-                      <span className="pn">Phase 04</span>
-                      <span className="phase-time">24/5 Live</span>
-                    </div>
-                    <h3>Deploy on VPS</h3>
-                    <p>Installed on colocated Equinix servers with presets tuned to your broker.</p>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Duo */}
-            <section className="sec sec-duo">
-              <div className="wrap">
-                <div className="duo">
-                  <div className="card tilt duo-light" data-r>
-                    <div className="duo-top">
-                      <span className="eyebrow">
-                        <b>Ready-made</b>
-                      </span>
-                      <span className="duo-meta">3 Proven Engines</span>
-                    </div>
-                    <h3>Start with a proven engine</h3>
-                    <p>
-                      Gold Dragon, Trend Rider, or Apex Shield — pre-tuned MetaTrader packages with
-                      risk presets ready in a day.
-                    </p>
-                    <div className="duo-tags">
-                      <span>.ex4 / .ex5</span>
-                      <span>Presets included</span>
-                      <span>Equinix VPS guide</span>
-                    </div>
-                    <a href="#compare-eas" className="btn btn-ink">
-                      Compare all EAs{' '}
-                      <svg>
-                        <use href="#arr" />
-                      </svg>
-                    </a>
-                  </div>
-
-                  <div className="card tilt duo-dark" data-r>
-                    <div className="duo-top">
-                      <span className="eyebrow">
-                        <b>Custom build</b>
-                      </span>
-                      <span className="duo-meta">MQL4 &amp; MQL5</span>
-                    </div>
-                    <h3>Bring your own strategy</h3>
-                    <p>
-                      Your exact edge coded from scratch, backtested on 99.9% tick data, and forward-tested on demo before live capital.
-                    </p>
-                    <div className="duo-tags">
-                      <span>Full spec</span>
-                      <span>Backtest audit</span>
-                      <span>Source option</span>
-                    </div>
-                    <a href="#relationship-manager" className="btn btn-gold">
-                      Request a build{' '}
-                      <svg>
-                        <use href="#arr" />
-                      </svg>
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Final CTA */}
-            <section className="band cta">
-              <i className="ringdeco ringdeco-1" aria-hidden="true" />
-              <i className="ringdeco ringdeco-2" aria-hidden="true" />
-              <div className="wrap final-grid">
-                <div className="final-copy">
-                  <span className="eyebrow">
-                    <b>✦</b> Ready when the market is
-                  </span>
-                  <h2>
-                    Where your strategy <span className="grad">trades itself.</span>
-                  </h2>
-                  <p className="lede">
-                    Send us your strategy or pick an EA. We reply with a plan, a quote and a demo
-                    you can watch trade.
-                  </p>
-                  <div className="cta-specs" aria-label="Execution highlights">
-                    <span>MT4 &amp; MT5 native</span>
-                    <span>Spread &amp; DD guarded</span>
-                    <span>11ms auto execution</span>
-                  </div>
-                  <div className="row">
-                    <a href="#contact" className="btn btn-gold mag">
-                      Let&apos;s talk{' '}
-                      <svg>
-                        <use href="#arr" />
-                      </svg>
-                    </a>
-                    <a href="#pricing" className="btn btn-ghost">
-                      See pricing
-                    </a>
-                  </div>
-                </div>
-                <div className="final-bot">
-                  <BotTradeDemo />
-                </div>
+                <h2>Frequently asked <span className="grad">questions.</span></h2>
+                <Questions />
+                <a className="tlink" href="#faq">Visit the help center →</a>
               </div>
             </section>
           </div>
@@ -2343,21 +1501,7 @@ export default function Home() {
         {/* HOW IT WORKS */}
         {page === 'how' && (
           <div className="page" data-page="how">
-            <section className="phero">
-              <div className="wrap">
-                <div>
-                  <span className="crumb">
-                    <a href="#home">Home</a> / <b>How it works</b>
-                  </span>
-                  <h1>
-                    From your idea to <span className="grad">a live EA.</span>
-                  </h1>
-                  <p className="lede" style={{ marginTop: 22 }}>
-                    A clear four-step process, with a working demo before anything touches real money.
-                  </p>
-                </div>
-              </div>
-            </section>
+            <PageHero current="How it works" title="From a trading rule" accent="to a working EA." lede="Follow one strategy from the first conversation through coding, testing and your first demo session." />
 
             <section className="sec" style={{ paddingTop: 40 }}>
               <div className="wrap split">
@@ -2401,6 +1545,7 @@ export default function Home() {
               </div>
             </section>
 
+            <RuleExample />
             <section id="s-engine" ref={engRef}>
               <div className="pin">
                 <div className="wrap eng">
@@ -2551,57 +1696,17 @@ export default function Home() {
 
         {/* RESOURCES */}
         {page === 'tutorials' && <TutorialsPage />}
-        {page === 'testimonials' && <TestimonialsPage />}
+        {['bots', 'pricing', 'results', 'testimonials', 'about', 'terms'].includes(page) && <StorePage page={page} />}
+        {page === 'return-calculator' && <ReturnCalculator />}
 
         {/* FAQ */}
         {page === 'faq' && (
           <div className="page" data-page="faq">
-            <section className="phero">
-              <div className="wrap">
-                <div>
-                  <span className="crumb">
-                    <a href="#home">Home</a> / <b>FAQ</b>
-                  </span>
-                  <h1>
-                    Questions, <span className="grad">answered.</span>
-                  </h1>
-                  <p className="lede" style={{ marginTop: 22 }}>
-                    The things traders ask us most. Can&apos;t find yours? Message us.
-                  </p>
-                </div>
-              </div>
-            </section>
+            <PageHero current="FAQ" title="Your questions," accent="answered." lede="Find answers on choosing a Dragon, getting your license and setting up MetaTrader." />
 
             <section className="sec" style={{ paddingTop: 30 }}>
               <div className="wrap narrow">
-                <div className="ftabs" role="tablist">
-                  {[
-                    ['g', 'General'],
-                    ['c', 'Custom builds'],
-                    ['t', 'Technical'],
-                    ['r', 'Risk'],
-                  ].map(([k, label]) => (
-                    <button
-                      key={k}
-                      role="tab"
-                      aria-selected={faqTab === k}
-                      onClick={() => setFaqTab(k)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                <div>
-                  {FAQ_ITEMS_EXPANDED.filter((item) => item.cat === faqTab).map((item, idx) => (
-                    <details key={item.q} open={idx === 0}>
-                      <summary>
-                        {item.q}
-                        <i />
-                      </summary>
-                      <p>{item.a}</p>
-                    </details>
-                  ))}
-                </div>
+                <Questions />
                 <a className="nextlink" href="#relationship-manager">
                   <span>
                     <small>Next section</small>
@@ -2632,23 +1737,12 @@ export default function Home() {
         )}
 
         {/* CLIENT AUTH */}
-        {(page === 'login' || page === 'register') && <AuthPage mode={page} />}
+        {(page === 'login' || page === 'register') && <AuthPage key={`portal-${page}`} mode={page} />}
 
         {/* RISK DISCLOSURE */}
         {page === 'disclosure' && (
           <div className="page" data-page="disclosure">
-            <section className="phero">
-              <div className="wrap">
-                <div>
-                  <span className="crumb">
-                    <a href="#home">Home</a> / <b>Risk disclosure</b>
-                  </span>
-                  <h1>
-                    Risk <span className="grad">disclosure.</span>
-                  </h1>
-                </div>
-              </div>
-            </section>
+            <PageHero current="Risk disclosure" title="Understand" accent="the risks." lede="Read about the limits of automation, historical tests and trading with leverage before using an advisor." />
             <section className="sec" style={{ paddingTop: 20 }}>
               <div className="wrap narrow legal">
                 <p>
@@ -2695,106 +1789,10 @@ export default function Home() {
             </section>
           </div>
         )}
+        <PageGuide page={page} />
       </main>
 
-      <footer>
-        <div className="wrap">
-          <div className="foot">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <a href="#home" className="logo" aria-label="Shenron Global">
-                <img src="/shenron-logo.png" alt="Shenron Global" width="940" height="302" />
-              </a>
-              <p style={{ color: 'var(--muted)', fontSize: 14.5, maxWidth: '34ch' }}>
-                Automated trading systems and market education for disciplined traders.
-              </p>
-            </div>
-            <div>
-              <h4>Products &amp; Data</h4>
-              <ul>
-                <li>
-                  <a href="#ea-01">EA Product 01 · Gold Dragon</a>
-                </li>
-                <li>
-                  <a href="#ea-02">EA Product 02 · Trend Rider</a>
-                </li>
-                <li>
-                  <a href="#ea-03">EA Product 03 · Apex Shield</a>
-                </li>
-                <li>
-                  <a href="#compare-eas">Compare EAs</a>
-                </li>
-                <li>
-                  <a href="#backtesting">Backtesting Results</a>
-                </li>
-                <li>
-                  <a href="#verified-records">Verified Trading Records</a>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h4>Tools &amp; Resources</h4>
-              <ul>
-                <li>
-                  <a href="#risk-management">Risk Management</a>
-                </li>
-                <li>
-                  <a href="#calculator">Risk &amp; Profit Calculator</a>
-                </li>
-                <li>
-                  <a href="#timeframes">Trading Timeframe</a>
-                </li>
-                <li>
-                  <a href="#vps">VPS Services</a>
-                </li>
-                <li>
-                  <a href="#how">How It Works</a>
-                </li>
-                <li>
-                  <a href="#tutorials">Tutorials &amp; Videos</a>
-                </li>
-                <li>
-                  <a href="#testimonials">Testimonials</a>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h4>Support &amp; Portal</h4>
-              <ul>
-                <li>
-                  <a href="#relationship-manager">Relationship Manager</a>
-                </li>
-                <li>
-                  <a href="#faq">FAQs</a>
-                </li>
-                <li>
-                  <a href="#login">Login</a>
-                </li>
-                <li>
-                  <a href="#register">Register</a>
-                </li>
-                <li>
-                  <a href="#disclosure">Risk disclosure</a>
-                </li>
-                <li>
-                  <a href="https://www.shenronglobal.ae" target="_blank" rel="noopener noreferrer">
-                    www.shenronglobal.ae
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="bigmark" aria-hidden="true">
-            SHENRON
-          </div>
-          <p className="disclaimer">
-            <strong>Risk warning:</strong> Trading forex, gold and CFDs on margin carries a high
-            level of risk and may not be suitable for all investors. You could lose more than your
-            initial deposit. Backtested or past performance does not guarantee future results. Expert
-            Advisors follow programmed rules; they do not remove market risk. © {year} Shenron
-            Global.
-          </p>
-        </div>
-      </footer>
+      <SiteFooter onTop={backToTop} />
     </>
   );
 }

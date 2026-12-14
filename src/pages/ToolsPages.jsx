@@ -1,3 +1,4 @@
+import { Milestones } from './Forecast';
 import React, { useEffect, useState } from 'react';
 import {
   TIMEFRAME_GUIDE,
@@ -39,7 +40,7 @@ export function RiskManagementPage({ switches, onToggleSwitch }) {
           <div className="sp-panel">
             <h3>Live guard switches inside your EA</h3>
             <p style={{ marginTop: 6, color: 'var(--muted)' }}>
-              Toggle any switch below to preview the exact safety rules inside Gold Dragon, Trend Rider, and Apex Shield.
+              Toggle any switch below to preview the exact safety rules inside Gold Dragon, Jade Dragon, and Shadow Dragon.
             </p>
             <div className="toggles">
               {switches.map((s) => (
@@ -100,7 +101,7 @@ export function CalculatorPage({
   const avgExpectancyR = (winRate / 100) * rr - (1 - winRate / 100);
   const monthlyPct = avgExpectancyR * rsk * tradesPerMo;
   const estMonthlyUsd = (bal * monthlyPct) / 100;
-  const qtrBalance = bal * Math.pow(Math.max(0.5, 1 + monthlyPct / 100), 3);
+  const qtrBalance = bal * Math.pow(Math.max(0, 1 + monthlyPct / 100), 3);
 
   return (
     <div className="page" data-page="calculator">
@@ -109,7 +110,7 @@ export function CalculatorPage({
         current="Risk & Profit Calculator"
         title="Size your lots &"
         accent="project growth."
-        lede="Calculate exact MetaTrader lot sizes from your stop distance, then project potential monthly compounding under strict fixed-risk rules."
+        lede="Explore position sizing with example contract assumptions. Confirm tick value, lot increments and account currency with your broker before placing an order."
       />
 
       <section className="sp-sec">
@@ -196,17 +197,17 @@ export function CalculatorPage({
             </div>
           </div>
 
-          <div className="sp-panel dark">
-            <span className="eyebrow" style={{ color: '#9ed9b9' }}>
+          <div className="sp-panel tinted">
+            <span className="eyebrow" style={{ color: 'var(--em2)' }}>
               Profit &amp; Compounding Projector
             </span>
-            <h3 style={{ marginTop: 6, color: '#ffffff' }}>Monthly expectancy model</h3>
+            <h3 style={{ marginTop: 6, color: 'var(--fg)' }}>Monthly expectancy model</h3>
             <p style={{ marginTop: 6, fontSize: 13.5 }}>
               Uses your ${bal.toLocaleString('en-US')} balance and {rsk}% risk/trade from the calculator on the left.
             </p>
             <div className="field" style={{ marginTop: 18 }}>
-              <label style={{ color: '#cfe7d8' }}>
-                Strategy win rate <output style={{ color: '#6fdba3' }}>{winRate}%</output>
+              <label style={{ color: 'var(--muted)' }}>
+                Strategy win rate <output style={{ color: 'var(--em2)' }}>{winRate}%</output>
               </label>
               <input
                 type="range"
@@ -219,8 +220,8 @@ export function CalculatorPage({
               />
             </div>
             <div className="field" style={{ marginTop: 14 }}>
-              <label style={{ color: '#cfe7d8' }}>
-                Target Reward : Risk <output style={{ color: '#6fdba3' }}>1 : {rr}</output>
+              <label style={{ color: 'var(--muted)' }}>
+                Target Reward : Risk <output style={{ color: 'var(--em2)' }}>1 : {rr}</output>
               </label>
               <input
                 type="range"
@@ -233,8 +234,8 @@ export function CalculatorPage({
               />
             </div>
             <div className="field" style={{ marginTop: 14 }}>
-              <label style={{ color: '#cfe7d8' }}>
-                Setups per month <output style={{ color: '#6fdba3' }}>{tradesPerMo} trades</output>
+              <label style={{ color: 'var(--muted)' }}>
+                Setups per month <output style={{ color: 'var(--em2)' }}>{tradesPerMo} trades</output>
               </label>
               <input
                 type="range"
@@ -249,7 +250,7 @@ export function CalculatorPage({
             <div className="sp-preset-grid">
               <div className="sp-preset-box">
                 <span>Est. Monthly Return</span>
-                <b style={{ color: monthlyPct >= 0 ? '#6fdba3' : '#f28b6e' }}>
+                <b style={{ color: monthlyPct >= 0 ? 'var(--em2)' : '#a33a32' }}>
                   {monthlyPct >= 0 ? '+' : ''}
                   {monthlyPct.toFixed(1)}%
                 </b>
@@ -265,9 +266,11 @@ export function CalculatorPage({
                 <b>${Math.round(qtrBalance).toLocaleString('en-US')}</b>
               </div>
             </div>
-            <p className="note" style={{ color: '#9ec5ae', marginTop: 14 }}>
-              Hypothetical math projection only — live performance depends on market volatility, spreads, and discipline.
+            <p className="note" style={{ color: 'var(--muted)', marginTop: 14 }}>
+              This example uses the monthly profit above. Market volatility, spreads and execution costs can change actual returns.
             </p>
+            <Milestones profit={estMonthlyUsd} />
+            <a className="tlink" href="#return-calculator">Explore longer scenarios →</a>
           </div>
         </div>
         <NextPageBridge small="Next in Tools" label="Trading Timeframe & Sessions" href="#timeframes" />
@@ -303,9 +306,9 @@ export function TimeframesPage() {
             {TRADING_SESSIONS.map((s) => {
               const activeNow = utcHour >= s.utcStart && utcHour < s.utcEnd;
               return (
-                <div key={s.name} className={`sp-panel${activeNow ? ' dark' : ''}`}>
+                <div key={s.name} className={`sp-panel${activeNow ? ' tinted' : ''}`}>
                   <div className="ui-row">
-                    <h3 style={{ color: activeNow ? '#ffffff' : 'var(--fg)' }}>{s.name}</h3>
+                    <h3 style={{ color: 'var(--fg)' }}>{s.name}</h3>
                     <span className={`sp-pill ${activeNow ? 'win' : 'buy'}`}>
                       {activeNow ? 'Open Now' : 'Scheduled'}
                     </span>
@@ -361,9 +364,9 @@ export function VpsServicesPage() {
       <PageHero
         group="Tools"
         current="VPS Services"
-        title="24/5 execution at"
-        accent="sub-2ms latency."
-        lede="Colocated Equinix MetaTrader hosting keeps your EA running when your laptop sleeps, preventing slippage during volatile Gold moves."
+        title="Keep MetaTrader"
+        accent="connected on a VPS."
+        lede="Compare example hosting configurations and ask about confirmed providers, pricing and availability. A VPS can keep your terminal online when your computer is off."
       />
 
       <section className="sp-sec">
@@ -397,19 +400,19 @@ export function VpsServicesPage() {
                 </div>
               </div>
 
-              <div className="sp-panel dark">
-                <span className="eyebrow" style={{ color: '#9ed9b9' }}>
-                  Active server telemetry
+              <div className="sp-panel tinted">
+                <span className="eyebrow" style={{ color: 'var(--em2)' }}>
+                  Example server configuration
                 </span>
-                <h3 style={{ marginTop: 8, color: '#ffffff' }}>{activeNode.city}</h3>
+                <h3 style={{ marginTop: 8, color: 'var(--fg)' }}>{activeNode.city}</h3>
                 <div className="sp-preset-grid" style={{ gridTemplateColumns: '1fr 1fr', marginTop: 18 }}>
                   <div className="sp-preset-box">
-                    <span>Avg Broker Ping</span>
-                    <b style={{ color: '#6fdba3' }}>{activeNode.ping}</b>
+                    <span>Example broker ping</span>
+                    <b style={{ color: 'var(--em2)' }}>{activeNode.ping}</b>
                   </div>
                   <div className="sp-preset-box">
                     <span>Uptime SLA</span>
-                    <b>99.98% 24/5</b>
+                    <b>Ask provider</b>
                   </div>
                   <div className="sp-preset-box">
                     <span>OS Stack</span>
@@ -421,7 +424,7 @@ export function VpsServicesPage() {
                   </div>
                 </div>
                 <p style={{ marginTop: 16, fontSize: 13 }}>
-                  Best matched brokers: <strong style={{ color: '#ffffff' }}>{activeNode.brokers}</strong>
+                  Example broker names: <strong style={{ color: 'var(--fg)' }}>{activeNode.brokers}</strong>
                 </p>
               </div>
             </div>
@@ -429,11 +432,11 @@ export function VpsServicesPage() {
 
           <div className="sp-grid-3">
             {VPS_PLANS.map((plan) => (
-              <div key={plan.name} className={`sp-panel${plan.best ? ' dark' : ''}`} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <span className="eyebrow" style={{ color: plan.best ? '#9ed9b9' : 'var(--dim)' }}>
-                  {plan.best ? 'Recommended for EAs' : 'Dedicated Node'}
+              <div key={plan.name} className={`sp-panel${plan.best ? ' tinted' : ''}`} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <span className="eyebrow" style={{ color: plan.best ? 'var(--em2)' : 'var(--dim)' }}>
+                  {plan.best ? 'Example multi-terminal plan' : 'Example hosting plan'}
                 </span>
-                <h3 style={{ color: plan.best ? '#ffffff' : 'var(--fg)' }}>{plan.name}</h3>
+                <h3 style={{ color: 'var(--fg)' }}>{plan.name}</h3>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
                   <b style={{ fontFamily: 'var(--f-display)', fontSize: 38 }}>{plan.price}</b>
                   <span style={{ fontSize: 13, opacity: 0.78 }}>{plan.period}</span>

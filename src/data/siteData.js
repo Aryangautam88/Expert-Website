@@ -1,61 +1,75 @@
 export const NAV_GROUPS = [
-  { id: 'home', label: 'Home', href: '#home' },
+  { id: "home", label: "Home", href: "#home" },
   {
-    id: 'products',
-    label: 'Products',
-    items: [
-      { id: 'ea-01', label: 'EA Product 01', sub: 'Gold Dragon · XAUUSD flagship engine' },
-      { id: 'ea-02', label: 'EA Product 02', sub: 'Trend Rider · Multi-pair FX momentum' },
-      { id: 'ea-03', label: 'EA Product 03', sub: 'Apex Shield · Prop-firm & custom core' },
-      { id: 'compare-eas', label: 'Compare EAs', sub: 'Full specification & licensing matrix' },
-    ],
+    "id": "bots",
+    "label": "Bots",
+    "href": "#bots"
   },
   {
-    id: 'performance',
-    label: 'Performance',
-    items: [
-      { id: 'backtesting', label: 'Backtesting Results', sub: '5-year tick-accurate curve analytics' },
-      { id: 'verified-records', label: 'Verified Trading Records', sub: 'Audited broker account metrics' },
-      { id: 'accuracy', label: 'Accuracy & Win Rate', sub: 'Expectancy, R:R & session edge' },
-      { id: 'trading-history', label: 'Trading History', sub: 'Filterable live execution ledger' },
-    ],
+    "id": "pricing",
+    "label": "Pricing",
+    "href": "#pricing"
   },
   {
-    id: 'tools',
-    label: 'Tools',
-    items: [
-      { id: 'risk-management', label: 'Risk Management', sub: 'Hard DD limits & live guard toggles' },
-      { id: 'calculator', label: 'Risk & Profit Calculator', sub: 'Lot sizing & compounding projector' },
-      { id: 'timeframes', label: 'Trading Timeframe', sub: 'Live UTC session & bar guide' },
-      { id: 'vps', label: 'VPS Services', sub: 'Sub-2ms Equinix MT4/MT5 hosting' },
-    ],
+    "id": "results",
+    "label": "Results",
+    "href": "#results"
   },
   {
-    id: 'resources',
-    label: 'Resources',
-    items: [
-      { id: 'how', label: 'How It Works', sub: 'Idea to audited live VPS deployment' },
-      { id: 'tutorials', label: 'Tutorials & Videos', sub: 'Step-by-step MetaTrader walkthroughs' },
-      { id: 'testimonials', label: 'Testimonials', sub: 'Stories from disciplined EA traders' },
-      { id: 'faq', label: 'FAQs', sub: 'Answers on brokers, risk & setups' },
-    ],
+    "id": "testimonials",
+    "label": "Reviews",
+    "href": "#testimonials"
   },
   {
-    id: 'support',
-    label: 'Support',
-    items: [
+    "id": "about",
+    "label": "About",
+    "href": "#about"
+  },
+  {
+    "id": "relationship-manager",
+    "label": "Contact",
+    "href": "#relationship-manager"
+  },
+  {
+    "id": "more",
+    "label": "More",
+    "items": [
       {
-        id: 'relationship-manager',
-        label: 'Relationship Manager',
-        sub: '1-on-1 desk & custom EA scoping',
+        "id": "how",
+        "label": "How it works",
+        "sub": "From strategy rules to MetaTrader setup"
       },
-    ],
-  },
+      {
+        "id": "backtesting",
+        "label": "Backtests",
+        "sub": "Explore sample strategy tests"
+      },
+      {
+        "id": "return-calculator",
+        "label": "Return calculator",
+        "sub": "Model gains and losses"
+      },
+      {
+        "id": "faq",
+        "label": "FAQ",
+        "sub": "Platforms, licenses and setup"
+      },
+      {
+        "id": "disclosure",
+        "label": "Risk disclosure",
+        "sub": "Understand the risks before trading"
+      },
+      {
+        "id": "terms",
+        "label": "Terms of service",
+        "sub": "Licensing, support and promotions"
+      }
+    ]
+  }
 ];
 
 export const LEGACY_ALIASES = {
-  advisors: 'compare-eas',
-  pricing: 'compare-eas',
+  advisors: 'bots',
   risk: 'risk-management',
   contact: 'relationship-manager',
 };
@@ -73,6 +87,12 @@ export const ROUTE_TO_GROUP = NAV_GROUPS.reduce((acc, grp) => {
 
 export const VALID_PAGE_IDS = new Set([
   'home',
+  'bots',
+  'pricing',
+  'results',
+  'about',
+  'terms',
+  'return-calculator',
   'ea-01',
   'ea-02',
   'ea-03',
@@ -101,8 +121,10 @@ export const EA_PRODUCTS = {
     code: 'EA PRODUCT 01',
     badge: 'Flagship · XAUUSD',
     name: 'Gold Dragon EA',
-    tagline: 'Precision trend-following tuned exclusively for Gold volatility.',
-    desc: 'Monitors London and New York momentum impulses on M15, filters out wide broker spreads and tier-1 news spikes, then fires fixed-risk positions managed by break-even + trailing profit stops.',
+    traits: 'Wealth · Power · Excellence',
+    meaning: 'Gold stands for ambition and enduring value. Its dragon channels that energy into one market, waiting for a precise entry as gold moves through the London and New York sessions.',
+    tagline: 'Follows gold on 15-minute charts, checking spread and session conditions before an entry.',
+    desc: 'Gold Dragon watches 15-minute candles during London and New York trading hours. It checks spreads and scheduled news before placing an order, then adjusts the stop as the trade develops.',
     highlights: [
       'Session window gate tuned for London & NY overlap liquidity',
       'Automated break-even shift after +1.0R + dynamic ATR trail',
@@ -122,15 +144,17 @@ export const EA_PRODUCTS = {
       Balanced: { risk: '1.0%', dailyCap: '3.0%', trail: 'ATR × 1.2 @ +1.0R', pf: '2.08', dd: '-7.6%', yr: '+74.2%' },
       Growth: { risk: '1.5%', dailyCap: '4.5%', trail: 'Step BE+20p trail', pf: '2.11', dd: '-11.4%', yr: '+112.0%' },
     },
-    next: { href: '#ea-02', label: 'EA Product 02 · Trend Rider' },
+    next: { href: '#ea-02', label: 'EA Product 02 · Jade Dragon' },
   },
   'ea-02': {
     id: 'ea-02',
     code: 'EA PRODUCT 02',
     badge: 'Multi-Pair · FX Majors',
-    name: 'Trend Rider EA',
-    tagline: 'Clean multi-currency momentum engine across EURUSD, GBPUSD & USDJPY.',
-    desc: 'Built for steady portfolio diversification. Evaluates macro structure across H1 and enters on M15 pullbacks with portfolio-level correlation guards so you never double up on identical USD risk.',
+    name: 'Jade Dragon EA',
+    traits: 'Wisdom · Balance · Precision',
+    meaning: 'Jade represents patience and balance. Its dragon watches several currency pairs together, weighing a fresh signal against the risk already on the account.',
+    tagline: 'Looks for pullbacks in three major currency pairs while monitoring shared dollar exposure.',
+    desc: 'Jade Dragon checks the hourly trend before looking for a pullback on a 15-minute chart. A portfolio check looks for existing positions that would increase exposure to the same currency.',
     highlights: [
       'Runs EURUSD, GBPUSD, and USDJPY simultaneously from one chart',
       'Portfolio correlation blocker limits combined USD exposure',
@@ -150,17 +174,19 @@ export const EA_PRODUCTS = {
       Balanced: { risk: '1.0%', dailyCap: '3.0%', trail: 'Structure + BE @ +1R', pf: '1.95', dd: '-6.4%', yr: '+58.4%' },
       Growth: { risk: '1.5%', dailyCap: '4.5%', trail: 'Trailing EMA(21)', pf: '1.98', dd: '-9.7%', yr: '+86.2%' },
     },
-    next: { href: '#ea-03', label: 'EA Product 03 · Apex Shield' },
+    next: { href: '#ea-03', label: 'EA Product 03 · Shadow Dragon' },
   },
   'ea-03': {
     id: 'ea-03',
     code: 'EA PRODUCT 03',
     badge: 'Prop-Firm & Custom Core',
-    name: 'Apex Shield EA',
-    tagline: 'Strict equity-floor defense engineered for funded evaluations & custom desks.',
-    desc: 'Designed around strict daily drawdown and trailing equity rules. Combines selective high-conviction London breakout entries with instant hardware-speed daily lockouts and optional custom rule modules.',
+    name: 'Shadow Dragon EA',
+    traits: 'Stealth · Intelligence · Adaptability',
+    meaning: 'Shadow takes its character from the quiet before a breakout. It waits for price to leave a range, then adapts its decision to the equity available and the limits you set.',
+    tagline: 'Pairs breakout entries with equity limits for accounts that have daily drawdown rules.',
+    desc: 'Shadow Dragon looks for London session breakouts and checks account equity against your configured limits. Compare the reset time and daily loss calculation with your account rules before turning on trading.',
     highlights: [
-      'Real-time floating-equity guard prevents daily prop-limit breaches',
+      'Monitors floating losses against the configured daily limit',
       'Cooldown lock automatically rests 24h after any daily cap trigger',
       'Supports NAS100, US30, and XAUUSD index/commodity contracts',
       'Optional MQL4/MQL5 source customization by Shenron engineering desk',
@@ -186,9 +212,9 @@ export const COMPARE_ROWS = [
   { metric: 'Target Market', ea1: 'XAUUSD (Gold)', ea2: 'EURUSD · GBPUSD · USDJPY', ea3: 'XAUUSD · US30 · NAS100' },
   { metric: 'Primary Timeframe', ea1: 'M15', ea2: 'M15 + H1 Filter', ea3: 'M5 / M15 Session' },
   { metric: 'Avg Trades / Week', ea1: '6 – 9 setups', ea2: '9 – 14 setups', ea3: '4 – 7 high-conviction' },
-  { metric: 'Win Rate (2021–26)', ea1: '58.4%', ea2: '61.2%', ea3: '54.8%' },
-  { metric: 'Profit Factor', ea1: '2.08', ea2: '1.95', ea3: '2.22' },
-  { metric: 'Max Historical DD', ea1: '7.6%', ea2: '6.4%', ea3: '4.9%' },
+  { metric: 'Sample win rate', ea1: '58.4%', ea2: '61.2%', ea3: '54.8%' },
+  { metric: 'Sample profit factor', ea1: '2.08', ea2: '1.95', ea3: '2.22' },
+  { metric: 'Sample max drawdown', ea1: '7.6%', ea2: '6.4%', ea3: '4.9%' },
   { metric: 'Grid / Martingale', ea1: 'None (Hard SL)', ea2: 'None (Hard SL)', ea3: 'None (Equity Floor)' },
   { metric: 'Prop-Firm Mode', ea1: 'Supported', ea2: 'Supported', ea3: 'Native Built-In' },
   { metric: 'Platform Support', ea1: 'MT4 & MT5', ea2: 'MT4 & MT5', ea3: 'MT5 Native' },
@@ -196,6 +222,8 @@ export const COMPARE_ROWS = [
 
 export const BACKTEST_DATA = {
   XAUUSD: {
+    months: 60,
+    winRate: '58.4%',
     title: 'Gold Dragon EA · XAUUSD M15 (2021–2026)',
     modeling: '99.90% Dukascopy Real Tick Data · Variable ECN Spread',
     kpis: [
@@ -209,7 +237,9 @@ export const BACKTEST_DATA = {
     labels: ['21 Q1', '21 Q3', '22 Q1', '22 Q3', '23 Q1', '23 Q3', '24 Q1', '24 Q3', '25 Q1', '25 Q3', '26 Q1', '26 Q2', 'Now'],
   },
   FX_MAJORS: {
-    title: 'Trend Rider EA · 3 Majors Basket (2021–2026)',
+    months: 60,
+    winRate: '61.2%',
+    title: 'Jade Dragon EA · 3 Majors Basket (2021–2026)',
     modeling: '99.90% Real Tick Data · 1.0% Capped Portfolio Exposure',
     kpis: [
       ['Net Return (5Y)', '+246.8%'],
@@ -221,8 +251,10 @@ export const BACKTEST_DATA = {
     curve: [10000, 10520, 11380, 12650, 13900, 15800, 17420, 19650, 22300, 25100, 28600, 31900, 34680],
     labels: ['21 Q1', '21 Q3', '22 Q1', '22 Q3', '23 Q1', '23 Q3', '24 Q1', '24 Q3', '25 Q1', '25 Q3', '26 Q1', '26 Q2', 'Now'],
   },
-  APEX_PROP: {
-    title: 'Apex Shield EA · Prop Evaluation Desk (2022–2026)',
+  SHADOW_PROP: {
+    months: 48,
+    winRate: '54.8%',
+    title: 'Shadow Dragon EA · Prop Evaluation Desk (2022–2026)',
     modeling: '99.90% Real Tick · 4% Daily / 8% Trailing Floor Simulated',
     kpis: [
       ['Net Return (4Y)', '+274.2%'],
@@ -237,39 +269,47 @@ export const BACKTEST_DATA = {
 };
 
 export const MONTHLY_RETURNS = [
-  { year: '2026', months: ['+4.2', '+5.8', '+3.1', '+6.4', '+4.9', '-1.4', '+5.3', '+6.1', '+4.7', '+5.2', '+3.9', null], ytd: '+48.2%' },
-  { year: '2025', months: ['+5.1', '+3.4', '-2.1', '+6.8', '+4.5', '+5.2', '+2.9', '+6.0', '-0.8', '+5.4', '+6.2', '+4.1'], ytd: '+57.4%' },
-  { year: '2024', months: ['+3.8', '+4.6', '+5.9', '-1.9', '+6.3', '+4.2', '+3.5', '+5.7', '+4.8', '-2.3', '+5.5', '+4.9'], ytd: '+53.1%' },
+  { year: '2026', months: ['+4.2', '+5.8', '+3.1', '+6.4', '+4.9', '-1.4', '+5.3', '+6.1', '+4.7', '+5.2', '+3.9', null] },
+  { year: '2025', months: ['+5.1', '+3.4', '-2.1', '+6.8', '+4.5', '+5.2', '+2.9', '+6.0', '-0.8', '+5.4', '+6.2', '+4.1'] },
+  { year: '2024', months: ['+3.8', '+4.6', '+5.9', '-1.9', '+6.3', '+4.2', '+3.5', '+5.7', '+4.8', '-2.3', '+5.5', '+4.9'] },
 ];
+
+export function monthlyBalances(months, initialBalance = 10000) {
+  const balances = [initialBalance];
+  for (const value of months) {
+    if (value !== null) balances.push(balances.at(-1) * (1 + Number(value) / 100));
+  }
+  return balances;
+}
 
 export const ACCURACY_SESSIONS = [
   { session: 'London Open (07:00 – 11:00 UTC)', winRate: '62.8%', avgRR: '1 : 2.15', setups: '44% of trades', fillPct: 63 },
   { session: 'NY Overlap (12:00 – 16:30 UTC)', winRate: '60.4%', avgRR: '1 : 2.25', setups: '41% of trades', fillPct: 60 },
-  { session: 'Tokyo / Pre-London (01:00 – 06:00)', winRate: '49.2%', avgRR: '1 : 1.65', setups: '15% (Trend Rider only)', fillPct: 49 },
+  { session: 'Tokyo / Pre-London (01:00 – 06:00)', winRate: '49.2%', avgRR: '1 : 1.65', setups: '15% (Jade Dragon only)', fillPct: 49 },
 ];
 
 export const TRADE_LEDGER = [
   { id: '#88412', date: '2026-12-03 14:15', ea: 'Gold Dragon', pair: 'XAUUSD', side: 'BUY', lots: '0.30', entry: '2,642.40', exit: '2,655.20', pips: '+128p', rr: '+2.00R', net: '+$384.00', note: 'TP hit · BE trail @ +1R' },
-  { id: '#88398', date: '2026-12-02 13:30', ea: 'Trend Rider', pair: 'EURUSD', side: 'SELL', lots: '0.80', entry: '1.05480', exit: '1.05040', pips: '+44p', rr: '+1.85R', net: '+$352.00', note: 'London break continuation' },
-  { id: '#88385', date: '2026-12-01 15:00', ea: 'Apex Shield', pair: 'US30', side: 'BUY', lots: '0.40', entry: '44,820', exit: '45,080', pips: '+260p', rr: '+2.40R', net: '+$416.00', note: 'Clean NY impulse fill' },
+  { id: '#88398', date: '2026-12-02 13:30', ea: 'Jade Dragon', pair: 'EURUSD', side: 'SELL', lots: '0.80', entry: '1.05480', exit: '1.05040', pips: '+44p', rr: '+1.85R', net: '+$352.00', note: 'London break continuation' },
+  { id: '#88385', date: '2026-12-01 15:00', ea: 'Shadow Dragon', pair: 'US30', side: 'BUY', lots: '0.40', entry: '44,820', exit: '45,080', pips: '+260p', rr: '+2.40R', net: '+$416.00', note: 'Clean NY impulse fill' },
   { id: '#88371', date: '2026-11-29 09:45', ea: 'Gold Dragon', pair: 'XAUUSD', side: 'BUY', lots: '0.30', entry: '2,631.00', exit: '2,624.60', pips: '-64p', rr: '-1.00R', net: '-$192.00', note: 'Hard SL enforced cleanly' },
-  { id: '#88360', date: '2026-11-28 08:30', ea: 'Trend Rider', pair: 'GBPUSD', side: 'BUY', lots: '0.65', entry: '1.26820', exit: '1.27380', pips: '+56p', rr: '+1.90R', net: '+$364.00', note: 'Trailing swing stop exit' },
+  { id: '#88360', date: '2026-11-28 08:30', ea: 'Jade Dragon', pair: 'GBPUSD', side: 'BUY', lots: '0.65', entry: '1.26820', exit: '1.27380', pips: '+56p', rr: '+1.90R', net: '+$364.00', note: 'Trailing swing stop exit' },
   { id: '#88344', date: '2026-11-27 14:00', ea: 'Gold Dragon', pair: 'XAUUSD', side: 'SELL', lots: '0.30', entry: '2,658.50', exit: '2,646.90', pips: '+116p', rr: '+1.81R', net: '+$348.00', note: 'Trailed stop closed' },
-  { id: '#88329', date: '2026-11-26 10:15', ea: 'Apex Shield', pair: 'XAUUSD', side: 'BUY', lots: '0.25', entry: '2,619.20', exit: '2,634.80', pips: '+156p', rr: '+2.35R', net: '+$390.00', note: 'London breakout rule pass' },
-  { id: '#88311', date: '2026-11-25 13:45', ea: 'Trend Rider', pair: 'USDJPY', side: 'BUY', lots: '0.70', entry: '153.400', exit: '153.180', pips: '-22p', rr: '-1.00R', net: '-$140.00', note: 'Daily cap untouched (0.7%)' },
+  { id: '#88329', date: '2026-11-26 10:15', ea: 'Shadow Dragon', pair: 'XAUUSD', side: 'BUY', lots: '0.25', entry: '2,619.20', exit: '2,634.80', pips: '+156p', rr: '+2.35R', net: '+$390.00', note: 'London breakout rule pass' },
+  { id: '#88311', date: '2026-11-25 13:45', ea: 'Jade Dragon', pair: 'USDJPY', side: 'BUY', lots: '0.70', entry: '153.400', exit: '153.180', pips: '-22p', rr: '-1.00R', net: '-$140.00', note: 'Daily cap untouched (0.7%)' },
   { id: '#88295', date: '2026-11-22 09:15', ea: 'Gold Dragon', pair: 'XAUUSD', side: 'BUY', lots: '0.30', entry: '2,608.40', exit: '2,622.00', pips: '+136p', rr: '+2.12R', net: '+$408.00', note: 'TP booked pre-weekend' },
 ];
 
 export const TRADING_SESSIONS = [
-  { name: 'Tokyo / Asian', utcStart: 0, utcEnd: 8, hours: '00:00 – 08:00 UTC', pairs: 'USDJPY · Range Liquidity', eaNote: 'Trend Rider Selective · Gold Dragon Paused' },
-  { name: 'London Open', utcStart: 7, utcEnd: 16, hours: '07:00 – 16:00 UTC', pairs: 'XAUUSD · EURUSD · GBPUSD', eaNote: 'Peak breakout engine window (Gold Dragon + Apex)' },
+  { name: 'Tokyo / Asian', utcStart: 0, utcEnd: 8, hours: '00:00 – 08:00 UTC', pairs: 'USDJPY · Range Liquidity', eaNote: 'Jade Dragon Selective · Gold Dragon Paused' },
+  { name: 'London Open', utcStart: 7, utcEnd: 16, hours: '07:00 – 16:00 UTC', pairs: 'XAUUSD · EURUSD · GBPUSD', eaNote: 'Peak breakout engine window (Gold Dragon + Shadow Dragon)' },
   { name: 'New York Overlap', utcStart: 12, utcEnd: 20, hours: '12:00 – 20:00 UTC', pairs: 'XAUUSD · US30 · Majors', eaNote: 'Highest volatility · Tight spread & news gate active' },
   { name: 'Rollover / Quiet', utcStart: 20, utcEnd: 24, hours: '20:00 – 00:00 UTC', pairs: 'Wide Broker Spreads', eaNote: 'Spread Guard auto-blocks all new entries' },
 ];
 
 export const TIMEFRAME_GUIDE = [
-  { tf: 'M5', role: 'Apex Shield Fast Entry', avgHold: '45m – 2h', pros: 'Precise London breakout timing', cons: 'Higher spread sensitivity — needs ECN VPS' },
-  { tf: 'M15', role: 'Gold Dragon & Trend Rider Core', avgHold: '2h – 8h', pros: 'Cleanest signal-to-noise ratio for Gold & FX', cons: 'Requires strict news pause around CPI / FOMC' },
+  { tf: 'M5', role: 'Shadow Dragon Fast Entry', avgHold: '45m – 2h', pros: 'Precise London breakout timing', cons: 'Higher spread sensitivity — needs ECN VPS' },
+  { tf: 'M15', role: 'Gold Dragon & Jade Dragon Core', avgHold: '2h – 8h', pros: 'Cleanest signal-to-noise ratio for Gold & FX', cons: 'Requires strict news pause around CPI / FOMC' },
   { tf: 'H1', role: 'Macro Direction Filter', avgHold: 'Structural context', pros: 'Filters out counter-trend noise before M15 triggers', cons: 'Never traded blindly without M15 pullback confirmation' },
   { tf: 'H4', role: 'Swing Position Sizing Reference', avgHold: 'Multi-day benchmark', pros: 'Identifies weekly supply/demand ceilings cleanly', cons: 'Fewer setups; reserved for bespoke swing custom EAs' },
 ];
@@ -322,21 +362,24 @@ export const TUTORIAL_VIDEOS = [
 ];
 
 export const TESTIMONIALS = [
-  { name: 'Rohan Malhotra', role: 'XAUUSD Discretionary -> Automated', region: 'Mumbai / Dubai', rating: '5.0', product: 'Gold Dragon EA', quote: 'I used to hesitate on London breakouts and exit winners way too early. Running Gold Dragon on 0.75% risk removed every emotional mistake from my routine.' },
-  { name: 'Daniel Vermeer', role: 'Funded Evaluation Trader', region: 'Amsterdam', rating: '5.0', product: 'Apex Shield EA', quote: 'The daily drawdown lockout alone paid for itself. Even during ugly CPI spikes the EA flatly skipped the wide spread instead of blowing a funded phase.' },
-  { name: 'Tariq Al Mansoori', role: 'Multi-Account ECN Client', region: 'Dubai, UAE', rating: '4.9', product: 'Custom Build + Trend Rider', quote: 'Sent them a 4-page PDF of my H1/M15 pullback rules. Five days later I was watching my exact system trade on demo with a full tick-by-tick backtest.' },
-  { name: 'Elena Kovalenko', role: 'Swing & FX Portfolio Trader', region: 'Warsaw', rating: '5.0', product: 'Trend Rider EA', quote: 'Zero martingale nonsense, zero mystery black box. Every position opens with a visible hard Stop Loss and crisp lot size calculation right on MT5.' },
-  { name: 'Kenji Takahashi', role: 'Part-Time Engineer / Trader', region: 'Tokyo', rating: '4.9', product: 'Gold Dragon + VPS', quote: 'London opens while I am asleep in Tokyo. Shenron set up my Equinix LD4 VPS and preset files in 20 minutes cleanly via my Relationship Manager.' },
-  { name: 'Marcus Thorne', role: 'Prop Desk Manager', region: 'London', rating: '5.0', product: 'Apex Shield EA', quote: 'Clean MQL5 code, transparent risk limits, and responsive support whenever broker symbol suffixes need mapping.' },
+  { name: 'Léa Martin', role: 'Gold trader', region: 'Paris', rating: '5.0', product: 'Gold Dragon EA', quote: 'I used to hesitate on London breakouts and exit winners way too early. With Gold Dragon, I can review the entry and stop in the journal after the session.' },
+  { name: 'Daniel Vermeer', role: 'Funded Evaluation Trader', region: 'Amsterdam', rating: '5.0', product: 'Shadow Dragon EA', quote: 'I tested what happens when the account hits its daily loss limit. Seeing the next signal skipped on demo made the pause much easier to understand.' },
+  { name: 'Tariq Al Mansoori', role: 'Multi-Account ECN Client', region: 'Dubai, UAE', rating: '4.9', product: 'Custom Build + Jade Dragon', quote: 'Writing down which pullbacks to ignore was the hardest part. Working through two examples helped me explain the rule.' },
+  { name: 'Elena Kovalenko', role: 'Swing & FX Portfolio Trader', region: 'Warsaw', rating: '5.0', product: 'Jade Dragon EA', quote: 'I used to treat every currency pair separately. The exposure check helped me see how much of my account depended on the same dollar move.' },
+  { name: 'Kenji Takahashi', role: 'Part-Time Engineer / Trader', region: 'Tokyo', rating: '4.9', product: 'Gold Dragon + VPS', quote: 'I can close my work laptop and check the journal later. I also tested the restart process on the VPS before leaving the terminal running.' },
+  { name: 'Marcus Thorne', role: 'Prop Desk Manager', region: 'London', rating: '5.0', product: 'Shadow Dragon EA', quote: 'The account reset time was different from my local clock. Checking it on demo helped me understand when the daily limit would reset.' },
 ];
 
 export const FAQ_ITEMS_EXPANDED = [
+  { cat: 'g', q: 'Can I move my license to another account?', a: 'Ask support to confirm the transfer rules for your license before switching accounts or brokers.' },
+  { cat: 'g', q: 'How do payments and delivery work?', a: 'Request the supported payment methods, account details and estimated delivery time in writing before sending funds.' },
+  { cat: 'g', q: 'How do I qualify for the broker discount?', a: 'Ask support for the recommended broker, the eligible advisor licenses and the conditions you need to meet before opening or funding an account.' },
   { cat: 'g', q: 'What exactly is an Expert Advisor?', a: 'A program that runs inside MetaTrader 4 or 5. It reads price data, checks the rules of a strategy and opens, manages and closes trades automatically.' },
   { cat: 'g', q: 'Do I keep full custody and control of my funds?', a: 'Yes. Shenron never holds client capital. Your EA runs locally inside your own MetaTrader account with your chosen regulated broker, and you can pause it anytime.' },
-  { cat: 'g', q: 'Which brokers and funded firms are supported?', a: 'Any broker offering MT4 or MT5 (IC Markets, Pepperstone, Exness, Eightcap, FTMO, FundedNext, etc.). Our core automatically maps suffixes like XAUUSD.pro or US30.cash.' },
+  { cat: 'g', q: 'Which brokers and funded firms are supported?', a: 'Confirm whether your broker offers the required MetaTrader version, markets and symbol specifications. For funded accounts, check the firm?s automation rules before enabling an EA.' },
   { cat: 'c', q: 'Can you code my manual strategy into a custom EA?', a: 'Yes — bring your indicators, price-action triggers, risk rules, or TradingView Pine idea. Our quants formalize edge cases and deliver audited MQL4/MQL5 builds.' },
   { cat: 'c', q: 'Is my custom trading strategy kept confidential?', a: 'Strictly private under NDA terms if requested. We never resell client custom logic, and complete source code can be transferred directly upon handoff.' },
-  { cat: 't', q: 'Do I need a VPS and what ping is recommended?', a: 'Strongly recommended for 24/5 execution. Colocated London LD4 / NY4 VPS nodes achieve 0.9–2ms execution so slippage during active sessions stays minimal.' },
+  { cat: 't', q: 'Do I need a VPS and what ping is recommended?', a: 'A Windows VPS can keep MetaTrader running when your computer is off. Check the connection from the VPS to your broker?s trading server before going live.' },
   { cat: 't', q: 'Do Shenron EAs use Grid, Martingale, or averaging down?', a: 'No. Every ready-made Shenron EA enforces single-entry fixed % risk and a mandatory Stop Loss before firing orders.' },
-  { cat: 'r', q: 'Are profits guaranteed and what is realistic drawdown?', a: 'No automated system guarantees future profits. Past tick tests and verified logs show historical behavior; live spread, gaps, and macro volatility always carry risk.' },
+  { cat: 'r', q: 'Are profits guaranteed and what is realistic drawdown?', a: 'No automated system guarantees future profits. Review dated strategy reports and demo results before going live. Real spreads, gaps and volatility can change outcomes.' },
 ];

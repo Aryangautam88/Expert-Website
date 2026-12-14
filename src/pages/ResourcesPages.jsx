@@ -144,7 +144,7 @@ export function TestimonialsPage() {
         <div className="wrap">
           <div className="sp-toolbar">
             <div className="sp-tabs" role="group" aria-label="Filter testimonials by EA">
-              {['All', 'Gold Dragon', 'Trend Rider', 'Apex Shield', 'Custom'].map((opt) => (
+              {['All', 'Gold Dragon', 'Jade Dragon', 'Shadow Dragon', 'Custom'].map((opt) => (
                 <button
                   key={opt}
                   type="button"

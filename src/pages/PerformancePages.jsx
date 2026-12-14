@@ -3,6 +3,7 @@ import {
   ACCURACY_SESSIONS,
   BACKTEST_DATA,
   MONTHLY_RETURNS,
+  monthlyBalances,
   TRADE_LEDGER,
 } from '../data/siteData';
 import { NextPageBridge, PageHero } from './PageShared';
@@ -34,9 +35,9 @@ export function BacktestingPage() {
       <PageHero
         group="Performance"
         current="Backtesting Results"
-        title="Tested across"
-        accent="5+ market regimes."
-        lede="Multi-year 99.90% real-tick simulations modeled with realistic ECN spreads, swap charges, and slippage tolerances."
+        title="How to read"
+        accent="a backtest report."
+        lede="Explore sample backtest charts and learn what to check in a strategy report. Figures on this page are illustrative and unverified."
       />
 
       <section className="sp-sec">
@@ -45,8 +46,8 @@ export function BacktestingPage() {
             <div className="sp-tabs" role="tablist" aria-label="Select backtest engine">
               {[
                 ['XAUUSD', 'EA 01 · Gold Dragon'],
-                ['FX_MAJORS', 'EA 02 · Trend Rider'],
-                ['APEX_PROP', 'EA 03 · Apex Shield'],
+                ['FX_MAJORS', 'EA 02 · Jade Dragon'],
+                ['SHADOW_PROP', 'EA 03 · Shadow Dragon'],
               ].map(([k, label]) => (
                 <button
                   key={k}
@@ -72,15 +73,15 @@ export function BacktestingPage() {
             ))}
           </div>
 
-          <div className="sp-panel dark">
+          <div className="sp-panel tinted">
             <div className="ui-row">
               <div>
-                <span className="eyebrow" style={{ color: '#9ed9b9' }}>
+                <span className="eyebrow" style={{ color: 'var(--em2)' }}>
                   Compounded growth ($10,000 start · 1.0% risk)
                 </span>
-                <h3 style={{ marginTop: 4, color: '#ffffff' }}>{active.title}</h3>
+                <h3 style={{ marginTop: 4, color: 'var(--fg)' }}>{active.title}</h3>
               </div>
-              <b style={{ fontSize: 22, color: '#6fdba3', fontVariantNumeric: 'tabular-nums' }}>
+              <b style={{ fontSize: 22, color: 'var(--em2)', fontVariantNumeric: 'tabular-nums' }}>
                 ${active.curve[active.curve.length - 1].toLocaleString('en-US')}
               </b>
             </div>
@@ -100,12 +101,12 @@ export function BacktestingPage() {
                     y1={y}
                     x2="652"
                     y2={y}
-                    stroke="rgba(255,255,255,0.08)"
+                    stroke="var(--line)"
                     strokeDasharray="4 4"
                   />
                 ))}
                 <path d={areaPath} fill="url(#btFill)" />
-                <path d={linePath} fill="none" stroke="#46cf8e" strokeWidth="3" strokeLinecap="round" />
+                <path d={linePath} fill="none" stroke="#1f6a47" strokeWidth="3" strokeLinecap="round" />
                 {pts.map((pt, idx) => (
                   <g key={pt.lbl}>
                     <circle cx={pt.x} cy={pt.y} r={idx === pts.length - 1 ? 5.5 : 3.2} fill="#ffffff" stroke="#1f6a47" strokeWidth="2" />
@@ -114,7 +115,7 @@ export function BacktestingPage() {
                         x={pt.x}
                         y="228"
                         textAnchor="middle"
-                        style={{ fill: 'rgba(205, 232, 215, 0.72)', fontSize: 10 }}
+                        style={{ fill: 'var(--muted)', fontSize: 10 }}
                       >
                         {pt.lbl}
                       </text>
@@ -125,47 +126,56 @@ export function BacktestingPage() {
             </div>
           </div>
         </div>
-        <NextPageBridge small="Next in Performance" label="Verified Trading Records" href="#verified-records" />
+        <NextPageBridge small="Next in Performance" label="Sample Trading Records" href="#verified-records" />
       </section>
     </div>
   );
 }
 
+const percentFormat = new Intl.NumberFormat('en-US', {
+  style: 'percent', signDisplay: 'exceptZero', maximumFractionDigits: 2,
+});
+
+function compoundedReturn(values) {
+  return percentFormat.format(monthlyBalances(values, 1).at(-1) - 1);
+}
+
 export function VerifiedRecordsPage() {
+  const recorded = MONTHLY_RETURNS.flatMap(row => row.months).filter(value => value !== null).map(Number);
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   return (
     <div className="page" data-page="verified-records">
       <PageHero
         group="Performance"
-        current="Verified Trading Records"
-        title="Transparent"
-        accent="live audit logs."
-        lede="Monthly closed return breakdown recorded with read-only broker verification and consistent fixed-risk exposure."
+        current="Sample Trading Records"
+        title="A monthly"
+        accent="performance example."
+        lede="This example shows how a monthly performance breakdown can surface both gains and losses. Figures are illustrative and unverified."
       />
 
       <section className="sp-sec">
         <div className="wrap">
           <div className="sp-kpi-strip">
             <div className="sp-kpi pos">
-              <span>Cumulative Audited</span>
-              <b>+158.7%</b>
+              <span>Sample cumulative return</span>
+              <b>{compoundedReturn(recorded)}</b>
             </div>
             <div className="sp-kpi">
               <span>Winning Months</span>
-              <b>29 / 35</b>
+              <b>{recorded.filter(value => value > 0).length} / {recorded.length}</b>
             </div>
             <div className="sp-kpi">
               <span>Best Month</span>
-              <b>+6.8%</b>
+              <b>+{Math.max(...recorded)}%</b>
             </div>
             <div className="sp-kpi">
               <span>Worst Month</span>
-              <b>-2.3%</b>
+              <b>{Math.min(...recorded)}%</b>
             </div>
             <div className="sp-kpi">
-              <span>Broker Latency</span>
-              <b>1.1 ms</b>
+              <span>Losing months</span>
+              <b>{recorded.filter(value => value < 0).length}</b>
             </div>
           </div>
 
@@ -212,7 +222,7 @@ export function VerifiedRecordsPage() {
                           </td>
                         );
                       })}
-                      <td className="sp-heat-ytd">{row.ytd}</td>
+                      <td className="sp-heat-ytd">{compoundedReturn(row.months)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -237,8 +247,8 @@ export function AccuracyPage() {
         group="Performance"
         current="Accuracy & Win Rate"
         title="Win rate meets"
-        accent="positive expectancy."
-        lede="High accuracy means little if losses aren't capped. Inspect session-by-session hit rates alongside Risk-to-Reward math."
+        accent="the size of each loss."
+        lede="Use this illustrative dataset to compare session win rates and reward-to-risk ratios. Published live performance is pending verification."
       />
 
       <section className="sp-sec">
@@ -268,17 +278,17 @@ export function AccuracyPage() {
             </div>
           </div>
 
-          <div className="sp-panel dark">
-            <span className="eyebrow" style={{ color: '#9ed9b9' }}>
+          <div className="sp-panel tinted">
+            <span className="eyebrow" style={{ color: 'var(--em2)' }}>
               Expectancy simulator
             </span>
-            <h3 style={{ marginTop: 6, color: '#ffffff' }}>Test Win Rate vs. Risk:Reward</h3>
+            <h3 style={{ marginTop: 6, color: 'var(--fg)' }}>Test Win Rate vs. Risk:Reward</h3>
             <p style={{ marginTop: 6, fontSize: 14 }}>
               Slide below to see expected return per 1R risked across 100 disciplined trades.
             </p>
             <div className="field" style={{ marginTop: 18 }}>
-              <label style={{ color: '#cfe7d8' }}>
-                Win Rate <output style={{ color: '#6fdba3' }}>{winRate}%</output>
+              <label style={{ color: 'var(--muted)' }}>
+                Win Rate <output style={{ color: 'var(--em2)' }}>{winRate}%</output>
               </label>
               <input
                 type="range"
@@ -291,8 +301,8 @@ export function AccuracyPage() {
               />
             </div>
             <div className="field" style={{ marginTop: 14 }}>
-              <label style={{ color: '#cfe7d8' }}>
-                Reward to Risk (R:R) <output style={{ color: '#6fdba3' }}>1 : {rr}</output>
+              <label style={{ color: 'var(--muted)' }}>
+                Reward to Risk (R:R) <output style={{ color: 'var(--em2)' }}>1 : {rr}</output>
               </label>
               <input
                 type="range"
@@ -307,7 +317,7 @@ export function AccuracyPage() {
             <div className="sp-preset-grid" style={{ marginTop: 18 }}>
               <div className="sp-preset-box">
                 <span>Expectancy / Trade</span>
-                <b style={{ color: '#6fdba3' }}>+{expectancy}R</b>
+                <b style={{ color: 'var(--em2)' }}>{expectancy > 0 ? "+" : ""}{expectancy}R</b>
               </div>
               <div className="sp-preset-box">
                 <span>100-Trade Net @ 1%</span>
@@ -344,16 +354,16 @@ export function TradingHistoryPage() {
       <PageHero
         group="Performance"
         current="Trading History"
-        title="Every entry &"
-        accent="exit recorded."
-        lede="Filter recent executed tickets by EA engine, instrument, or exit rule to see how stops and trailing profits behave."
+        title="Follow each entry"
+        accent="through its exit."
+        lede="Filter sample trade tickets by advisor, market or exit rule to see how a trade ledger records wins and losses."
       />
 
       <section className="sp-sec">
         <div className="wrap">
           <div className="sp-toolbar">
             <div className="sp-tabs" role="group" aria-label="Filter trade history by EA">
-              {['All', 'Gold Dragon', 'Trend Rider', 'Apex Shield'].map((k) => (
+              {['All', 'Gold Dragon', 'Jade Dragon', 'Shadow Dragon'].map((k) => (
                 <button
                   key={k}
                   type="button"

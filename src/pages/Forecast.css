@@ -1,0 +1,163 @@
+.projection .scenario {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 0 95%, #e0f0e3, transparent 65%),
+    linear-gradient(125deg, #f8fcfa, #edf6ef);
+}
+.scenario .sh-options { gap: 6px; }
+.scenario .sh-options button { min-height: 42px; padding-inline: 8px; flex: 1; }
+.scenario .advisor-choice button { display: flex; justify-content: center; align-items: center; gap: 6px; }
+.advisor-choice i { width: 12px; height: 12px; rotate: 45deg; border-radius: 3px; background: linear-gradient(135deg, #fde89d, #c68c32); }
+.advisor-choice i[data-advisor="ea-02"] { background: linear-gradient(135deg, #b8f4ba, #32a37a); }
+.advisor-choice i[data-advisor="ea-03"] { background: linear-gradient(135deg, #d6cfe9, #5b5f79); }
+.scenario .capital-options { margin-block: 8px 0; }
+.scenario .capital-options button { font-size: 12px; padding-inline: 6px; border-radius: 10px; }
+.scenario input[type=range] { margin: 10px 0 0; height: 44px; background-size: 100% 5px; background-position: center; background-repeat: no-repeat; }
+.scenario .treatment { margin-block: 10px; }
+.scenario .treatment button { border-radius: 12px; }
+.scenario p { margin-bottom: 0; }
+.forecast { --plot: #187353; --glow: #c8ecda; align-self: center; }
+.forecast[data-loss=true] { --plot: #aa4135; --glow: #ffded9; }
+.forecast-tools, .growth-chart figcaption, .milestone-header, .goal-detail {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+.forecast-tools { justify-content: start; gap: 6px; margin-bottom: 16px; }
+.forecast-tools > span { margin-right: auto; font-weight: 600; }
+.forecast-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 99px;
+  color: var(--em1);
+  background: var(--mint);
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  font-weight: 700;
+}
+.forecast-tools button:hover { background: var(--em2); color: white; }
+.forecast-tools svg { width: 16px; height: 16px; }
+.forecast-totals {
+  display: grid;
+  grid-template-columns: 1.3fr 1.2fr .85fr;
+  margin: 0;
+  gap: 8px;
+}
+.forecast-totals dt { color: var(--muted); font-size: 13px; }
+.forecast-totals dd {
+  margin: 0;
+  font: 600 clamp(19px, 2.1vw, 32px)/1.4 var(--f-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.03em;
+  overflow-wrap: anywhere;
+}
+.forecast-totals div:not(:first-child) dd { color: var(--plot); }
+.growth-chart { margin: 16px 0; }
+.growth-plot {
+  height: clamp(138px, 13vw, 200px);
+  position: relative;
+  color: var(--plot);
+  margin: 0 7px 6px;
+}
+.growth-plot svg { width: 100%; height: 100%; display: block; }
+.growth-plot input[type=range] {
+  position: absolute;
+  inset: 0 -10px;
+  height: 100%;
+  margin: 0;
+  width: calc(100% + 20px);
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.growth-plot:has(input:focus-visible) { outline: 2px solid var(--em2); outline-offset: 6px; }
+.plot-marker {
+  position: absolute;
+  translate: -50% -50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+  border: 4px solid var(--plot);
+  outline: 5px solid var(--glow);
+}
+.growth-plot:active .plot-marker { scale: 1.25; }
+.growth-chart p { display: flex; gap: 7px; align-items: center; margin: 6px 0 0; }
+.growth-chart p i { width: 20px; border-top: 2px dashed #9b7938; }
+.milestones { padding-top: 18px; border-top: 1px solid var(--line-strong); }
+.sp-panel .milestones { margin: 20px 0; }
+.milestone-header { flex-wrap: wrap; }
+.milestone-header h3 { font-size: clamp(19px, 1.5vw, 23px); }
+.goal-track { position: relative; display: flex; justify-content: space-between; margin: 18px 0; }
+.goal-track::before { content: ''; position: absolute; top: 50%; width: 100%; border-top: 1px dashed #aac4b5; }
+.goal-track button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 4vw, 58px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f6faf7;
+  border: 1px solid var(--line-strong);
+  color: #556b60;
+}
+.goal-track i { display: grid; place-items: center; position: absolute; right: -2px; bottom: -2px; width: 18px; height: 18px; background: white; border: 1px solid var(--line-strong); border-radius: 50%; }
+.goal-track .reached { background: var(--mint); color: var(--em2); }
+.goal-track .reached i { background: #f6d787; color: var(--em1); }
+.goal-track button[aria-pressed=true] { background: var(--em1); color: white; outline: 3px solid #c7e6d2; }
+.goal-track button i { color: var(--muted); }
+.goal-track button:focus-visible { outline: 2px solid var(--em2); }
+.goal-detail { flex-wrap: wrap; }
+.goal-detail strong { font-size: 15px; color: var(--em1); }
+.milestones progress {
+  display: block;
+  margin-top: 8px;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #dce8df;
+}
+.milestones progress::-webkit-progress-bar { background: #dce8df; }
+.milestones progress::-webkit-progress-value { background: linear-gradient(90deg, var(--em2), #91c187); border-radius: 6px; }
+.milestones progress::-moz-progress-bar { background: var(--em2); }
+.milestones p { font-size: 13px; margin: 10px 0 0; color: var(--muted); }
+@media (max-width: 600px) {
+  .forecast-totals { grid-template-columns: 1fr 1fr; }
+  .forecast-totals div:first-child { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+  .forecast-totals dd { font-size: 21px; }
+  .forecast-totals div:first-child dd { font-size: 24px; }
+  .scenario .sh-options button { min-height: 44px; }
+  .scenario .capital-options button { flex-basis: 28%; }
+  .scenario .scenario-pair { margin-top: 16px; }
+  .forecast-tools { flex-wrap: wrap; }
+  .forecast-tools button { padding-inline: 10px; }
+  .goal-track { margin: 16px 0; }
+}
+@media (max-width: 355px) {
+  .goal-track { display: grid; grid-template-columns: repeat(3,1fr); justify-items: center; gap: 8px; }
+  .goal-track::before { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .milestones progress::-webkit-progress-value { transition: width .3s ease; }
+  .goal-track .reached i { animation: prize .55s ease both; }
+  .goal-track button { transition: scale .25s, color .25s, background .25s; }
+  .goal-track button:hover { scale: 1.08; }
+  .goal-detail strong { animation: sh-arrive .32s ease; }
+  @supports (animation-timeline: view()) {
+    .growth-plot { animation: trace-forecast linear both; animation-timeline: view(); animation-range: entry 0% cover 33%; }
+  }
+}
+@keyframes prize { 0% { scale: .4; } 55% { scale: 1.35; } }
+@keyframes trace-forecast { from { clip-path: inset(-24px 100% -24px -24px); } to { clip-path: inset(-24px); } }
