@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { ArrowUpRight, Server, MapPin, MonitorCheck, Wifi } from 'lucide-react';
-import { channels } from '../data/channels';
-import { EA_PRODUCTS } from '../data/siteData';
+import { ruleExamples } from '../data/ruleExamples';
+import { ArrowUpRight } from 'lucide-react';
+import { AdvisorReport } from './AdvisorReport';
+import { SocialLinks } from './SocialLinks';
+import { EA_PRODUCTS, LICENSE_PLANS, VPS_PLANS } from '../data/siteData';
 
 const dragons = Object.values(EA_PRODUCTS);
 
@@ -28,8 +30,8 @@ export function OurBots({ deckRef }) {
             <DragonArt product={product} />
             <div className="dragon-caption">
               <h3>{product.name.replace(/ EA$/, '')} <ArrowUpRight /></h3>
-              <strong>{product.traits}</strong>
-              <p>{product.tagline}</p>
+              <p>{product.summary}</p>
+              <AdvisorReport product={product} compact/>
             </div>
           </a>
         ))}
@@ -38,74 +40,74 @@ export function OurBots({ deckRef }) {
   </section>;
 }
 
-export function DragonStories() {
-  return <div className="dragon-stories wrap">
-    {dragons.map(product => (
-      <section className="dragon-slide" key={product.id} data-dragon={product.id}>
-        <DragonArt product={product} />
-        <div>
-          <span className="eyebrow">{product.badge}</span>
-          <h2>{product.name.replace(/ EA$/, '')}</h2>
-          <strong>{product.traits}</strong>
-          <p className="dragon-meaning">{product.meaning}</p>
-          <p>{product.desc}</p>
-          <a className="btn btn-gold" href={`#${product.id}`}>Explore {product.name.replace(/ EA$/, '')} <ArrowUpRight /></a>
-        </div>
-      </section>
-    ))}
-  </div>;
+function BrokerSeal() {
+  return <svg className="broker-seal" viewBox="0 0 200 200" aria-hidden="true">
+    <defs>
+      <linearGradient id="seal-gold" x1="0" y1="0" x2="1" y2=".8">
+        <stop stopColor="#b98b43"/><stop offset=".24" stopColor="#fff3c0"/>
+        <stop offset=".5" stopColor="#d5a454"/><stop offset=".74" stopColor="#fce7ab"/><stop offset="1" stopColor="#bd914e"/>
+      </linearGradient>
+      <path id="seal-arc" d="M 24,100 A 76,76 0 0 1 176,100"/>
+    </defs>
+    <circle cx="100" cy="104" r="96" fill="#986328"/>
+    <circle cx="100" cy="99" r="96" fill="url(#seal-gold)" stroke="#fff8c8" strokeWidth="2"/>
+    <g fill="none" stroke="#673e17">
+      <circle cx="100" cy="99" r="90" strokeWidth="5" strokeDasharray="1 3"/>
+      <circle cx="100" cy="99" r="70"/>
+      <circle cx="100" cy="99" r="66" strokeDasharray="1 2"/>
+    </g>
+    <g fill="#653d13" textAnchor="middle">
+      <text fontSize="11" letterSpacing="3" fontWeight="700"><textPath href="#seal-arc" startOffset="50%">SINGLE ADVISOR</textPath></text>
+      <text x="100" y="113" fontFamily="var(--f-hero-accent)" fontSize="66">50%</text>
+      <text x="101" y="138" fontSize="12" letterSpacing="3" fontWeight="700">OFF</text>
+      <text x="100" y="184" fontSize="16">✦</text>
+    </g>
+  </svg>;
 }
 
-const locations = [
-  ['London', 'Europe', 'Check the server name for your European trading account. Compare London with the other regions your broker offers.'],
-  ['New York', 'North America', 'For an account routed through New York, check the response time during the US session and again near rollover.'],
-  ['Singapore', 'Asia Pacific', 'Confirm where your broker hosts the account. An Asian office can still route orders through a European server.'],
-];
-
 export function PartnerSections() {
-  const [region, setRegion] = useState(0);
-  const [city, zone, description] = locations[region];
-  return <>
-    <section className="sec broker-offer">
-      <div className="wrap">
-        <div className="offer-landscape">
-          <div className="offer-content">
-            <span className="eyebrow">Partner broker offer</span>
-            <h2>Save <span className="grad">50%</span> on your EA.</h2>
-            <p>Trade with our recommended broker to qualify for half off an eligible Expert Advisor license. Confirm your region, account type and offer terms before you sign up.</p>
-            <a className="btn btn-gold" href="#contact">Check eligibility <ArrowUpRight /></a>
-          </div>
-          <div className="offer-math" data-r>
-            <span>Example single license</span>
-            <s>$290</s><strong>$145</strong>
-            <span>With the partner discount</span>
-          </div>
-        </div>
+  const [node, setNode] = useState(0);
+  const single = LICENSE_PLANS[0].monthly;
+  const server = VPS_PLANS[node];
+  return <section className="sec partner-studio">
+    <div className="wrap">
+      <div className="sec-head">
+        <h2>Broker &amp; VPS <span className="grad">partners.</span></h2>
       </div>
-    </section>
-    <section className="sec partner-hosting">
-      <div className="wrap sh-split">
-        <div>
-          <span className="eyebrow">VPS partners</span>
-          <h2>Close your laptop.<br /><span className="grad">Keep the terminal on.</span></h2>
-          <p className="lede">A virtual private server can keep MetaTrader connected while you’re away. Start by matching the server region to your broker’s trading infrastructure.</p>
-          <a className="tlink" href="#vps">Compare VPS options <ArrowUpRight size={18} /></a>
-        </div>
-        <div className="sh-panel region-panel">
-          <div className="region-title"><Server /><h3>Explore hosting regions</h3></div>
-          <div className="sh-options" role="group" aria-label="Hosting region">
-            {locations.map(([name], index) => <button key={name} aria-pressed={region === index} onClick={() => setRegion(index)}>{name}</button>)}
+      <div className="partner-pair">
+        <article className="broker-showcase">
+          <div className="partner-art"><BrokerSeal/></div>
+          <div className="partner-copy">
+            <span className="imprint">Partner broker · Single Advisor</span>
+            <h3>Half the license fee.</h3>
+            <p>Gold or Jade is available at the partner rate for eligible broker accounts. Your region and account type determine whether the offer applies.</p>
+            <div className="partner-quote"><s>${single}</s><b>${single/2}</b> / month</div>
+            <p className="partner-fine">The discount applies to software only. Broker spreads and commissions are separate.</p>
+            <a href="#contact/single" className="tlink">Check my eligibility <ArrowUpRight size={17}/></a>
           </div>
-          <div className="region-detail" key={city} aria-live="polite">
-            <strong><MapPin size={18} />{city} · {zone}</strong>
-            <p>{description}</p>
-            <span><Wifi size={18} />Test broker latency</span>
-            <span><MonitorCheck size={18} />Confirm terminal capacity</span>
+        </article>
+        <article className="vps-showcase">
+          <div className="partner-art" aria-hidden="true">
+            <div className="server-stack">{VPS_PLANS.map((item,i)=>
+              <div className="server-unit" data-on={i<=node} key={item.name}><i/><i/><i/></div>)}</div>
           </div>
-        </div>
+          <div className="partner-copy">
+            <span className="imprint">VPS partner · MetaTrader hosting</span>
+            <h3>Close your laptop.</h3>
+            <p>A virtual private server keeps MetaTrader running while your computer sleeps. The EA can still read prices and adjust trailing stops.</p>
+            <div className="sh-options" role="group" aria-label="Hosting capacity">
+              {VPS_PLANS.map((item,i)=><button key={item.name} aria-pressed={node===i} onClick={()=>setNode(i)}>{item.hardware.split(' · ')[0]}</button>)}
+            </div>
+            <div aria-live="polite" key={server.name} className="server-terms">
+              <div className="partner-quote"><b>${server.monthly}</b> / month</div>
+              <p className="partner-fine">{server.hardware.split(' · ')[1]} · {server.use}</p>
+            </div>
+            <a href="#vps" className="tlink">Compare VPS locations <ArrowUpRight size={17}/></a>
+          </div>
+        </article>
       </div>
-    </section>
-  </>;
+    </div>
+  </section>;
 }
 
 export function Community() {
@@ -113,41 +115,13 @@ export function Community() {
     <div className="wrap">
       <h2>Join the <span className="grad">community.</span></h2>
       <p className="lede">Follow Shenron Global for market updates, platform tips and conversations about automated trading.</p>
-      <div className="sh-grid">{channels.map(([Icon, name, handle, url]) => (
-        <a key={name} href={url} rel="noopener noreferrer" target="_blank" data-r>
-          <Icon /><span><strong>{name}</strong>{handle}</span><ArrowUpRight />
-        </a>
-      ))}</div>
+      <div className="sh-grid"><SocialLinks /></div>
     </div>
   </section>;
 }
 
-const ruleExamples = {
-  'ea-01': {
-    label: 'Current spread in pips',
-    context: 'Gold has just closed above the morning range. In this example, Gold Dragon only considers an entry when the quoted spread is below 2.5 pips.',
-    limit: 2.5, unit: ' pips', initial: 1.8,
-    skip: 'The spread is too wide. Wait for a new quote before checking the signal again.',
-    pass: 'The spread is inside the limit. The advisor can now check the trading session and the size of the position.',
-  },
-  'ea-02': {
-    label: 'Existing dollar exposure',
-    context: 'Jade Dragon sees a GBPUSD pullback while EURUSD is already open. Here, the new trade needs 0.4% of risk and the combined budget is 1%.',
-    limit: 0.7, unit: '%', initial: 0.8,
-    skip: 'The two positions would exceed the shared dollar budget. The new entry is skipped.',
-    pass: 'There is room in the shared budget. The advisor can check the hourly trend before entering.',
-  },
-  'ea-03': {
-    label: 'Loss so far today',
-    context: 'A breakout appears near the London open. This Shadow Dragon example pauses new orders once the account reaches a 2.5% daily loss.',
-    limit: 2.5, unit: '%', initial: 2.7,
-    skip: 'The daily limit has been reached. The breakout is skipped until the next session.',
-    pass: 'The daily pause is inactive. The advisor still needs to check how much risk the next order would add.',
-  },
-};
-
-export function RuleExample({ productId }) {
-  const [selected, setSelected] = useState(productId || 'ea-01');
+export function RuleExample() {
+  const [selected, setSelected] = useState('ea-01');
   const example = ruleExamples[selected];
   const [value, setValue] = useState(example.initial);
   const skip = value >= example.limit;
@@ -159,12 +133,12 @@ export function RuleExample({ productId }) {
         <p className="lede">{example.context}</p>
       </div>
       <div className="sh-panel">
-        {!productId && <div className="sh-options" role="group" aria-label="Example strategy">
+        <div className="sh-options" role="group" aria-label="Example strategy">
           {dragons.map(product => <button key={product.id} aria-pressed={selected === product.id} onClick={() => {
             setSelected(product.id);
             setValue(ruleExamples[product.id].initial);
           }}>{product.name.replace(/ EA$/, '')}</button>)}
-        </div>}
+        </div>
         <label>{example.label} <strong>{value.toFixed(1)}{example.unit}</strong>
           <input type="range" min="0" max={selected === 'ea-02' ? 1 : 5} step="0.1" value={value} onChange={event => setValue(Number(event.target.value))} />
         </label>

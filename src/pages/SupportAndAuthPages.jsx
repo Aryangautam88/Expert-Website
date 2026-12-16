@@ -1,7 +1,8 @@
+import { CONTACT_TOPICS } from '../data/siteData';
 import { ContactChannels } from './Features';
+import { ContactCover } from './ContactCover';
 import React, { useState } from 'react';
-import { HeroArt } from './HeroArt';
-import { PageHero } from './PageShared';
+import { Engraving } from './Covers';
 
 export function RelationshipManagerPage({
   formData,
@@ -13,26 +14,19 @@ export function RelationshipManagerPage({
   onCopy,
 }) {
   const topics = [
-    ['Choose an advisor', 'EA Product 01 · Gold Dragon', 'Compare instruments, platforms and license options.'],
-    ['Plan a custom build', 'Custom EA Build', 'Describe the trade you want to automate and the conditions that should stop it.'],
-    ['Set up a VPS', 'VPS Onboarding', 'Ask about server location, hosting options and terminal capacity.'],
+    ['Choose an advisor', CONTACT_TOPICS['ea-01'], 'Compare instruments, platforms and license options.'],
+    ['Plan a custom build', CONTACT_TOPICS.custom, 'Describe the trade you want to automate and the conditions that should stop it.'],
+    ['Set up a VPS', CONTACT_TOPICS.vps, 'Ask about server location, hosting options and terminal capacity.'],
   ];
 
   return (
     <div className="page" data-page="relationship-manager">
-      <PageHero
-        group="Support"
-        current="Contact"
-        title="What are you"
-        accent="working on?"
-        lede="Pick a topic to start your message. You can review the details before opening your email app."
-      />
-
+      <ContactCover/>
       <section className="sp-sec">
         <div className="wrap">
           <div className="topic-options" role="group" aria-label="Contact topic">
             {topics.map(([title, topic, text]) => (
-              <button type="button" key={topic} aria-pressed={formData.interest === topic || (topic.startsWith('EA Product') && formData.interest.startsWith('EA Product'))}
+              <button type="button" key={topic} aria-pressed={formData.interest === topic || (topic === CONTACT_TOPICS['ea-01'] && ![CONTACT_TOPICS.custom, CONTACT_TOPICS.vps].includes(formData.interest))}
                 onClick={() => {
                   setSummaryText('');
                   setFormData({ ...formData, interest: topic });
@@ -90,11 +84,7 @@ export function RelationshipManagerPage({
                       value={formData.interest}
                       onChange={(e) => setFormData({ ...formData, interest: e.target.value })}
                     >
-                      <option>EA Product 01 · Gold Dragon</option>
-                      <option>EA Product 02 · Jade Dragon</option>
-                      <option>EA Product 03 · Shadow Dragon</option>
-                      <option>Custom EA Build</option>
-                      <option>VPS Onboarding</option>
+                      {Object.values(CONTACT_TOPICS).map(topic => <option key={topic}>{topic}</option>)}
                     </select>
                   </label>
                   <label className="full">
@@ -199,24 +189,19 @@ export function AuthPage({ mode = 'login' }) {
 
   return (
     <div className="page" data-page={mode}>
-      <section className="phero" style={{ paddingBottom: 24 }}>
-        <div className="wrap">
-          <span className="crumb">
-            <a href="#home">Home</a> / <b>{isLogin ? 'Login' : 'Register'}</b>
-          </span>
-        </div>
-      </section>
-
-      <section className="sp-sec" style={{ paddingTop: 10 }}>
+      <section className={'cover portal ' + mode}>
         <div className="wrap">
           <div className="sp-auth-wrap">
             <div className="sp-auth-side">
-              <h1>
-                {isLogin ? 'Welcome back' : 'Create your'}{' '}
-                <span className="grad">{isLogin ? 'to Shenron.' : 'trader profile.'}</span>
-              </h1>
+              <span className="imprint">Client portal　/　Preview</span>
+              <h1>{isLogin ? 'Welcome' : 'Your trader'} <em>{isLogin ? 'back.' : 'profile.'}</em></h1>
               <p className="lede">This is a preview of the client portal. Use sample details to explore the form. For a license or help with MetaTrader, <a href="#contact">contact our team</a>.</p>
-              <HeroArt page="Client portal" />
+              {!isLogin && <div className="member-pass">
+                <Engraving/>
+                <span>Shenron Global</span>
+                <b>{name.trim() || 'Your name'}</b>
+                <span>Sample profile　·　{platform}</span>
+              </div>}
             </div>
 
             <div className="sp-auth-card">

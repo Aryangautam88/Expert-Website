@@ -1,0 +1,44 @@
+.waterfront {
+  background:linear-gradient(166deg,#daefe7,#fff6d9 72%,#b6d7b3);
+  padding-top:var(--header-h);
+  min-height:clamp(690px,53vw,1030px);
+  display:grid;
+  align-items:center;
+}
+.creek { pointer-events:none; position:absolute; bottom:0; right:0; width:100%; height:auto; z-index:-1; }
+.waterfront .wrap { max-width:none; padding-block:30px max(150px,16vw); }
+.waterfront .wrap p { max-width:min(36vw,40ch); }
+.waterfront h1 { font-size:clamp(68px,7.5vw,130px); line-height:.92; margin-block:28px; }
+.local-desk { display:flex; align-items:center; gap:9px; margin-top:24px; font-size:14px; font-weight:600; }
+@media(prefers-reduced-motion:no-preference) {
+  .creek-boat { animation:sail-by 4.8s ease-out both; }
+  .creek-light { animation:daybreak 1.5s ease-out; }
+  @supports (animation-timeline:scroll()) {
+    .creek .creek-light { --depth:130px; }
+    .creek-distance { --depth:85px; }
+    .creek-center { --depth:36px; }
+    .creek-shore { --depth:-12px; }
+    .creek :is(.creek-light,.creek-distance,.creek-center,.creek-shore) {
+      animation:creek-depth linear both; animation-timeline:scroll(root block); animation-range:0px 85vh;
+    }
+    .creek .creek-light { animation-name:creek-depth; }
+  }
+}
+@keyframes creek-depth { to { transform:translateY(var(--depth)); } }
+@keyframes daybreak { from { opacity:0; translate:0 25px; } }
+@keyframes sail-by { from { transform:translateX(-115px); } }
+@media(min-width:901px) and (max-width:1200px) {
+  .waterfront .wrap { padding-block:32px 210px; }
+  .waterfront .wrap p { max-width:40vw; }
+  .creek { width:110%; }
+}
+@media(max-width:900px) {
+  .waterfront { min-height:0; }
+  .waterfront .wrap { text-align:center; padding:40px 6% 28px; }
+  .waterfront .wrap p { max-width:44ch; margin-inline:auto; }
+  .waterfront h1 { font-size:clamp(57px,10vw,76px); }
+  .waterfront h1 br { display:none; }
+  .waterfront h1 em::before { content:' '; }
+  .waterfront .cover-links,.local-desk { justify-content:center; }
+  .creek { position:relative; grid-row:2; width:100%; height:63vw; max-height:470px; }
+}

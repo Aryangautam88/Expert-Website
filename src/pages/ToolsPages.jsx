@@ -1,46 +1,32 @@
+import { RiskCover, SizingCover, SessionCover, HostingCover } from './ToolCovers';
+import { RadioTower } from 'lucide-react';
 import { Milestones } from './Forecast';
 import React, { useEffect, useState } from 'react';
 import {
   TIMEFRAME_GUIDE,
   TRADING_SESSIONS,
-  VPS_NODES,
   VPS_PLANS,
 } from '../data/siteData';
-import { NextPageBridge, PageHero } from './PageShared';
+import { DataTable } from './PageShared';
 
 export function RiskManagementPage({ switches, onToggleSwitch }) {
   const activeCount = switches.filter((s) => s.on).length;
   const pillars = [
-    ['01 · Hard Stop Loss', 'Every market or pending order transmits with a broker-side Stop Loss. No naked exposure.'],
-    ['02 · Equity Floor Protection', 'Monitors live floating P&L tick-by-tick; closes exposure automatically at your equity guardrail.'],
-    ['03 · Spread & Rollover Gate', 'Blocks fills during illiquid market opens or abnormally wide broker spreads (> 2.5 pips).'],
-    ['04 · High-Impact News Freeze', 'Halts new order triggers ahead of FOMC, NFP, and CPI releases to prevent gap slippage.'],
+    ['01 · Stop loss', 'Check the stop distance on each order. A gap can cause the actual fill to differ from the requested level.'],
+    ['02 · Equity floor', 'Equity includes the running profit or loss on open trades. Check whether the account limit is fixed or follows the highest equity reached.'],
+    ['03 · Spread filter', 'Even if a candle closes beyond the entry level, a wide gap between the bid and ask can block the order.'],
+    ['04 · News window', 'The pause applies to new entries around scheduled events. Check the broker time zone and how the preset treats open positions.'],
   ];
 
   return (
     <div className="page" data-page="risk-management">
-      <PageHero
-        group="Tools"
-        current="Risk Management"
-        title="Protection,"
-        accent="coded into every tick."
-        lede="Shenron EAs evaluate spread, account drawdown limits, and news windows before transmitting a single lot."
-        actions={
-          <a href="#calculator" className="btn btn-gold">
-            Open Risk &amp; Profit Calculator{' '}
-            <svg>
-              <use href="#arr" />
-            </svg>
-          </a>
-        }
-      />
-
+      <RiskCover switches={switches} toggle={onToggleSwitch}/>
       <section className="sp-sec">
         <div className="wrap sp-grid-2" style={{ alignItems: 'start' }}>
           <div className="sp-panel">
-            <h3>Live guard switches inside your EA</h3>
+            <h3>Example EA settings</h3>
             <p style={{ marginTop: 6, color: 'var(--muted)' }}>
-              Toggle any switch below to preview the exact safety rules inside Gold Dragon, Jade Dragon, and Shadow Dragon.
+              These switches change the preview here. Your MetaTrader settings stay the same.
             </p>
             <div className="toggles">
               {switches.map((s) => (
@@ -77,7 +63,6 @@ export function RiskManagementPage({ switches, onToggleSwitch }) {
             ))}
           </div>
         </div>
-        <NextPageBridge small="Next in Tools" label="Risk & Profit Calculator" href="#calculator" />
       </section>
     </div>
   );
@@ -105,14 +90,7 @@ export function CalculatorPage({
 
   return (
     <div className="page" data-page="calculator">
-      <PageHero
-        group="Tools"
-        current="Risk & Profit Calculator"
-        title="Size your lots &"
-        accent="project growth."
-        lede="Explore position sizing with example contract assumptions. Confirm tick value, lot increments and account currency with your broker before placing an order."
-      />
-
+      <SizingCover stats={calcStats} stop={sl} setStop={setSl} instrument={instrument}/>
       <section className="sp-sec">
         <div className="wrap sp-grid-2" style={{ alignItems: 'start' }}>
           <div className="card calc">
@@ -273,7 +251,6 @@ export function CalculatorPage({
             <a className="tlink" href="#return-calculator">Explore longer scenarios →</a>
           </div>
         </div>
-        <NextPageBridge small="Next in Tools" label="Trading Timeframe & Sessions" href="#timeframes" />
       </section>
     </div>
   );
@@ -292,14 +269,7 @@ export function TimeframesPage() {
 
   return (
     <div className="page" data-page="timeframes">
-      <PageHero
-        group="Tools"
-        current="Trading Timeframe"
-        title="Trade only the"
-        accent="cleanest hours."
-        lede={`Current market reference: ${formattedUtc}. Shenron EAs gate entries strictly around institutional London & New York liquidity.`}
-      />
-
+      <SessionCover utc={formattedUtc}/>
       <section className="sp-sec">
         <div className="wrap">
           <div className="sp-grid-2" style={{ marginBottom: 28 }}>
@@ -307,10 +277,14 @@ export function TimeframesPage() {
               const activeNow = utcHour >= s.utcStart && utcHour < s.utcEnd;
               return (
                 <div key={s.name} className={`sp-panel${activeNow ? ' tinted' : ''}`}>
+                  <div className="session-window" aria-hidden="true">
+                    <span style={{left: s.utcStart / 24 * 100 + '%', width: (s.utcEnd - s.utcStart) / 24 * 100 + '%'}} />
+                    <i style={{left: (utcHour + utcTime.getUTCMinutes() / 60) / 24 * 100 + '%'}} />
+                  </div>
                   <div className="ui-row">
                     <h3 style={{ color: 'var(--fg)' }}>{s.name}</h3>
                     <span className={`sp-pill ${activeNow ? 'win' : 'buy'}`}>
-                      {activeNow ? 'Open Now' : 'Scheduled'}
+                      {activeNow ? 'In window' : 'Outside window'}
                     </span>
                   </div>
                   <p style={{ marginTop: 8, fontSize: 13.5, fontWeight: 600 }}>{s.hours}</p>
@@ -321,148 +295,67 @@ export function TimeframesPage() {
             })}
           </div>
 
-          <h2 style={{ marginBottom: 16, fontSize: 'clamp(24px, 3vw, 34px)' }}>Timeframe execution matrix</h2>
-          <div className="sp-table-wrap">
-            <table className="sp-table">
-              <thead>
-                <tr>
-                  <th>Chart Bar</th>
-                  <th>EA Assignment</th>
-                  <th>Avg Hold Time</th>
-                  <th>Core Strength</th>
-                  <th>Operational Note</th>
-                </tr>
-              </thead>
-              <tbody>
-                {TIMEFRAME_GUIDE.map((tf) => (
-                  <tr key={tf.tf}>
-                    <td>
-                      <span className="sp-pill buy">{tf.tf}</span>
-                    </td>
-                    <td style={{ fontWeight: 600 }}>{tf.role}</td>
-                    <td>{tf.avgHold}</td>
-                    <td>{tf.pros}</td>
-                    <td style={{ color: 'var(--muted)' }}>{tf.cons}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <h2 style={{ marginBottom: 16, fontSize: 'clamp(24px, 3vw, 34px)' }}>How the advisors use each timeframe</h2>
+          <DataTable
+            headings={['Chart Bar', 'EA Assignment', 'Avg Hold Time', 'Core Strength', 'Operational Note']}
+            rows={TIMEFRAME_GUIDE.map(tf => ({
+              id: tf.tf,
+              cells: [<span key="bar" className="sp-pill buy">{tf.tf}</span>, tf.role, tf.avgHold, tf.pros, tf.cons],
+            }))}
+          />
         </div>
-        <NextPageBridge small="Next in Tools" label="VPS Hosting Services" href="#vps" />
       </section>
     </div>
   );
 }
 
-export function VpsServicesPage() {
-  const [selectedNode, setSelectedNode] = useState(VPS_NODES[0].id);
-  const activeNode = VPS_NODES.find((n) => n.id === selectedNode) || VPS_NODES[0];
+const regions = ['London', 'New York', 'Singapore'];
 
-  return (
-    <div className="page" data-page="vps">
-      <PageHero
-        group="Tools"
-        current="VPS Services"
-        title="Keep MetaTrader"
-        accent="connected on a VPS."
-        lede="Compare example hosting configurations and ask about confirmed providers, pricing and availability. A VPS can keep your terminal online when your computer is off."
-      />
-
-      <section className="sp-sec">
-        <div className="wrap">
-          <div className="sp-panel" style={{ marginBottom: 28 }}>
-            <div className="sp-grid-2" style={{ alignItems: 'center' }}>
-              <div>
-                <span className="chip">
-                  <i />
-                  Latency selector
-                </span>
-                <h3 style={{ marginTop: 12 }}>Check colocated Equinix data centers</h3>
-                <p style={{ marginTop: 8, color: 'var(--muted)', fontSize: 14.5 }}>
-                  Choose the datacenter closest to your broker&apos;s trade server. Our team installs MT4/MT5 and applies your EA presets directly.
-                </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 18 }}>
-                  {VPS_NODES.map((n) => (
-                    <button
-                      key={n.id}
-                      type="button"
-                      className={`sp-vps-node${selectedNode === n.id ? ' on' : ''}`}
-                      onClick={() => setSelectedNode(n.id)}
-                    >
-                      <div>
-                        <strong style={{ display: 'block', fontSize: 14.5 }}>{n.city}</strong>
-                        <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>{n.brokers}</span>
-                      </div>
-                      <span className="sp-ping">{n.ping}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="sp-panel tinted">
-                <span className="eyebrow" style={{ color: 'var(--em2)' }}>
-                  Example server configuration
-                </span>
-                <h3 style={{ marginTop: 8, color: 'var(--fg)' }}>{activeNode.city}</h3>
-                <div className="sp-preset-grid" style={{ gridTemplateColumns: '1fr 1fr', marginTop: 18 }}>
-                  <div className="sp-preset-box">
-                    <span>Example broker ping</span>
-                    <b style={{ color: 'var(--em2)' }}>{activeNode.ping}</b>
-                  </div>
-                  <div className="sp-preset-box">
-                    <span>Uptime SLA</span>
-                    <b>Ask provider</b>
-                  </div>
-                  <div className="sp-preset-box">
-                    <span>OS Stack</span>
-                    <b>Windows Server NVMe</b>
-                  </div>
-                  <div className="sp-preset-box">
-                    <span>Auto Recovery</span>
-                    <b>Terminal Watchdog</b>
-                  </div>
-                </div>
-                <p style={{ marginTop: 16, fontSize: 13 }}>
-                  Example broker names: <strong style={{ color: 'var(--fg)' }}>{activeNode.brokers}</strong>
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="sp-grid-3">
-            {VPS_PLANS.map((plan) => (
-              <div key={plan.name} className={`sp-panel${plan.best ? ' tinted' : ''}`} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <span className="eyebrow" style={{ color: plan.best ? 'var(--em2)' : 'var(--dim)' }}>
-                  {plan.best ? 'Example multi-terminal plan' : 'Example hosting plan'}
-                </span>
-                <h3 style={{ color: 'var(--fg)' }}>{plan.name}</h3>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                  <b style={{ fontFamily: 'var(--f-display)', fontSize: 38 }}>{plan.price}</b>
-                  <span style={{ fontSize: 13, opacity: 0.78 }}>{plan.period}</span>
-                </div>
-                <ul className="ticks" style={{ flex: 1 }}>
-                  {plan.specs.map((sp) => (
-                    <li key={sp}>{sp}</li>
-                  ))}
-                </ul>
-                <a
-                  href="#relationship-manager"
-                  className={`btn ${plan.best ? 'btn-ghost' : 'btn-gold'}`}
-                  style={
-                    plan.best
-                      ? { background: '#ffffff', color: '#0c271a', borderColor: '#ffffff', marginTop: 8 }
-                      : { marginTop: 8 }
-                  }
-                >
-                  {plan.cta}
-                </a>
-              </div>
-            ))}
-          </div>
-        </div>
-        <NextPageBridge small="Next category" label="Resources · How It Works" href="#how" />
-      </section>
+function LatencyComparison() {
+  const [readings, setReadings] = useState({});
+  const measured = regions.filter(city => readings[city] && Number(readings[city]) > 0 && Number.isFinite(Number(readings[city])));
+  const lowest = Math.min(...measured.map(city => Number(readings[city])));
+  const best = measured.filter(city => Number(readings[city]) === lowest);
+  return <section className="sh-panel latency">
+    <div className="region-title"><RadioTower aria-hidden="true" /><h2>Compare server latency</h2></div>
+    <p>Enter the ping from each VPS region to the same broker server. Use readings from the same trading session.</p>
+    <div className="latency-readings">
+      {regions.map(city => <label key={city}>{city}
+        <span><input type="number" min="0" step="any" inputMode="decimal" placeholder="—" value={readings[city] ?? ''}
+          onChange={event => setReadings({ ...readings, [city]: event.target.value })} />ms</span>
+      </label>)}
     </div>
-  );
+    <p role="status">{measured.length < 2 ? 'Enter at least two positive readings in milliseconds to compare regions.' :
+      <>Lowest measured ping <strong>{best.join(' and ')} · {lowest} ms</strong>. Repeat the test at busier times to check for spikes.</>}</p>
+  </section>;
+}
+
+export function VpsServicesPage() {
+  return <div className="page" data-page="vps">
+    <HostingCover/>
+    <section className="sec wrap sh-split hosting-intro">
+      <div>
+        <span className="eyebrow">MT4 &amp; MT5 · Windows VPS</span>
+        <h2>Keep the terminal connected.</h2>
+        <p className="lede">Install MetaTrader and the EA on the remote desktop. Disconnect from the desktop when you leave. Signing out of Windows can close your terminal and interrupt the EA.</p>
+      </div>
+      <LatencyComparison />
+    </section>
+    <section className="sp-sec">
+      <div className="wrap">
+        <h2>Compare example configurations.</h2>
+        <p className="lede">These monthly estimates cover hosting only. Confirm server location, backups, support and current rates with the provider.</p>
+        <div className="sh-grid hosting-plans">
+          {VPS_PLANS.map(plan => <article key={plan.name} className="sh-panel">
+            <span className="eyebrow">{plan.hardware}</span>
+            <h3>{plan.name}</h3>
+            <b className="hosting-price">${plan.monthly} <small>/ month</small></b>
+            <strong>{plan.use}</strong>
+            <p>{plan.check}</p>
+            <a className="tlink" href="#contact/vps">Ask about {plan.name} →</a>
+          </article>)}
+        </div>
+      </div>
+    </section>
+  </div>;
 }

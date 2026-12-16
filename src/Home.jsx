@@ -3,26 +3,37 @@ import Lenis from 'lenis';
 import './Home.css';
 import './pages/Subpages.css';
 import './pages/StorePages.css';
-import { PageHero } from './pages/PageShared';
+import { PageHero, NextPageBridge } from './pages/PageShared';
 import { PageGuide } from './pages/Guides';
+import { HelpCover } from './pages/Covers';
+import { Chapters } from './pages/Chapters';
 import RiskNotice from './pages/RiskNotice';
 import { ReturnCalculator } from './pages/Projection';
-import { Reviews } from './pages/Reviews';
 import { OurBots, PartnerSections, Community, RuleExample } from './pages/DragonSections';
 import './pages/Dragons.css';
 import './pages/Features.css';
 import './pages/Editorial.css';
+import './pages/Trading.css';
+import './pages/Covers.css';
+import './pages/Showroom.css';
+import './pages/ToolCovers.css';
+import './pages/ReportCovers.css';
+import './pages/Profiles.css';
+import './pages/AdvisorDetails.css';
+import { WorksCover } from './pages/ToolCovers';
 import { SiteFooter } from './pages/SiteFooter';
 import { HeroPanel } from './pages/Laptop';
 import { HomeCalculator, PlanSelector, StorePage } from './pages/StorePages';
 import {
+  CONTACT_TOPICS,
   FAQ_ITEMS_EXPANDED,
   LEGACY_ALIASES,
   NAV_GROUPS,
   ROUTE_TO_GROUP,
   VALID_PAGE_IDS,
 } from './data/siteData';
-import { CompareEasPage, ProductDetailPage } from './pages/ProductsPages';
+import { ProductDetailPage } from './pages/ProductsPages';
+import { CompareEasPage } from './pages/CompareEasPage';
 import {
   AccuracyPage,
   BacktestingPage,
@@ -46,8 +57,15 @@ const INITIAL_SWITCHES = [
   { key: 'weekend', title: 'Weekend close', desc: 'Flattens positions on Friday', on: false },
 ];
 
+const contactInterest = () => {
+  const topic = window.location.hash.match(/^#contact\/([\w-]+)$/)?.[1];
+  return Object.hasOwn(CONTACT_TOPICS, topic) ? CONTACT_TOPICS[topic] : null;
+};
+
 const getHashRoute = () => {
+  if (contactInterest()) return 'relationship-manager';
   const raw = window.location.hash.slice(1);
+  if (/^backtesting\/ea-0[123]$/.test(raw)) return 'backtesting';
   const h = LEGACY_ALIASES[raw] || raw;
   return VALID_PAGE_IDS.has(h) ? h : 'home';
 };
@@ -63,18 +81,18 @@ const BOT_STAGES = [
     id: 0,
     num: '01',
     label: 'Detect Setup',
-    tag: '24/5 Rule Scan',
-    title: 'Waits for confirmed candle structure',
-    desc: 'Monitors M15 trend alignment and breakout rules continuously, ignoring mid-bar spikes until candle close confirms.',
-    facts: ['Trigger: Candle close', 'Filter: Trend aligned', 'Emotions: Zero'],
+    tag: 'Signal timing',
+    title: 'Wait for the 15-minute close',
+    desc: 'A brief move above the high can fade before the bar closes. The advisor waits for the closing price and compares it with the morning range.',
+    facts: ['Trigger: Candle close', 'Filter: Trend aligned', 'Timeframe: M15'],
   },
   {
     id: 1,
     num: '02',
     label: 'Verify Risk',
     tag: 'Pre-Trade Guard',
-    title: 'Checks spread, drawdown & lot size first',
-    desc: 'Before any order leaves MetaTrader, the EA verifies live broker spread, daily drawdown limits, and sizes your exact 1% risk lot.',
+    title: 'Size the position',
+    desc: 'With a 1% risk setting, a wider stop calls for a smaller position. The advisor checks the proposed order against the remaining daily loss budget.',
     facts: ['Risk: Fixed 1.0%', 'Max spread: 2.5 pips', 'Daily DD cap: Guarded'],
   },
   {
@@ -82,8 +100,8 @@ const BOT_STAGES = [
     num: '03',
     label: 'Execute & Trail',
     tag: 'Auto Management',
-    title: 'Places SL/TP on entry & trails profit',
-    desc: 'In this example, sends the order with hard Stop Loss and Take Profit attached, then shifts Stop Loss to break-even once +1R hits.',
+    title: 'Set the exit with the order',
+    desc: 'The order includes a stop loss and a profit target. In this example the stop moves to the entry price once the trade gains as much as it originally risked.',
     facts: ['Orders: Example settings', 'Reward ratio: 1 : 2.0', 'Trailing SL: Automatic'],
   },
 ];
@@ -252,10 +270,12 @@ function BotTradeDemo() {
   );
 }
 
-function Questions() {
+function Questions({ query = '' }) {
   const [faqTab, setFaqTab] = useState('g');
+  const term = query.trim().toLowerCase();
+  const matches = FAQ_ITEMS_EXPANDED.filter(item => term ? (item.q + ' ' + item.a).toLowerCase().includes(term) : item.cat === faqTab);
   return <>
-    <div className="ftabs" role="tablist">
+    {!term && <div className="ftabs" role="tablist">
       {[
         ['g', 'General'],
         ['c', 'Custom builds'],
@@ -271,9 +291,10 @@ function Questions() {
           {label}
         </button>
       ))}
-    </div>
+    </div>}
+    {term && <p role="status">{matches.length ? matches.length + (matches.length === 1 ? ' matching question' : ' matching questions') : 'No matches. Try “VPS”, “license” or “broker”.'}</p>}
     <div>
-      {FAQ_ITEMS_EXPANDED.filter((item) => item.cat === faqTab).map((item, idx) => (
+      {matches.map((item, idx) => (
         <details key={item.q} open={idx === 0}>
           <summary>
             {item.q}
@@ -288,6 +309,7 @@ function Questions() {
 
 export default function Home() {
   const [page, setPage] = useState(getHashRoute);
+  const [query, setQuery] = useState('');
   const [leaving, setLeaving] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openDrop, setOpenDrop] = useState(null);
@@ -309,7 +331,7 @@ export default function Home() {
     email: '',
     wa: '',
     pf: 'MT5',
-    interest: 'EA Product 01 · Gold Dragon',
+    interest: contactInterest() || CONTACT_TOPICS['ea-01'],
     msg: '',
   });
   const [summaryText, setSummaryText] = useState('');
@@ -412,6 +434,11 @@ export default function Home() {
     let busy = false;
     const onHash = () => {
       const next = getHashRoute();
+      const interest = contactInterest();
+      if (interest) {
+        setSummaryText('');
+        setFormData(current => ({ ...current, interest }));
+      }
       setOpenDrop(null);
       if (next === page) {
         backToTop();
@@ -512,8 +539,8 @@ export default function Home() {
     const IH = 905;
     const X0 = 889.44;
     const Y0 = 520.5;
-    const X1 = 964.07;
-    const Y1 = 569.36;
+    const X1 = 964.32;
+    const Y1 = 569.45;
     const LX = (X0 + X1) / 2 / IW;
     const LY = (Y0 + Y1) / 2 / IH;
     const SW = (X1 - X0) / IW;
@@ -542,11 +569,10 @@ export default function Home() {
       box.style.width = `${w}px`;
       box.style.height = `${h}px`;
       const pw = 1208;
-      const ph = 600;
+      const ph = pw * h / w;
       inn.style.width = `${pw}px`;
       inn.style.height = `${ph}px`;
-      const k = w / pw;
-      inn.style.transform = `translate(0,${(h - ph * k) / 2}px) scale(${k})`;
+      inn.style.transform = `scale(${w / pw})`;
     };
 
     const updateScene = () => {
@@ -575,9 +601,9 @@ export default function Home() {
         hero.style.zIndex = '';
         hero.style.pointerEvents = '';
         hero.inert = false;
-        hero.style.removeProperty('--he');
         if (scHeroFillRef.current) {
-          scHeroFillRef.current.style.opacity = '';
+          scHeroFillRef.current.style.borderRadius = '';
+          scHeroFillRef.current.style.boxShadow = '';
           scHeroFillRef.current.style.width = '';
           scHeroFillRef.current.style.height = '';
           scHeroFillRef.current.style.transform = '';
@@ -612,14 +638,11 @@ export default function Home() {
           scrBoxRef.current.style.display = '';
           scrBoxRef.current.style.opacity = '';
         }
-        const pan = hero.querySelector('.panel');
+        const pan = hero.querySelector('.wrap > .panel');
         if (pan) {
           pan.style.transform = '';
           pan.style.transformOrigin = '';
           pan.style.opacity = '';
-          pan.style.borderRadius = '';
-          pan.style.borderColor = '';
-          pan.style.boxShadow = '';
         }
         placeScreen();
         return;
@@ -785,20 +808,6 @@ export default function Home() {
       hero.style.zIndex = p > 0.18 ? '5' : '3';
       hero.style.pointerEvents = zB > 0.9 ? 'auto' : 'none';
       hero.inert = zB <= 0.9;
-      hero.style.setProperty('--he', e.toFixed(3));
-
-      const fillEl = scHeroFillRef.current;
-      if (fillEl) {
-        if (e < 0.999) {
-          fillEl.style.opacity = `${(1 - e).toFixed(3)}`;
-          fillEl.style.width = `${scrW}px`;
-          fillEl.style.height = `${scrH}px`;
-          fillEl.style.transform = `translate3d(${scrCx - scrW / 2}px,${scrCy - scrH / 2}px,0)`;
-        } else {
-          fillEl.style.opacity = '0';
-        }
-      }
-
       const pan = hero.querySelector('.wrap > .panel');
       const mobScr = scMobScrRef.current;
       if (pan) {
@@ -810,40 +819,54 @@ export default function Home() {
             cx: pr.left - sr.left + pr.width / 2,
             cy: pr.top - sr.top + pr.height / 2,
             w: pr.width,
+            h: pr.height,
             mw: W,
             mh: H,
           };
         }
 
-        if (isMobHero) {
+        // Move one continuous landscape from the laptop display into the final panel.
+        // Keep it flush with the bezel until the display fills the viewport.
+        const fill = scHeroFillRef.current;
+        if (fill) {
+          const fit = eio(clamp((zB - 0.72) / 0.17));
+          const target = W <= 840 ? { w: W, h: H, cx: W / 2, cy: H / 2 } : panCache;
+          const width = (scrW + 2) * (1 - fit) + target.w * fit;
+          const height = (scrH + 2) * (1 - fit) + target.h * fit;
+          const left = scrCx + (target.cx - scrCx) * fit - width / 2;
+          const top = scrCy + (target.cy - scrCy) * fit - height / 2;
+          fill.style.width = `${width}px`;
+          fill.style.height = `${height}px`;
+          fill.style.transform = `translate3d(${left}px,${top}px,0)`;
+          fill.style.borderRadius = `${(W <= 840 ? 0 : Math.min(32, W * 0.023)) * fit}px`;
+          fill.style.boxShadow = W > 840 && fit ? `0 32px 78px -56px rgba(16,62,47,${0.5 * fit})` : 'none';
+        }
+
+        if (isMobHero || isPortrait) {
           if (mobScr) {
-            const mFade = 1 - clamp((zB - 0.04) / 0.28);
+            const mFade = 1 - clamp((zB - 0.03) / 0.1);
             if (mFade > 0.001) {
               mobScr.style.display = 'block';
               mobScr.style.opacity = `${mFade.toFixed(3)}`;
               mobScr.style.transformOrigin = '50% 50%';
               mobScr.style.transform = `translate3d(${scrCx - 604}px,${
                 scrCy - 300
-              }px,0) scale(${scrW / 1208})`;
+              }px,0) scale(${Math.min(scrW, W) / 1208})`;
             } else {
               mobScr.style.opacity = '0';
               mobScr.style.display = 'none';
             }
           }
-          const panFade = clamp((zB - 0.1) / 0.32);
+          const panFade = clamp((zB - 0.1) / 0.17);
           const fMob = eo(clamp(zB / 0.75));
-          const mobScale = 0.72 + 0.28 * fMob;
+          // On phones the bezel reaches the sides well before the top and bottom.
+          const available = scrH - 2 * fMob * Math.abs(scrCy - panCache.cy);
+          const mobScale = Math.min(0.72 + 0.28 * fMob, available / panCache.h);
           pan.style.opacity = `${panFade.toFixed(3)}`;
           pan.style.transformOrigin = '50% 50%';
           pan.style.transform = `translate3d(${(scrCx - panCache.cx) * (1 - fMob)}px,${
             (scrCy - panCache.cy) * (1 - fMob)
           }px,0) scale(${mobScale})`;
-          pan.style.borderRadius = `${(24 * e).toFixed(2)}px`;
-          pan.style.borderColor = `rgba(23, 74, 51, ${(0.12 * e).toFixed(3)})`;
-          pan.style.boxShadow =
-            e > 0.01
-              ? `0 24px 60px -36px rgba(15, 60, 38, ${(0.4 * e).toFixed(3)})`
-              : 'none';
         } else {
           if (mobScr) {
             mobScr.style.opacity = '0';
@@ -859,12 +882,6 @@ export default function Home() {
           pan.style.transform = `translate3d(${targetCx - panCache.cx}px,${
             targetCy - panCache.cy
           }px,0) scale(${k0})`;
-          pan.style.borderRadius = `${(32 * e).toFixed(2)}px`;
-          pan.style.borderColor = `rgba(23, 74, 51, ${(0.12 * e).toFixed(3)})`;
-          pan.style.boxShadow =
-            e > 0.01
-              ? `0 40px 90px -50px rgba(15, 60, 38, ${(0.45 * e).toFixed(3)})`
-              : 'none';
         }
       }
     };
@@ -914,7 +931,7 @@ export default function Home() {
           const stepEls = stepsRef.current.querySelectorAll('.step');
           stepEls.forEach((s, i) => s.classList.toggle('lit', f >= i / (stepEls.length - 1) - 0.02));
         }
-        if (window.innerWidth > 900 && engRef.current && etrackRef.current) {
+        if (!reduce && H > 620 && window.innerWidth > 900 && engRef.current && etrackRef.current) {
           const p = pinProg(engRef.current, H);
           const vis = etrackRef.current.parentElement.clientWidth;
           const m2 = Math.max(0, etrackRef.current.scrollWidth - vis);
@@ -937,6 +954,11 @@ export default function Home() {
     if (lenis) lenis.on('scroll', onScroll);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
+    // Closing the risk notice restores the scrollbar without a window resize.
+    // Keep the laptop mask and its contents aligned before the first scroll.
+    const sceneBox = scImgRef.current?.parentElement;
+    const sceneObserver = sceneBox && new ResizeObserver(onResize);
+    if (sceneBox) sceneObserver.observe(sceneBox);
     onScroll();
     const timer = setTimeout(() => {
       panCache = null;
@@ -944,6 +966,7 @@ export default function Home() {
     }, 250);
 
     return () => {
+      sceneObserver?.disconnect();
       clearTimeout(timer);
       cancelAnimationFrame(rafId);
       cancelAnimationFrame(crRaf);
@@ -1053,9 +1076,9 @@ export default function Home() {
 
   const handleContactSubmit = (e) => {
     e.preventDefault();
-    const txt = `Hello Shenron Global,\n\nName: ${formData.name.trim()}\nEmail: ${formData.email.trim()}\nWhatsApp: ${
+    const txt = `Hello Shenron Global,\n\nName: ${formData.name.trim()}\nEmail: ${formData.email.trim()}\nWhatsApp / Telegram: ${
       formData.wa.trim() || '-'
-    }\nPlatform: ${formData.pf}\nInterested in: ${formData.interest}\n\nStrategy:\n${
+    }\nPlatform: ${formData.pf}\nInterested in: ${formData.interest}\n\nMessage:\n${
       formData.msg.trim() || '-'
     }`;
     setSummaryText(txt);
@@ -1227,7 +1250,7 @@ export default function Home() {
         </div>
       </header>
 
-      <main key={page} id="main" className={leaving ? 'leaving' : ''}>
+      <main key={page} id="main" data-group={ROUTE_TO_GROUP[page]} className={leaving ? 'leaving' : ''}>
         {/* HOME */}
         {page === 'home' && (
           <div className="page" data-page="home">
@@ -1279,8 +1302,7 @@ export default function Home() {
                   <div className="sc-text" ref={scTextRef}>
                     <h1 className="sc-head">Precision Expert Advisors</h1>
                     <p className="sc-sub">
-                      Turn your trading rules into automated MT4 &amp; MT5 systems running calmly across
-                      every session, 24/5.
+                      Automate gold, forex and index strategies on MT4 and MT5. See the rules behind each entry, exit and skipped trade.
                     </p>
                     <div className="sc-actions">
                       <form
@@ -1290,7 +1312,7 @@ export default function Home() {
                           if (heroEmail.trim()) {
                             setFormData((prev) => ({ ...prev, email: heroEmail.trim() }));
                           }
-                          window.location.hash = '#contact';
+                          window.location.hash = '#contact/custom';
                         }}
                       >
                         <input
@@ -1337,7 +1359,7 @@ export default function Home() {
                   <span className="eyebrow">How an EA works</span>
                   <h2>From a price move <span className="grad">to a decision.</span></h2>
                   <p className="lede">A candle closes above the morning high. Gold Dragon checks the session, the spread and your loss limit before it can send an order.</p>
-                  <p className="lede">Follow the three steps in this demo to see how the rules work. The chart provides market context. The walkthrough uses example settings.</p>
+                  <p className="lede">If the gap between the buy and sell prices reaches 2.5 pips, this example skips the entry. The chart shows market prices separately from the sample rules.</p>
                   <a href="#how" className="tlink">See the full process →</a>
                 </div>
                 <BotTradeDemo />
@@ -1371,7 +1393,7 @@ export default function Home() {
                       Protection
                     </span>
                     <h2>
-                      Standard EAs trade. <span className="grad">Ours protect first.</span>
+                      Set limits <span className="grad">before entry.</span>
                     </h2>
                   </div>
                   <a href="#risk-management" className="tlink">
@@ -1389,13 +1411,13 @@ export default function Home() {
                       <h3>Daily loss cap</h3>
                       <p>
                         When your daily loss limit is reached, the EA halts all new entries until
-                        the next trading session. No exceptions or override chase.
+                        the next trading session. Check the reset time against your broker’s clock.
                       </p>
                     </div>
                     <div className="ui prow-card">
                       <div className="ui-b">
                         <div className="ui-row">
-                          <span className="ui-k">Daily drawdown budget</span>
+                          <span className="ui-k">Example daily budget</span>
                           <span className="ui-v">1.86% / 3.0%</span>
                         </div>
                         <div className="meterbar" style={{ height: 8 }}>
@@ -1413,11 +1435,10 @@ export default function Home() {
 
                   <div className="prow" data-r>
                     <div className="prow-copy">
-                      <span className="prow-idx">02 · Prop-Safe Guardrail</span>
+                      <span className="prow-idx">02 · Account equity</span>
                       <h3>Equity floor stop</h3>
                       <p>
-                        Locks an absolute balance protection floor inside MetaTrader. If live
-                        floating equity tags it, open exposure flattens cleanly.
+                        When equity falls to the threshold you set, the EA requests that open positions close. The final fill can differ from the trigger price.
                       </p>
                     </div>
                     <div className="ui prow-card">
@@ -1428,7 +1449,7 @@ export default function Home() {
                             <b className="prow-num">$9,200</b>
                           </div>
                           <div>
-                            <span className="ui-k">Live Equity</span>
+                            <span className="ui-k">Example equity</span>
                             <b className="prow-num pos">$10,140</b>
                           </div>
                         </div>
@@ -1447,8 +1468,7 @@ export default function Home() {
                       <span className="prow-idx">03 · Toggle Controls</span>
                       <h3>Permission switches</h3>
                       <p>
-                        Toggle institutional guard rails on or off inside EA inputs without
-                        recompiling code — news pauses, weekend closes, or spread gates.
+                        Try the example switches here. To change a running advisor, edit its inputs in MetaTrader.
                       </p>
                     </div>
                     <div className="ui prow-card">
@@ -1474,7 +1494,6 @@ export default function Home() {
             </section>
 
             <HomeCalculator />
-            <Reviews />
             <Community />
             <section className="sec home-questions">
               <div className="wrap">
@@ -1501,7 +1520,7 @@ export default function Home() {
         {/* HOW IT WORKS */}
         {page === 'how' && (
           <div className="page" data-page="how">
-            <PageHero current="How it works" title="From a trading rule" accent="to a working EA." lede="Follow one strategy from the first conversation through coding, testing and your first demo session." />
+            <WorksCover/>
 
             <section className="sec" style={{ paddingTop: 40 }}>
               <div className="wrap split">
@@ -1658,17 +1677,6 @@ export default function Home() {
                     </article>
                   ))}
                 </div>
-                <a className="nextlink" href="#tutorials">
-                  <span>
-                    <small>Next in Resources</small>
-                    <b>Tutorials &amp; Videos</b>
-                  </span>
-                  <span className="arr">
-                    <svg>
-                      <use href="#arr" />
-                    </svg>
-                  </span>
-                </a>
               </div>
             </section>
           </div>
@@ -1702,22 +1710,10 @@ export default function Home() {
         {/* FAQ */}
         {page === 'faq' && (
           <div className="page" data-page="faq">
-            <PageHero current="FAQ" title="Your questions," accent="answered." lede="Find answers on choosing a Dragon, getting your license and setting up MetaTrader." />
-
+            <HelpCover query={query} setQuery={setQuery}/>
             <section className="sec" style={{ paddingTop: 30 }}>
               <div className="wrap narrow">
-                <Questions />
-                <a className="nextlink" href="#relationship-manager">
-                  <span>
-                    <small>Next section</small>
-                    <b>Relationship Manager</b>
-                  </span>
-                  <span className="arr">
-                    <svg>
-                      <use href="#arr" />
-                    </svg>
-                  </span>
-                </a>
+                <Questions query={query} />
               </div>
             </section>
           </div>
@@ -1774,22 +1770,15 @@ export default function Home() {
                   financial advice. Consider your objectives and circumstances, and seek independent
                   advice if needed.
                 </p>
-                <a className="nextlink" href="#home">
-                  <span>
-                    <small>Back to start</small>
-                    <b>Home</b>
-                  </span>
-                  <span className="arr">
-                    <svg>
-                      <use href="#arr" />
-                    </svg>
-                  </span>
-                </a>
               </div>
             </section>
           </div>
         )}
-        <PageGuide page={page} />
+        {page !== 'home' && <React.Fragment key={page}>
+          <PageGuide page={page} />
+          <Chapters page={page} />
+          <NextPageBridge page={page} />
+        </React.Fragment>}
       </main>
 
       <SiteFooter onTop={backToTop} />

@@ -240,7 +240,7 @@
   color: #ffffff;
 }
 
-/* Data Ledger Table */
+/* Compare by column on a wide screen, then by record on a narrow screen. */
 .sp-table-wrap {
   overflow-x: auto;
   background: #ffffff;
@@ -281,6 +281,30 @@
 
 .sp-table tbody tr:hover td {
   background: #f8fcf9;
+}
+
+.sp-table .column-name { display: none; }
+.sp-table td:first-child { font-weight: 600; }
+.sp-table td[colspan] { padding: 28px; text-align: center; overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+  .sp-table { min-width: 0; }
+  .sp-table, .sp-table tbody, .sp-table tr { display: block; }
+  .sp-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sp-table tr { padding-bottom: 8px; }
+  .sp-table tr + tr { border-top: 1px solid var(--line-strong); }
+  .sp-table td:not([colspan]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    align-items: baseline;
+    text-align: right;
+    padding: 9px 15px;
+    gap: 10px;
+    border: none;
+    overflow-wrap: anywhere;
+  }
+  .sp-table td:first-child:not([colspan]) { padding-block: 14px; margin-bottom: 5px; background: #edf6ef; }
+  .sp-table .column-name { display: block; text-align: left; color: var(--em1); font-weight: 600; }
 }
 
 .sp-pill {
@@ -350,92 +374,6 @@
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--em2), #46cf8e);
-}
-
-/* VPS Server Cards */
-.sp-vps-node {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 15px 18px;
-  border-radius: 16px;
-  border: 1px solid rgba(23, 74, 51, 0.12);
-  background: #f9fcfa;
-  cursor: pointer;
-  width: 100%;
-  text-align: left;
-  transition: all 0.2s;
-}
-
-.sp-vps-node.on {
-  background: #eff8f3;
-  border-color: var(--em2);
-  box-shadow: 0 12px 26px -18px rgba(18, 61, 42, 0.55);
-}
-
-.sp-ping {
-  font-weight: 700;
-  font-size: 13.5px;
-  color: var(--em2);
-  background: rgba(63, 178, 127, 0.14);
-  padding: 5px 11px;
-  border-radius: 999px;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Video Tutorial Cards & Modal */
-.sp-vid-thumb {
-  position: relative;
-  height: 170px;
-  border-radius: 16px;
-  background:
-    radial-gradient(circle at 80% 20%, rgba(111, 219, 163, 0.25), transparent 55%),
-    linear-gradient(145deg, #164831, #0b2418);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 16px;
-  margin-bottom: 16px;
-  color: #ffffff;
-}
-
-.sp-play-btn {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: #ffffff;
-  color: #0d2a1d;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.5);
-  transition: transform 0.2s;
-}
-
-.card:hover .sp-play-btn {
-  transform: scale(1.06);
-}
-
-.sp-modal-back {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  background: rgba(6, 20, 13, 0.72);
-  backdrop-filter: blur(8px);
-  display: grid;
-  place-items: center;
-  padding: 18px;
-}
-
-.sp-modal {
-  width: 100%;
-  max-width: 660px;
-  background: #0d2a1d;
-  color: #f4faf6;
-  border: 1px solid rgba(111, 219, 163, 0.28);
-  border-radius: 24px;
-  padding: 24px;
-  box-shadow: 0 40px 80px -24px rgba(0, 0, 0, 0.7);
 }
 
 /* Auth Split Cards */

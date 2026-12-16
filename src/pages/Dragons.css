@@ -12,13 +12,13 @@ html, body { background-color: var(--bg); }
 }
 .page .phero h1 { max-width: 26ch; }
 .page .phero .grad, .collection .grad, .community .grad { --em3: #308458; }
-.collection-head, .region-title, .region-detail :is(strong,span), .dragon-caption h3 {
+.collection-head, .region-title, .dragon-caption h3 {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 .collection-head { justify-content: space-between; align-items: end; flex-wrap: wrap; margin-bottom: 32px; }
-.partner-hosting h2, .ea-walkthrough h2, .reviews h2, .offer-content h2 { margin-top: 14px; }
+.ea-walkthrough h2 { margin-top: 14px; }
 .collection .deck-cards { width: min(100%, 1080px); }
 .collection .dragon-card { flex: 1; min-width: 0; }
 @media (min-width: 741px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
@@ -34,7 +34,7 @@ html, body { background-color: var(--bg); }
   .collection .dragon-card:nth-child(2) {
     transform: rotateY(var(--turn, 0deg)) translateY(var(--lift, 0px));
   }
-  .collection .dragon-frame { max-width: clamp(110px, 100vh - 526px, 318px); margin: auto; }
+  .collection .dragon-frame { max-width: clamp(105px, 100vh - 574px, 306px); margin: auto; }
   .collection .dragon-caption { padding: 14px 8px 10px; }
   .collection .dragon-caption h3 { font-size: clamp(20px, 2vw, 28px); }
   .collection .dragon-caption p { font-size: 14px; line-height: 1.45; margin-top: 8px; }
@@ -45,7 +45,7 @@ html, body { background-color: var(--bg); }
   .collection .deck-pin { position: relative; height: auto; padding-block: 54px; }
   .collection .deck-text { display: none; }
 }
-.dragon-card, .dragon-slide, .offer-landscape, .community a {
+.dragon-card, .community a {
   border-radius: 26px;
   border: 1px solid var(--line-strong);
   background: white;
@@ -65,62 +65,19 @@ html, body { background-color: var(--bg); }
 [data-dragon="ea-03"] { --dragon-x: 100%; }
 .dragon-caption { padding: clamp(16px, 2vw, 28px) 14px 18px; }
 .dragon-caption h3 { font-size: clamp(24px, 2.35vw, 36px); justify-content: space-between; margin-bottom: 8px; }
-.dragon-caption strong, .dragon-slide strong { color: var(--em2); font-size: 14px; }
-.dragon-caption p, .dragon-slide p, .offer-content p, .community .lede, .walk-copy p, .partner-hosting .lede {
+.dragon-caption strong { color: var(--em2); font-size: 14px; }
+.dragon-caption p, .community .lede, .walk-copy p {
   margin: 14px 0 0;
   color: var(--muted);
   line-height: 1.65;
 }
-.dragon-stories { padding-top: 30px; padding-bottom: 30px; }
-.dragon-slide { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(30px, 6vw, 100px); padding: clamp(24px, 4vw, 68px); align-items: center; margin-bottom: 44px; }
-.dragon-slide[data-dragon="ea-01"] { background: #fcf6eb; }
-.dragon-slide[data-dragon="ea-02"] { background: #ebf3e8; }
-.dragon-slide[data-dragon="ea-03"] { background: #f0efed; }
-.dragon-slide .dragon-frame { max-width: 55svh; justify-self: center; }
-.dragon-slide h2 { margin: 14px 0; }
-.dragon-slide .dragon-meaning { font-size: clamp(19px, 1.55vw, 24px); line-height: 1.45; color: var(--fg); }
-.dragon-slide .btn, .offer-content .btn, .partner-hosting .tlink, .walk-copy .tlink, .home-questions .tlink { margin-top: 26px; }
+.walk-copy .tlink, .home-questions .tlink { margin-top: 26px; }
 .product-identity { display: flex; align-items: center; gap: 22px; margin-bottom: 26px; }
 .product-identity .dragon-frame { flex: 0 0 136px; }
 .product-identity p { color: var(--muted); margin-top: 6px; }
 .broker-offer { padding-bottom: 12px; }
-.offer-landscape {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: 1.3fr .7fr;
-  align-items: center;
-  gap: 28px;
-  padding: clamp(28px, 6vw, 90px);
-  background: #e7efe4;
-}
-.offer-landscape::before {
-  content: '';
-  position: absolute;
-  inset: -20% 0;
-  background: linear-gradient(90deg, #f8faf4 5%, #eef4e9dd 48%, #f7f5e830), url('/assets/mountain-hero-hq.jpg') center / cover;
-  z-index: -1;
-}
-.offer-content p { max-width: 50ch; color: #304636; }
-.offer-math {
-  display: grid;
-  justify-self: center;
-  width: min(100%, 330px);
-  padding: clamp(20px, 3vw, 42px);
-  border-radius: 24px;
-  background: #ffffffde;
-  backdrop-filter: blur(18px);
-  text-align: center;
-  border: 1px solid white;
-  box-shadow: 0 20px 48px -30px #173d304d;
-}
-.offer-math s { color: var(--muted); font-size: 24px; margin-top: 14px; }
-.offer-math strong { font: 600 clamp(58px, 6vw, 96px)/1 var(--f-display); letter-spacing: -.05em; color: var(--em2); margin-bottom: 20px; }
-.partner-hosting .sh-split, .ea-walkthrough .sh-split { align-items: center; gap: clamp(32px, 5vw, 80px); }
-.region-panel { background: linear-gradient(140deg, white 30%, #eef6ef); }
-.region-detail { padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
-.region-title svg, .region-detail svg { color: var(--em2); flex-shrink: 0; }
-.region-detail span { font-size: 14px; margin-top: 8px; }
+.ea-walkthrough .sh-split { align-items: center; gap: clamp(32px, 5vw, 80px); }
+.region-title svg { color: var(--em2); flex-shrink: 0; }
 .walk-copy h2 .grad {
   display: block;
   position: relative;
@@ -152,24 +109,12 @@ html, body { background-color: var(--bg); }
 .guide .guide-chapter:first-child { padding-top: 16px; }
 
 @media (min-width: 961px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
-  .dragon-slide { position: sticky; top: 104px; min-height: calc(100svh - 134px); }
   .guide .wrap > div:first-child { position: sticky; top: 150px; }
-  .dragon-slide:focus-within { scroll-margin-top: 105px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .region-detail, .bot-insight { animation: sh-arrive .45s ease; }
+  .bot-insight { animation: sh-arrive .45s ease; }
   @supports (animation-timeline: view()) {
-    .offer-landscape::before {
-      animation: drift linear both;
-      animation-timeline: view();
-      animation-range: entry 0% exit 100%;
-    }
-    .dragon-slide .dragon-art {
-      animation: sculpture linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
-    .walk-copy h2 { view-timeline: --decision; }
+    .ea-walkthrough { view-timeline: --decision; }
     .walk-copy h2 .grad::before {
       animation: ink-line linear both;
       animation-timeline: --decision;
@@ -182,8 +127,6 @@ html, body { background-color: var(--bg); }
     }
   }
 }
-@keyframes drift { from { translate: 0 -9%; } to { translate: 0 9%; } }
-@keyframes sculpture { from { transform: scale(1.12); } to { transform: scale(1); } }
 @keyframes ink-line { from { scale: 0 1; } }
 @keyframes lift-in { from { translate: 0 30px; } to { translate: 0 0; } }
 
@@ -191,20 +134,18 @@ html, body { background-color: var(--bg); }
   .dragon-caption { padding: 14px 6px; }
   .dragon-caption h3 { font-size: 22px; }
   .dragon-caption h3 svg { width: 18px; }
-  .dragon-slide { gap: 22px; }
   .ea-walkthrough .sh-split { grid-template-columns: minmax(0,1fr); }
   .community .sh-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
   .community a { padding: 18px; gap: 10px; }
 }
 @media (max-width: 740px) {
-  .dragon-slide, .offer-landscape, .community .sh-grid { grid-template-columns: minmax(0,1fr); }
+  .community .sh-grid { grid-template-columns: minmax(0,1fr); }
   .collection .deck-cards { flex-direction: column; align-items: stretch; max-width: 530px; }
   .dragon-card { display: grid; grid-template-columns: 34% minmax(0,1fr); align-items: center; gap: 12px; }
   .dragon-caption { padding: 12px 0; }
   .dragon-caption p { font-size: 14px; margin-top: 8px; }
   .dragon-caption strong { font-size: 12px; }
-  .dragon-slide .dragon-frame { max-width: 340px; }
-  .offer-landscape::before { background-image: linear-gradient(#fafbf7 10%, #fafbf7dc 52%, #fafbf732), url('/assets/mountain-hero-hq.jpg'); }
+
   .product-identity { flex-direction: column; align-items: start; }
   .product-identity .dragon-frame { flex-basis: auto; max-width: 170px; }
   .page .sc-head { font-size: var(--page-heading); }

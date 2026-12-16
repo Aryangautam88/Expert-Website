@@ -1,69 +1,31 @@
+import { Replay, ReturnsCalendar, AccuracyCover, TicketDesk } from './ReportCovers';
 import React, { useMemo, useState } from 'react';
 import {
   ACCURACY_SESSIONS,
   BACKTEST_DATA,
+  REPORT_KEYS,
   MONTHLY_RETURNS,
   monthlyBalances,
   TRADE_LEDGER,
 } from '../data/siteData';
-import { NextPageBridge, PageHero } from './PageShared';
+import { DataTable } from './PageShared';
 
 export function BacktestingPage() {
-  const [modelKey, setModelKey] = useState('XAUUSD');
+  const [modelKey, setModelKey] = useState(() => REPORT_KEYS[window.location.hash.split('/')[1]] ?? 'XAUUSD');
   const active = BACKTEST_DATA[modelKey];
-
-  const { linePath, areaPath, pts } = useMemo(() => {
-    const vals = active.curve;
-    const min = Math.min(...vals) * 0.94;
-    const max = Math.max(...vals) * 1.03;
-    const w = 680;
-    const h = 220;
-    const padX = 28;
-    const padY = 20;
-    const coords = vals.map((v, i) => {
-      const x = padX + (i / (vals.length - 1)) * (w - padX * 2);
-      const y = h - padY - ((v - min) / (max - min)) * (h - padY * 2);
-      return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), v, lbl: active.labels[i] };
-    });
-    const lp = coords.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
-    const ap = `${lp} L ${coords[coords.length - 1].x} ${h - 12} L ${coords[0].x} ${h - 12} Z`;
-    return { linePath: lp, areaPath: ap, pts: coords };
-  }, [active]);
 
   return (
     <div className="page" data-page="backtesting">
-      <PageHero
-        group="Performance"
-        current="Backtesting Results"
-        title="How to read"
-        accent="a backtest report."
-        lede="Explore sample backtest charts and learn what to check in a strategy report. Figures on this page are illustrative and unverified."
-      />
-
+      <Replay report={active} model={modelKey} onModel={setModelKey}/>
       <section className="sp-sec">
         <div className="wrap">
           <div className="sp-toolbar">
-            <div className="sp-tabs" role="tablist" aria-label="Select backtest engine">
-              {[
-                ['XAUUSD', 'EA 01 · Gold Dragon'],
-                ['FX_MAJORS', 'EA 02 · Jade Dragon'],
-                ['SHADOW_PROP', 'EA 03 · Shadow Dragon'],
-              ].map(([k, label]) => (
-                <button
-                  key={k}
-                  type="button"
-                  role="tab"
-                  aria-selected={modelKey === k}
-                  className={`sp-tab${modelKey === k ? ' on' : ''}`}
-                  onClick={() => setModelKey(k)}
-                >
-                  {label}
-                </button>
-              ))}
+            <div>
+              <span className="eyebrow">{active.modeling} · 1% example risk</span>
+              <h2 style={{fontSize:'clamp(24px,2.6vw,38px)', marginTop:10}}>{active.title}</h2>
             </div>
-            <span style={{ fontSize: 13, color: 'var(--muted)' }}>{active.modeling}</span>
+            <span>Final simulated balance <b>${active.curve.at(-1).toLocaleString('en-US')}</b></span>
           </div>
-
           <div className="sp-kpi-strip">
             {active.kpis.map(([k, v], i) => (
               <div key={k} className={`sp-kpi${i === 0 ? ' pos' : ''}`}>
@@ -73,60 +35,7 @@ export function BacktestingPage() {
             ))}
           </div>
 
-          <div className="sp-panel tinted">
-            <div className="ui-row">
-              <div>
-                <span className="eyebrow" style={{ color: 'var(--em2)' }}>
-                  Compounded growth ($10,000 start · 1.0% risk)
-                </span>
-                <h3 style={{ marginTop: 4, color: 'var(--fg)' }}>{active.title}</h3>
-              </div>
-              <b style={{ fontSize: 22, color: 'var(--em2)', fontVariantNumeric: 'tabular-nums' }}>
-                ${active.curve[active.curve.length - 1].toLocaleString('en-US')}
-              </b>
-            </div>
-
-            <div className="sp-chart-box">
-              <svg viewBox="0 0 680 236" className="sp-chart-svg" role="img" aria-label={active.title}>
-                <defs>
-                  <linearGradient id="btFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="rgba(70, 207, 142, 0.36)" />
-                    <stop offset="100%" stopColor="rgba(70, 207, 142, 0.02)" />
-                  </linearGradient>
-                </defs>
-                {[40, 95, 150, 205].map((y) => (
-                  <line
-                    key={y}
-                    x1="28"
-                    y1={y}
-                    x2="652"
-                    y2={y}
-                    stroke="var(--line)"
-                    strokeDasharray="4 4"
-                  />
-                ))}
-                <path d={areaPath} fill="url(#btFill)" />
-                <path d={linePath} fill="none" stroke="#1f6a47" strokeWidth="3" strokeLinecap="round" />
-                {pts.map((pt, idx) => (
-                  <g key={pt.lbl}>
-                    <circle cx={pt.x} cy={pt.y} r={idx === pts.length - 1 ? 5.5 : 3.2} fill="#ffffff" stroke="#1f6a47" strokeWidth="2" />
-                    {idx % 2 === 0 && (
-                      <text
-                        x={pt.x}
-                        y="228"
-                        textAnchor="middle"
-                        style={{ fill: 'var(--muted)', fontSize: 10 }}
-                      >
-                        {pt.lbl}
-                      </text>
-                    )}
-                  </g>
-                ))}
-              </svg>
-            </div>
-          </div>
         </div>
-        <NextPageBridge small="Next in Performance" label="Sample Trading Records" href="#verified-records" />
       </section>
     </div>
   );
@@ -146,14 +55,7 @@ export function VerifiedRecordsPage() {
 
   return (
     <div className="page" data-page="verified-records">
-      <PageHero
-        group="Performance"
-        current="Sample Trading Records"
-        title="A monthly"
-        accent="performance example."
-        lede="This example shows how a monthly performance breakdown can surface both gains and losses. Figures are illustrative and unverified."
-      />
-
+      <ReturnsCalendar records={MONTHLY_RETURNS} months={months}/>
       <section className="sp-sec">
         <div className="wrap">
           <div className="sp-kpi-strip">
@@ -230,7 +132,6 @@ export function VerifiedRecordsPage() {
             </div>
           </div>
         </div>
-        <NextPageBridge small="Next in Performance" label="Accuracy & Win Rate" href="#accuracy" />
       </section>
     </div>
   );
@@ -243,14 +144,7 @@ export function AccuracyPage() {
 
   return (
     <div className="page" data-page="accuracy">
-      <PageHero
-        group="Performance"
-        current="Accuracy & Win Rate"
-        title="Win rate meets"
-        accent="the size of each loss."
-        lede="Use this illustrative dataset to compare session win rates and reward-to-risk ratios. Published live performance is pending verification."
-      />
-
+      <AccuracyCover wins={winRate} setWins={setWinRate} rr={rr} expectancy={expectancy}/>
       <section className="sp-sec">
         <div className="wrap sp-grid-2" style={{ alignItems: 'start' }}>
           <div className="sp-panel">
@@ -284,7 +178,7 @@ export function AccuracyPage() {
             </span>
             <h3 style={{ marginTop: 6, color: 'var(--fg)' }}>Test Win Rate vs. Risk:Reward</h3>
             <p style={{ marginTop: 6, fontSize: 14 }}>
-              Slide below to see expected return per 1R risked across 100 disciplined trades.
+              Slide below to see expected return per 1R risked across 100 example trades.
             </p>
             <div className="field" style={{ marginTop: 18 }}>
               <label style={{ color: 'var(--muted)' }}>
@@ -330,7 +224,6 @@ export function AccuracyPage() {
             </div>
           </div>
         </div>
-        <NextPageBridge small="Next in Performance" label="Trading History Ledger" href="#trading-history" />
       </section>
     </div>
   );
@@ -351,14 +244,7 @@ export function TradingHistoryPage() {
 
   return (
     <div className="page" data-page="trading-history">
-      <PageHero
-        group="Performance"
-        current="Trading History"
-        title="Follow each entry"
-        accent="through its exit."
-        lede="Filter sample trade tickets by advisor, market or exit rule to see how a trade ledger records wins and losses."
-      />
-
+      <TicketDesk trades={TRADE_LEDGER}/>
       <section className="sp-sec">
         <div className="wrap">
           <div className="sp-toolbar">
@@ -384,58 +270,21 @@ export function TradingHistoryPage() {
             />
           </div>
 
-          <div className="sp-table-wrap">
-            <table className="sp-table">
-              <thead>
-                <tr>
-                  <th>Ticket</th>
-                  <th>Timestamp (UTC)</th>
-                  <th>Engine</th>
-                  <th>Pair</th>
-                  <th>Side</th>
-                  <th>Lots</th>
-                  <th>Entry → Exit</th>
-                  <th>Result (R)</th>
-                  <th>Net P&amp;L</th>
-                  <th>Exit Reason</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((t) => {
-                  const isWin = t.net.startsWith('+');
-                  return (
-                    <tr key={t.id}>
-                      <td style={{ fontWeight: 600 }}>{t.id}</td>
-                      <td style={{ color: 'var(--muted)' }}>{t.date}</td>
-                      <td>{t.ea}</td>
-                      <td style={{ fontWeight: 600 }}>{t.pair}</td>
-                      <td>
-                        <span className={`sp-pill ${t.side === 'BUY' ? 'buy' : 'sell'}`}>{t.side}</span>
-                      </td>
-                      <td>{t.lots}</td>
-                      <td>
-                        {t.entry} → {t.exit}
-                      </td>
-                      <td>{t.rr}</td>
-                      <td>
-                        <span className={`sp-pill ${isWin ? 'win' : 'loss'}`}>{t.net}</span>
-                      </td>
-                      <td style={{ color: 'var(--muted)', fontSize: 12.5 }}>{t.note}</td>
-                    </tr>
-                  );
-                })}
-                {filtered.length === 0 && (
-                  <tr>
-                    <td colSpan={10} style={{ textAlign: 'center', padding: 28, color: 'var(--muted)' }}>
-                      No matching executions for &ldquo;{query}&rdquo;.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            headings={['Ticket', 'Timestamp (UTC)', 'Engine', 'Pair', 'Side', 'Lots', 'Entry → Exit', 'Result (R)', 'Net P&L', 'Exit Reason']}
+            rows={filtered.map(t => ({
+              id: t.id,
+              cells: [
+                t.id, t.date, t.ea, t.pair,
+                <span key="side" className={'sp-pill ' + t.side.toLowerCase()}>{t.side}</span>,
+                t.lots, t.entry + ' → ' + t.exit, t.rr,
+                <span key="net" className={'sp-pill ' + (t.net.startsWith('+') ? 'win' : 'loss')}>{t.net}</span>,
+                t.note,
+              ],
+            }))}
+            emptyMessage={'No matching executions for “' + query + '”.'}
+          />
         </div>
-        <NextPageBridge small="Next category" label="Tools · Risk Management" href="#risk-management" />
       </section>
     </div>
   );

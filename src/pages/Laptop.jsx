@@ -20,7 +20,7 @@ export function HeroPanel({ interactive = true, primary = false }) {
       <p>Choose a Dragon and see what it checks before a trade. Set your risk limits, then try the strategy on a demo account.</p>
       <div className="summit-links">
         <a className="btn btn-gold" href="#bots">Explore the bots <ArrowUpRight /></a>
-        <a className="btn btn-ghost" href="#contact">Build my EA</a>
+        <a className="btn btn-ghost" href="#contact/custom">Build my EA</a>
       </div>
     </div>
     <div className="summit-terminal">

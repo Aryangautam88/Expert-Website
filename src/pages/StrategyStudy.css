@@ -1,0 +1,132 @@
+.ea-studies {
+  --metal:#176146; --tint:#e3f0e6; --panel:#103d31;
+  color:#113c2f; background:#fffef9;
+}
+.ea-studies[data-dragon=ea-01] { --metal:#915b18; --tint:#f8edd3; --panel:#12392f; }
+.ea-studies[data-dragon=ea-03] { --metal:#405862; --tint:#e0e9eb; --panel:#1b343e; }
+.ea-studies .wrap { max-width:1390px; padding-block:clamp(56px,7vw,114px); padding-inline:clamp(22px,6vw,84px); }
+.study-grid { display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); gap:clamp(36px,6vw,92px); align-items:center; }
+.ea-studies .imprint { color:var(--metal); }
+.ea-studies h2,.advisor-notes h2 {
+  font:560 clamp(43px,4.6vw,74px)/1.04 var(--f-display);
+  letter-spacing:-.05em; margin:18px 0 24px; text-wrap:balance;
+}
+.ea-studies h2 em,.advisor-notes h2 em { color:var(--metal); font:italic 1.12em/.98 var(--f-hero-accent); letter-spacing:-.035em; }
+.strategy-study h2 em { display:block; }
+.study-copy>p,.preset-rules p { font-size:clamp(16px,1.25vw,20px); line-height:1.65; color:#425a4f; text-wrap:pretty; }
+.strategy-notes { margin-top:32px; border-bottom:1px solid #295d4136; }
+.strategy-notes details { border-top:1px solid #295d4136; }
+.strategy-notes summary { display:flex; justify-content:space-between; align-items:center; gap:18px; padding-block:19px; cursor:pointer; font-size:clamp(16px,1.16vw,19px); font-weight:630; }
+.strategy-notes summary::-webkit-details-marker { display:none; }
+.strategy-notes summary svg { flex:none; color:var(--metal); }
+.strategy-notes details[open] svg { rotate:45deg; }
+.strategy-notes p { margin:0 0 20px; line-height:1.65; color:#46584f; }
+
+.trade-study {
+  --gold:#eccc91; --line-strong:#ffffff40;
+  border-radius:28px; padding:clamp(22px,3vw,42px); color:#fffefa;
+  background:radial-gradient(ellipse at 74% 6%,#79ad8b2e,transparent 56%),var(--panel);
+  box-shadow:0 26px 54px -35px #0b322d99;
+}
+.study-key { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:14px; }
+.study-key span { color:#eace95; font-size:12px; }
+.study-plot { width:100%; display:block; margin:24px 0; color:#ffe1aa; fill:currentColor;
+  font:560 17px var(--f-body);
+  background:repeating-linear-gradient(#ffffff0f 0 1px,transparent 1px 20%),repeating-linear-gradient(90deg,#ffffff0f 0 1px,transparent 1px 10%); }
+.trade-study p { font-size:clamp(14px,1.03vw,16px); line-height:1.6; color:#daebe3; }
+.trade-study label { display:block; margin-top:24px; font-size:15px; font-weight:600; }
+.trade-study strong { float:right; color:#f6d692; font-variant-numeric:tabular-nums; }
+.trade-study input[type=range] { display:block; cursor:pointer; clear:both; height:40px; background-size:100% 4px; background-repeat:no-repeat; background-position:center; }
+.study-response { margin-top:6px; padding-top:20px; border-top:1px solid #ffffff30; }
+.study-response b { display:block; font:540 clamp(23px,1.8vw,30px)/1.15 var(--f-display); letter-spacing:-.035em; color:#acecc6; margin-bottom:7px; }
+.study-response[data-skip=true] b { color:#ffd59d; }
+
+.risk-study {
+  background:repeating-radial-gradient(ellipse at -10% 118%,transparent 0 9px,#193e2a08 10px,transparent 11px 18px),
+    linear-gradient(116deg,var(--tint),#f9faf2);
+}
+.risk-study .wrap { padding-block:clamp(48px,5vw,80px); }
+.risk-heading { display:flex; justify-content:space-between; align-items:center; gap:24px; }
+.risk-heading h2 { margin-bottom:0; }
+.preset-choice { display:flex; background:#ffffffad; border:1px solid #23423330; border-radius:36px; padding:5px; }
+.preset-choice button { padding:13px clamp(12px,1.55vw,24px); font:620 15px var(--f-body); border-radius:30px; }
+.preset-choice button:hover { background:var(--tint); }
+.preset-choice [aria-pressed=true],.preset-choice [aria-pressed=true]:hover { background:var(--panel); color:white; }
+.preset-body {
+  display:grid; grid-template-columns:.75fr 1.25fr 1fr; gap:clamp(26px,4.4vw,74px); align-items:center;
+  margin-top:clamp(26px,3.8vw,58px); padding-top:clamp(26px,3.8vw,58px); border-top:1px solid #173c2b3b;
+}
+.risk-dial { display:grid; place-items:center; width:min(100%,245px); color:var(--metal); justify-self:center; }
+.risk-dial>* { grid-area:1/1; }
+.risk-dial svg { width:100%; }
+.risk-dial div { text-align:center; font-weight:580; font-size:14px; color:#375744; }
+.risk-dial strong { display:block; font:550 clamp(30px,3.5vw,54px)/1.3 var(--f-display); color:var(--metal); letter-spacing:-.05em; }
+.preset-body h3 { font:570 clamp(23px,2vw,32px)/1.12 var(--f-display); letter-spacing:-.035em; }
+.preset-rules p { font-size:15px; margin-top:13px; }
+:is(.preset-body,.study-copy) dl { margin:12px 0 0; }
+:is(.preset-body,.study-copy) dl div { display:flex; justify-content:space-between; gap:16px; padding:15px 0; border-bottom:1px solid #28553d33; font-size:clamp(14px,1.15vw,17px); }
+:is(.preset-body,.study-copy) dt { color:#476054; }
+:is(.preset-body,.study-copy) dd { margin:0; text-align:right; font-weight:650; font-variant-numeric:tabular-nums; }
+.preset-results { border-left:1px solid #23463136; padding-left:clamp(22px,3.2vw,54px); }
+.trading-specs .advisor-report { border-radius:26px; align-self:stretch; --inset:clamp(22px,2.6vw,42px); box-shadow:0 24px 45px -30px #1d3c3580; }
+.trading-specs .cover-links { margin-top:30px; }
+.trading-specs .cover-action { background:var(--panel); color:white; }
+.trading-specs .cover-action:hover { background:#1c644d; }
+
+@media(max-width:1020px) {
+  .ea-studies .wrap { padding-inline:4.5%; }
+  .study-grid { gap:30px; }
+  .preset-body { grid-template-columns:1fr 1fr; }
+  .risk-dial { grid-row:span 2; width:min(82%,310px); }
+  .risk-dial strong { font-size:50px; }
+  .preset-results { border:0; padding:0; }
+}
+@media(max-width:820px) {
+  .study-grid { grid-template-columns:minmax(0,1fr); gap:36px; }
+  .ea-studies .wrap { max-width:650px; }
+  .risk-heading { flex-direction:column; align-items:start; }
+  .preset-body { grid-template-columns:minmax(0,1fr); gap:26px; }
+  .risk-dial { width:min(72%,222px); }
+  .risk-dial strong { font-size:42px; }
+  .trade-study,.trading-specs .advisor-report { border-radius:20px; }
+  .trade-study label { font-size:14px; }
+  .study-plot { font-size:19px; }
+  .preset-choice { width:100%; }
+  .preset-choice button { flex:1; padding:12px 3px; font-size:clamp(12px,3.7vw,15px); }
+  .trading-specs .cover-links { gap:10px 16px; }
+  .trading-specs .cover-links a { font-size:14px; gap:5px; }
+  .trading-specs .cover-action { padding-inline:15px; }
+}
+@media(max-width:370px) {
+  .trade-study { padding:16px; }
+  .trade-study label { font-size:13px; }
+  .study-key { font-size:12px; }
+  .study-key span { font-size:11px; }
+  .trading-specs .cover-links a { font-size:13px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .risk-dial circle:last-child { transition:stroke-dasharray .6s; }
+  .strategy-notes summary svg { transition:rotate .25s; }
+  .strategy-notes details[open] p,.study-response b { animation:sh-arrive .42s ease-out; }
+  @supports(animation-timeline:view()) {
+    .study-plot,.risk-dial { animation:study-in ease-out both; animation-timeline:view(); animation-range:entry 0% entry 80%; }
+  }
+}
+@keyframes study-in { from { opacity:.2; translate:0 20px; } }
+
+.advisor-notes { --metal:var(--accent); color:#113c2f; }
+.advisor-notes .wrap { max-width:1390px; padding:clamp(40px,5vw,80px) clamp(22px,6vw,84px); }
+.advisor-notes details { border-top:1px solid #143b2838; }
+.advisor-notes details:last-child { border-bottom:1px solid #143b2838; }
+.advisor-notes summary {
+  display:flex; align-items:center; gap:clamp(16px,3vw,48px); padding:25px 0;
+  font:540 clamp(18px,1.6vw,26px)/1.35 var(--f-display); letter-spacing:-.02em; cursor:pointer;
+}
+.advisor-notes summary::-webkit-details-marker { display:none; }
+.advisor-notes summary span { font:italic 1.5em/1 var(--f-hero-accent); color:var(--metal); }
+.advisor-notes summary svg { margin-left:auto; flex:none; }
+.advisor-notes details[open] svg { rotate:180deg; }
+.advisor-notes .lesson { padding:6px 0 32px; }
+.advisor-notes .lesson>p { margin:0 0 14px; }
+.advisor-notes .lesson h3 { font-size:22px; }
+.advisor-notes .lesson .math-note strong { font-size:clamp(26px,3vw,40px); }

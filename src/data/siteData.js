@@ -17,7 +17,7 @@ export const NAV_GROUPS = [
   },
   {
     "id": "testimonials",
-    "label": "Reviews",
+    "label": "Feedback",
     "href": "#testimonials"
   },
   {
@@ -67,6 +67,16 @@ export const NAV_GROUPS = [
     ]
   }
 ];
+
+export const CONTACT_TOPICS = {
+  'ea-01': 'EA Product 01 · Gold Dragon',
+  'ea-02': 'EA Product 02 · Jade Dragon',
+  'ea-03': 'EA Product 03 · Shadow Dragon',
+  single: 'Single Advisor license',
+  suite: 'Advisor Suite license',
+  custom: 'Custom EA Build',
+  vps: 'VPS Onboarding',
+};
 
 export const LEGACY_ALIASES = {
   advisors: 'bots',
@@ -121,23 +131,26 @@ export const EA_PRODUCTS = {
     code: 'EA PRODUCT 01',
     badge: 'Flagship · XAUUSD',
     name: 'Gold Dragon EA',
+    platforms: ['MT4','MT5'],
+    entry: 'Gold breakout', filter: 'Spread and news', weeklySetups: '6–9',
+    market: 'Intraday gold', interval: 'M15',
+    summary: 'Intraday XAUUSD trading for the London and New York sessions with ATR trailing stops.',
     traits: 'Wealth · Power · Excellence',
     meaning: 'Gold stands for ambition and enduring value. Its dragon channels that energy into one market, waiting for a precise entry as gold moves through the London and New York sessions.',
     tagline: 'Follows gold on 15-minute charts, checking spread and session conditions before an entry.',
     desc: 'Gold Dragon watches 15-minute candles during London and New York trading hours. It checks spreads and scheduled news before placing an order, then adjusts the stop as the trade develops.',
     highlights: [
-      'Session window gate tuned for London & NY overlap liquidity',
-      'Automated break-even shift after +1.0R + dynamic ATR trail',
-      'Built-in spread guard (< 2.5 pips) and high-impact news pause',
-      'Zero grid, zero martingale — every trade carries a hard stop loss',
+      ['When does Gold stand aside?', 'The example filter skips entries when spreads reach 2.5 pips. A news pause can also keep an otherwise valid setup out of the market.'],
+      ['What moves the stop?', 'Once the position gains the amount initially risked, the Balanced preset moves the stop to entry. The trailing distance then responds to recent price ranges.'],
+      ['Does it add to a loss?', 'Gold opens a single position with a stop loss. It has no grid of additional orders to average down.'],
     ],
     specs: [
       ['Primary Symbol', 'XAUUSD (Gold Spot)'],
       ['Timeframe', 'M15 Intraday'],
       ['Platforms', 'MetaTrader 4 & 5'],
-      ['Execution Avg', '11 ms ECN fill'],
+      ['Entry filter', 'Spread below 2.5 pips'],
       ['Risk Architecture', 'Fixed 0.5% – 2.0%'],
-      ['Target Expectancy', '1 : 2.1 R:R'],
+      ['Target risk / reward', '1 : 2.1 R:R'],
     ],
     presets: {
       Conservative: { risk: '0.5%', dailyCap: '2.0%', trail: 'ATR × 1.4 @ +1.0R', pf: '1.94', dd: '-4.2%', yr: '+38.4%' },
@@ -151,15 +164,18 @@ export const EA_PRODUCTS = {
     code: 'EA PRODUCT 02',
     badge: 'Multi-Pair · FX Majors',
     name: 'Jade Dragon EA',
+    platforms: ['MT4','MT5'],
+    entry: 'Trend pullback', filter: 'Shared USD exposure', weeklySetups: '9–14',
+    market: 'FX majors', interval: 'M15 · H1',
+    summary: 'Trend pullbacks across EURUSD, GBPUSD and USDJPY with caps on correlated positions.',
     traits: 'Wisdom · Balance · Precision',
     meaning: 'Jade represents patience and balance. Its dragon watches several currency pairs together, weighing a fresh signal against the risk already on the account.',
     tagline: 'Looks for pullbacks in three major currency pairs while monitoring shared dollar exposure.',
     desc: 'Jade Dragon checks the hourly trend before looking for a pullback on a 15-minute chart. A portfolio check looks for existing positions that would increase exposure to the same currency.',
     highlights: [
-      'Runs EURUSD, GBPUSD, and USDJPY simultaneously from one chart',
-      'Portfolio correlation blocker limits combined USD exposure',
-      'Higher-timeframe H1 structure filter prevents choppy range entries',
-      'Friday close toggle protects weekend capital from Sunday gaps',
+      ['Why can a second signal be skipped?', 'A long EURUSD trade and a long GBPUSD trade both sell dollars. Jade counts that shared exposure when it decides whether a second order fits.'],
+      ['Which chart leads?', 'Jade reads the trend on the hourly chart. It uses the shorter 15-minute bars to time a pullback in that direction.'],
+      ['What happens on Friday?', 'The Friday close setting can exit open positions before the weekend. The cutoff follows broker time.'],
     ],
     specs: [
       ['Symbols', 'EURUSD · GBPUSD · USDJPY'],
@@ -167,7 +183,7 @@ export const EA_PRODUCTS = {
       ['Platforms', 'MetaTrader 4 & 5'],
       ['Max Concurrent', '1 setup per pair'],
       ['Risk Architecture', 'Correlation-capped 1%'],
-      ['Target Expectancy', '1 : 1.85 R:R'],
+      ['Target risk / reward', '1 : 1.85 R:R'],
     ],
     presets: {
       Conservative: { risk: '0.5%', dailyCap: '2.0%', trail: 'Structure swing trail', pf: '1.82', dd: '-3.8%', yr: '+29.6%' },
@@ -181,15 +197,18 @@ export const EA_PRODUCTS = {
     code: 'EA PRODUCT 03',
     badge: 'Prop-Firm & Custom Core',
     name: 'Shadow Dragon EA',
+    platforms: ['MT5'],
+    entry: 'London breakout', filter: 'Equity and daily loss', weeklySetups: '4–7',
+    market: 'Account limits', interval: 'M5 · M15',
+    summary: 'London breakouts on XAUUSD, US30 and NAS100 with real-time equity and daily drawdown checks.',
     traits: 'Stealth · Intelligence · Adaptability',
     meaning: 'Shadow takes its character from the quiet before a breakout. It waits for price to leave a range, then adapts its decision to the equity available and the limits you set.',
     tagline: 'Pairs breakout entries with equity limits for accounts that have daily drawdown rules.',
     desc: 'Shadow Dragon looks for London session breakouts and checks account equity against your configured limits. Compare the reset time and daily loss calculation with your account rules before turning on trading.',
     highlights: [
-      'Monitors floating losses against the configured daily limit',
-      'Cooldown lock automatically rests 24h after any daily cap trigger',
-      'Supports NAS100, US30, and XAUUSD index/commodity contracts',
-      'Optional MQL4/MQL5 source customization by Shenron engineering desk',
+      ['Can an open trade trigger a pause?', 'Yes. A floating loss can lower equity below the daily threshold even if the account balance has barely moved.'],
+      ['When can entries resume?', 'The example cooldown runs for 24 hours after a daily limit is reached. A new calendar day alone may leave the pause active.'],
+      ['Does it work with my account rules?', 'Firms may measure limits from different reference values. Ask the desk to compare the reset clock and equity calculation with your written terms.'],
     ],
     specs: [
       ['Instruments', 'XAUUSD · US30 · NAS100'],
@@ -197,7 +216,7 @@ export const EA_PRODUCTS = {
       ['Platforms', 'MetaTrader 5 Native'],
       ['Prop Compliance', '4% Daily / 8% Max DD'],
       ['Risk Architecture', 'Dynamic equity floor'],
-      ['Target Expectancy', '1 : 2.4 R:R'],
+      ['Target risk / reward', '1 : 2.4 R:R'],
     ],
     presets: {
       Conservative: { risk: '0.35%', dailyCap: '1.5%', trail: 'Strict 50% @ +1.2R', pf: '2.14', dd: '-2.6%', yr: '+31.5%' },
@@ -208,24 +227,16 @@ export const EA_PRODUCTS = {
   },
 };
 
-export const COMPARE_ROWS = [
-  { metric: 'Target Market', ea1: 'XAUUSD (Gold)', ea2: 'EURUSD · GBPUSD · USDJPY', ea3: 'XAUUSD · US30 · NAS100' },
-  { metric: 'Primary Timeframe', ea1: 'M15', ea2: 'M15 + H1 Filter', ea3: 'M5 / M15 Session' },
-  { metric: 'Avg Trades / Week', ea1: '6 – 9 setups', ea2: '9 – 14 setups', ea3: '4 – 7 high-conviction' },
-  { metric: 'Sample win rate', ea1: '58.4%', ea2: '61.2%', ea3: '54.8%' },
-  { metric: 'Sample profit factor', ea1: '2.08', ea2: '1.95', ea3: '2.22' },
-  { metric: 'Sample max drawdown', ea1: '7.6%', ea2: '6.4%', ea3: '4.9%' },
-  { metric: 'Grid / Martingale', ea1: 'None (Hard SL)', ea2: 'None (Hard SL)', ea3: 'None (Equity Floor)' },
-  { metric: 'Prop-Firm Mode', ea1: 'Supported', ea2: 'Supported', ea3: 'Native Built-In' },
-  { metric: 'Platform Support', ea1: 'MT4 & MT5', ea2: 'MT4 & MT5', ea3: 'MT5 Native' },
-];
+// Sample data for the plan selector, EA cards and backtest viewer.
+export const REPORT_KEYS = { 'ea-01': 'XAUUSD', 'ea-02': 'FX_MAJORS', 'ea-03': 'SHADOW_PROP' };
 
 export const BACKTEST_DATA = {
   XAUUSD: {
+    minimumCapital: null,
     months: 60,
     winRate: '58.4%',
     title: 'Gold Dragon EA · XAUUSD M15 (2021–2026)',
-    modeling: '99.90% Dukascopy Real Tick Data · Variable ECN Spread',
+    modeling: 'Simulation · Variable spread',
     kpis: [
       ['Net Return (5Y)', '+318.4%'],
       ['Profit Factor', '2.08'],
@@ -237,10 +248,11 @@ export const BACKTEST_DATA = {
     labels: ['21 Q1', '21 Q3', '22 Q1', '22 Q3', '23 Q1', '23 Q3', '24 Q1', '24 Q3', '25 Q1', '25 Q3', '26 Q1', '26 Q2', 'Now'],
   },
   FX_MAJORS: {
+    minimumCapital: null,
     months: 60,
     winRate: '61.2%',
     title: 'Jade Dragon EA · 3 Majors Basket (2021–2026)',
-    modeling: '99.90% Real Tick Data · 1.0% Capped Portfolio Exposure',
+    modeling: 'Simulation · 1% portfolio risk cap',
     kpis: [
       ['Net Return (5Y)', '+246.8%'],
       ['Profit Factor', '1.95'],
@@ -252,10 +264,11 @@ export const BACKTEST_DATA = {
     labels: ['21 Q1', '21 Q3', '22 Q1', '22 Q3', '23 Q1', '23 Q3', '24 Q1', '24 Q3', '25 Q1', '25 Q3', '26 Q1', '26 Q2', 'Now'],
   },
   SHADOW_PROP: {
+    minimumCapital: null,
     months: 48,
     winRate: '54.8%',
     title: 'Shadow Dragon EA · Prop Evaluation Desk (2022–2026)',
-    modeling: '99.90% Real Tick · 4% Daily / 8% Trailing Floor Simulated',
+    modeling: 'Simulation · Daily limit and equity floor',
     kpis: [
       ['Net Return (4Y)', '+274.2%'],
       ['Profit Factor', '2.22'],
@@ -308,66 +321,22 @@ export const TRADING_SESSIONS = [
 ];
 
 export const TIMEFRAME_GUIDE = [
-  { tf: 'M5', role: 'Shadow Dragon Fast Entry', avgHold: '45m – 2h', pros: 'Precise London breakout timing', cons: 'Higher spread sensitivity — needs ECN VPS' },
-  { tf: 'M15', role: 'Gold Dragon & Jade Dragon Core', avgHold: '2h – 8h', pros: 'Cleanest signal-to-noise ratio for Gold & FX', cons: 'Requires strict news pause around CPI / FOMC' },
-  { tf: 'H1', role: 'Macro Direction Filter', avgHold: 'Structural context', pros: 'Filters out counter-trend noise before M15 triggers', cons: 'Never traded blindly without M15 pullback confirmation' },
+  { tf: 'M5', role: 'Shadow Dragon Fast Entry', avgHold: '45m – 2h', pros: 'Precise London breakout timing', cons: 'Check the broker spread at entry' },
+  { tf: 'M15', role: 'Gold Dragon & Jade Dragon Core', avgHold: '2h – 8h', pros: 'Detects a close outside the session range', cons: 'Requires strict news pause around CPI / FOMC' },
+  { tf: 'H1', role: 'Macro Direction Filter', avgHold: 'Structural context', pros: 'Filters out counter-trend noise before M15 triggers', cons: 'Check the M15 pullback separately' },
   { tf: 'H4', role: 'Swing Position Sizing Reference', avgHold: 'Multi-day benchmark', pros: 'Identifies weekly supply/demand ceilings cleanly', cons: 'Fewer setups; reserved for bespoke swing custom EAs' },
 ];
 
-export const VPS_NODES = [
-  { id: 'ld4', city: 'London · Equinix LD4', ping: '0.9 ms', brokers: 'IC Markets · Pepperstone · Eightcap · FTMO', recommended: true },
-  { id: 'ny4', city: 'New York · Equinix NY4', ping: '1.4 ms', brokers: 'OANDA US · Forex.com · FundedNext', recommended: false },
-  { id: 'sg1', city: 'Singapore · SG1 Asia', ping: '2.1 ms', brokers: 'Exness · XM · Tickmill Asia', recommended: false },
+export const LICENSE_PLANS = [
+  { name: 'Single Advisor', topic: 'single', monthly: 290, scope: 'Gold Dragon or Jade Dragon', details: 'Choose one EA for MT4 or MT5. Follow gold during London and New York hours or monitor three major currency pairs.' },
+  { name: 'Advisor Suite', topic: 'suite', monthly: 540, scope: 'Gold, Jade and Shadow Dragon', details: 'Run all three advisors on MT5. Gold and Jade also support MT4. Shadow uses MT5 to monitor equity and daily loss limits.' },
+  { name: 'Custom Build', topic: 'custom', monthly: null, scope: 'Your strategy in MQL4 or MQL5', details: 'Share a sample entry, an exit and a trade to skip. We’ll use those examples to define the work and quote the project.' },
 ];
 
 export const VPS_PLANS = [
-  { name: 'Starter Node', price: '$29', period: '/mo', specs: ['2 vCPU · 4 GB NVMe RAM', 'Supports up to 2 MT4/MT5 terminals', 'London LD4 or NY4 colocated', 'Pre-configured Windows + auto-restart'], cta: 'Request Starter VPS' },
-  { name: 'Desk Pro Node', price: '$54', period: '/mo', specs: ['4 vCPU · 8 GB NVMe RAM', 'Supports up to 5 MT4/MT5 terminals', 'Sub-1ms Equinix cross-connect', 'Shenron Relationship Manager setup included'], cta: 'Request Desk Pro VPS', best: true },
-  { name: 'Prop Fleet Cluster', price: '$95', period: '/mo', specs: ['8 vCPU · 16 GB NVMe RAM', 'Isolated sessions for 10+ funded accounts', 'Dedicated hardware fail-safe monitoring', '24/5 priority WhatsApp restart alerts'], cta: 'Request Fleet Cluster' },
-];
-
-export const TUTORIAL_VIDEOS = [
-  {
-    id: 'vid-1',
-    cat: 'Getting Started',
-    duration: '04:18',
-    title: 'How Shenron EAs read trends, filter noise, and execute cleanly',
-    summary: 'Walkthrough of our 3-gate rule architecture inside MetaTrader 5 with real tick replay.',
-    chapters: ['00:00 M15 structure detection', '01:25 Spread & news gates', '02:40 Hard SL + Trail management'],
-  },
-  {
-    id: 'vid-2',
-    cat: 'MT4/MT5 Setup',
-    duration: '05:42',
-    title: 'Installing Gold Dragon EA & loading official Risk Presets',
-    summary: 'Exact steps to copy the `.ex5` file, enable Algo Trading, and apply Conservative/Balanced `.set` files.',
-    chapters: ['00:00 Copying EA to MQL5/Experts', '02:10 Loading .set preset', '04:05 Verifying Live Guard status'],
-  },
-  {
-    id: 'vid-3',
-    cat: 'Risk Config',
-    duration: '06:10',
-    title: 'Configuring Daily Drawdown Cap & Prop-Firm Equity Floor',
-    summary: 'How to match lot sizing and daily halt thresholds to FTMO, FundedNext, or personal ECN limits.',
-    chapters: ['00:00 Fixed % lot formula', '02:35 Setting 3% daily circuit breaker', '04:45 Auto break-even configuration'],
-  },
-  {
-    id: 'vid-4',
-    cat: 'VPS Deploy',
-    duration: '03:55',
-    title: 'Connecting to Equinix LD4 VPS for 24/5 uninterrupted execution',
-    summary: 'Keeping MetaTrader running smoothly even when your laptop is closed, plus Windows auto-reboot setup.',
-    chapters: ['00:00 Remote Desktop login', '01:40 Latency check to broker', '02:55 Auto-launch watchdog'],
-  },
-];
-
-export const TESTIMONIALS = [
-  { name: 'Léa Martin', role: 'Gold trader', region: 'Paris', rating: '5.0', product: 'Gold Dragon EA', quote: 'I used to hesitate on London breakouts and exit winners way too early. With Gold Dragon, I can review the entry and stop in the journal after the session.' },
-  { name: 'Daniel Vermeer', role: 'Funded Evaluation Trader', region: 'Amsterdam', rating: '5.0', product: 'Shadow Dragon EA', quote: 'I tested what happens when the account hits its daily loss limit. Seeing the next signal skipped on demo made the pause much easier to understand.' },
-  { name: 'Tariq Al Mansoori', role: 'Multi-Account ECN Client', region: 'Dubai, UAE', rating: '4.9', product: 'Custom Build + Jade Dragon', quote: 'Writing down which pullbacks to ignore was the hardest part. Working through two examples helped me explain the rule.' },
-  { name: 'Elena Kovalenko', role: 'Swing & FX Portfolio Trader', region: 'Warsaw', rating: '5.0', product: 'Jade Dragon EA', quote: 'I used to treat every currency pair separately. The exposure check helped me see how much of my account depended on the same dollar move.' },
-  { name: 'Kenji Takahashi', role: 'Part-Time Engineer / Trader', region: 'Tokyo', rating: '4.9', product: 'Gold Dragon + VPS', quote: 'I can close my work laptop and check the journal later. I also tested the restart process on the VPS before leaving the terminal running.' },
-  { name: 'Marcus Thorne', role: 'Prop Desk Manager', region: 'London', rating: '5.0', product: 'Shadow Dragon EA', quote: 'The account reset time was different from my local clock. Checking it on demo helped me understand when the daily limit would reset.' },
+  { name: 'Starter Node', monthly: 29, hardware: '2 vCPU · 4 GB RAM', use: 'For one or two terminals', check: 'Start with a demo chart and check memory use with your usual indicators loaded.' },
+  { name: 'Desk Pro Node', monthly: 54, hardware: '4 vCPU · 8 GB RAM', use: 'For several terminals', check: 'Open each terminal in turn and watch CPU use when multiple symbols update together.' },
+  { name: 'Prop Fleet Cluster', monthly: 95, hardware: '8 vCPU · 16 GB RAM', use: 'For separate account workspaces', check: 'Keep presets and logs separate. After a restart, confirm each terminal connects to the intended account.' },
 ];
 
 export const FAQ_ITEMS_EXPANDED = [
@@ -376,10 +345,10 @@ export const FAQ_ITEMS_EXPANDED = [
   { cat: 'g', q: 'How do I qualify for the broker discount?', a: 'Ask support for the recommended broker, the eligible advisor licenses and the conditions you need to meet before opening or funding an account.' },
   { cat: 'g', q: 'What exactly is an Expert Advisor?', a: 'A program that runs inside MetaTrader 4 or 5. It reads price data, checks the rules of a strategy and opens, manages and closes trades automatically.' },
   { cat: 'g', q: 'Do I keep full custody and control of my funds?', a: 'Yes. Shenron never holds client capital. Your EA runs locally inside your own MetaTrader account with your chosen regulated broker, and you can pause it anytime.' },
-  { cat: 'g', q: 'Which brokers and funded firms are supported?', a: 'Confirm whether your broker offers the required MetaTrader version, markets and symbol specifications. For funded accounts, check the firm?s automation rules before enabling an EA.' },
-  { cat: 'c', q: 'Can you code my manual strategy into a custom EA?', a: 'Yes — bring your indicators, price-action triggers, risk rules, or TradingView Pine idea. Our quants formalize edge cases and deliver audited MQL4/MQL5 builds.' },
+  { cat: 'g', q: 'Which brokers and funded firms are supported?', a: 'Confirm whether your broker offers the required MetaTrader version, markets and symbol specifications. For funded accounts, check the firm’s automation rules before enabling an EA.' },
+  { cat: 'c', q: 'Can you code my manual strategy into a custom EA?', a: 'Yes. Send the indicators, trading window, entry and exit rules, plus one annotated chart. We’ll help specify what the EA should do when two signals conflict.' },
   { cat: 'c', q: 'Is my custom trading strategy kept confidential?', a: 'Strictly private under NDA terms if requested. We never resell client custom logic, and complete source code can be transferred directly upon handoff.' },
-  { cat: 't', q: 'Do I need a VPS and what ping is recommended?', a: 'A Windows VPS can keep MetaTrader running when your computer is off. Check the connection from the VPS to your broker?s trading server before going live.' },
+  { cat: 't', q: 'When do I need a VPS?', a: 'A Windows VPS can keep MetaTrader running when your computer is off. Check the connection from the VPS to your broker’s trading server before going live.' },
   { cat: 't', q: 'Do Shenron EAs use Grid, Martingale, or averaging down?', a: 'No. Every ready-made Shenron EA enforces single-entry fixed % risk and a mandatory Stop Loss before firing orders.' },
   { cat: 'r', q: 'Are profits guaranteed and what is realistic drawdown?', a: 'No automated system guarantees future profits. Review dated strategy reports and demo results before going live. Real spreads, gaps and volatility can change outcomes.' },
 ];

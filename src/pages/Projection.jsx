@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Forecast } from './Forecast';
 import { EA_PRODUCTS } from '../data/siteData';
-import { PageHero } from './PageShared';
+import { GrowthCover } from './ToolCovers';
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
@@ -48,7 +48,7 @@ export function Projection() {
         <button type="button" aria-pressed={compound} onClick={() => setCompound(true)}>Reinvest gains</button>
         <button type="button" aria-pressed={!compound} onClick={() => setCompound(false)}>Withdraw monthly</button>
       </div>
-      <p>Each Dragon starts at an example rate of 1%. Change it to compare your own assumptions, including losses.</p>
+      <p>Each Dragon starts at a hypothetical 1% per month. Try different assumptions, including losses. The examples exclude taxes, fees and trading costs.</p>
     </div>
     {valid ? <Forecast
       key={[advisor, principal, rate, months, compound].join('/')}
@@ -59,7 +59,7 @@ export function Projection() {
 
 export function ReturnCalculator() {
   return <div className="page" data-page="return-calculator">
-    <PageHero current="Return calculator" title="Where could your" accent="profits take you?" lede="Compare reinvesting with monthly withdrawals. These hypothetical scenarios assume a constant rate and exclude taxes, fees and trading costs." />
+    <GrowthCover/>
     <section className="sp-sec sh-store"><div className="wrap"><Projection /></div></section>
     <section className="sp-sec sh-store"><div className="wrap sh-split">
       <article className="sh-panel"><h2>What changes when you withdraw?</h2><p>At 1% a month, $10,000 earns $100 in the first month. Reinvest it and the next month starts at $10,100. Withdraw it and the next month starts at $10,000. The chart includes cash already withdrawn.</p></article>

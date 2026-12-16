@@ -1,275 +1,195 @@
-import { DragonArt, RuleExample } from './DragonSections';
-import React, { useState } from 'react';
-import { COMPARE_ROWS, EA_PRODUCTS } from '../data/siteData';
-import { NextPageBridge, PageHero } from './PageShared';
+import { useState } from 'react';
+import { ArrowDown, ArrowUpRight, Plus } from 'lucide-react';
+import { EA_PRODUCTS } from '../data/siteData';
+import { ruleExamples } from '../data/ruleExamples';
+import { AdvisorReport } from './AdvisorReport';
+import { DragonArt } from './DragonSections';
+import { Engraving, Explore } from './Covers';
+import './StrategyStudy.css';
+
+const scenarios = {
+  'ea-01': { title:'A close above', accent:'the range.', symbol:'XAUUSD · M15', graphic:GoldBreakout },
+  'ea-02': { title:'Two pairs,', accent:'one dollar.', symbol:'EURUSD + GBPUSD', graphic:CurrencyExposure },
+  'ea-03': { title:'When equity', accent:'hits the floor.', symbol:'US30 · M5', graphic:EquityFloor },
+};
+
+function GoldBreakout() {
+  const candles = [163,144,154,138,130,109,126,118,107,128,146,137,123,132,115,99,64,78,63,52,59,40,26];
+  return <>
+    <path d="M0 88H460" stroke="#f0ce8c" strokeDasharray="5 5"/>
+    <text x="5" y="74">Morning high</text>
+    {candles.slice(1).map((close,i)=>{
+      const x=18+20*i;
+      const y=Math.min(close,candles[i]);
+      const height=Math.abs(close-candles[i]);
+      return <g key={i} fill={close<candles[i]?'#98dbb5':'#f0ac87'}>
+        <rect x={x-1} y={y-(i===4?28:9)} width="2" height={height+(i===4?37:18)}/>
+        <rect x={x-5} y={y} width="10" height={height} rx="1.5"/>
+      </g>;
+    })}
+    <circle cx="318" cy="64" r="11" fill="#f0ce8c44" stroke="#f0ce8c"/>
+    <path d="M307 59L276 35H249" fill="none" stroke="#f0ce8c"/>
+    <text x="240" y="40" textAnchor="end">M15 close</text>
+  </>;
+}
+
+function CurrencyExposure({ value }) {
+  return <g textAnchor="middle">
+    {[['EURUSD',value],['GBPUSD',.4]].map(([pair,risk],i)=>
+      <g key={pair} transform={'translate(0 '+(i?150:50)+')'}>
+        <path d={'M115 0 C200 0 183 '+(i?-50:50)+' 286 '+(i?-50:50)} fill="none" stroke={i?'#f5d390':'#98dbb5'} strokeWidth={2+8*risk}/>
+        <text x="52" y="-4">{pair}</text><text x="52" y="20">{risk.toFixed(1)}%</text>
+      </g>)}
+    <circle cx="350" cy="100" r="84" stroke="#fbde9a" fill="none" strokeDasharray="1 4" strokeWidth="6"/>
+    <circle cx="350" cy="100" r="76" stroke="#f5d08c" fill="#14392f"/>
+    <text x="350" y="88">USD risk</text>
+    <text x="350" y="126" fontSize="32">{(value+.4).toFixed(1)}%</text>
+  </g>;
+}
+
+function EquityFloor({ value }) {
+  const y=20+32*value;
+  return <>
+    <rect x="0" y="100" width="460" height="100" fill="#efa77e15"/>
+    <path d="M0 100H460" stroke="#f1cb8b" strokeDasharray="5 5"/>
+    <text x="5" y="125">$9,750 floor</text>
+    <path d={'M0 20L36 43L68 28L104 59L156 45L192 78L224 60L267 68L321 50L391 '+y} fill="none" stroke="#aedade" strokeWidth="3"/>
+    <circle cx="391" cy={y} r="6" fill="#efcd91" stroke="#fff"/>
+    <text x="445" y={y<90?y+27:y-16} textAnchor="end">{'$'+(10000-value*100).toLocaleString('en-US')}</text>
+  </>;
+}
+
+function StrategyStudy({product}) {
+  const {title,accent,symbol,graphic:Graphic}=scenarios[product.id];
+  const example=ruleExamples[product.id];
+  const [value,setValue]=useState(example.initial);
+  const max=product.id==='ea-02'?1:5;
+  const skip=value>=example.limit;
+  const reading=value.toFixed(1)+example.unit;
+  return <section className="strategy-study">
+    <div className="wrap study-grid">
+      <div className="study-copy">
+        <span className="imprint">{product.market}　/　{product.interval}</span>
+        <h2>{title} <em>{accent}</em></h2>
+        <p>{product.desc}</p>
+        <div className="strategy-notes">
+          {product.highlights.map(([question,answer])=>
+            <details name={product.id+'-notes'} key={question}>
+              <summary>{question}<Plus size={18} aria-hidden="true"/></summary><p>{answer}</p>
+            </details>)}
+        </div>
+      </div>
+      <div className="trade-study">
+        <div className="study-key"><b>{symbol}</b><span>Interactive example</span></div>
+        <svg className="study-plot" viewBox="0 0 460 200" aria-hidden="true">
+          <Graphic value={value}/>
+        </svg>
+        <p>{example.context}</p>
+        <label>{example.label}<strong>{reading}</strong>
+          <input aria-valuetext={reading} type="range" min="0" max={max} step="0.1" value={value}
+            style={{'--p':value/max*100+'%'}} onChange={event=>setValue(Number(event.target.value))}/>
+        </label>
+        <div className="study-response" role="status" data-skip={skip}>
+          <b key={String(skip)}>{skip?'Skip this entry':'Continue checking'}</b>
+          <p>{skip?example.skip:example.pass}</p>
+        </div>
+      </div>
+    </div>
+  </section>;
+}
+
+function RiskStudy({product}) {
+  const [preset,setPreset]=useState('Balanced');
+  const settings=product.presets[preset];
+  const ratio=parseFloat(settings.risk)/parseFloat(settings.dailyCap);
+  return <section className="risk-study">
+    <div className="wrap">
+      <div className="risk-heading">
+        <div>
+          <span className="imprint">{product.name}　/　Presets</span>
+          <h2>Risk <em>settings.</em></h2>
+        </div>
+        <div className="preset-choice" role="group" aria-label="Risk preset">
+          {Object.keys(product.presets).map(key=>
+            <button key={key} type="button" aria-pressed={key===preset} onClick={()=>setPreset(key)}>{key}</button>)}
+        </div>
+      </div>
+      <div className="preset-body" aria-live="polite">
+        <div className="risk-dial">
+          <svg viewBox="-130 -130 260 260" aria-hidden="true" fill="none">
+            <circle r="118" stroke="currentColor" strokeWidth="8" strokeDasharray="1 3" pathLength="400"/>
+            <circle r="101" stroke="currentColor" strokeWidth="12" opacity=".13"/>
+            <circle r="101" stroke="currentColor" strokeWidth="12" strokeLinecap="round" pathLength="100" strokeDasharray={ratio*100+' 100'} transform="rotate(-90)"/>
+          </svg>
+          <div><strong>{settings.risk}</strong>Risk per trade</div>
+        </div>
+        <div className="preset-rules">
+          <h3>{preset} preset</h3>
+          <p>One trade uses {Math.round(ratio*100)}% of the daily loss cap at the configured risk. Actual losses can exceed these limits.</p>
+          <dl><div><dt>Daily loss cap</dt><dd>{settings.dailyCap}</dd></div>
+            <div><dt>Trailing mode</dt><dd>{settings.trail}</dd></div></dl>
+        </div>
+        <div className="preset-results">
+          <h3>Simulated results</h3>
+          <dl><div><dt>Profit factor</dt><dd>{settings.pf}</dd></div>
+            <div><dt>Max drawdown</dt><dd>{settings.dd}</dd></div>
+            <div><dt>Annualized average</dt><dd>{settings.yr}</dd></div></dl>
+        </div>
+      </div>
+    </div>
+  </section>;
+}
+
+function TradingSpecs({product}) {
+  return <section className="trading-specs">
+    <div className="wrap study-grid">
+      <div className="study-copy">
+        <span className="imprint">{product.name}　/　Specifications</span>
+        <h2>Trading <em>setup.</em></h2>
+        <dl>{product.specs.map(([key,value])=>
+          <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
+        <div className="cover-links">
+          <a className="cover-action" href={'#contact/'+product.id}>Request demo <ArrowUpRight/></a>
+          <a href="#compare-eas">Compare EAs <ArrowUpRight/></a>
+        </div>
+      </div>
+      <AdvisorReport product={product}/>
+    </div>
+  </section>;
+}
 
 export function ProductDetailPage({ productId }) {
   const product = EA_PRODUCTS[productId] || EA_PRODUCTS['ea-01'];
-  const presetKeys = Object.keys(product.presets);
-  const [preset, setPreset] = useState(presetKeys[1] || presetKeys[0]);
-  const activePreset = product.presets[preset] || product.presets[presetKeys[0]];
 
   return (
     <div className="page" data-page={product.id}>
-      <PageHero
-        group="Products"
-        current={product.name}
-        title={product.name.split(' ').slice(0, -1).join(' ')}
-        accent={product.name.split(' ').slice(-1)[0]}
-        lede={product.tagline}
-        actions={
-          <>
-            <a href="#relationship-manager" className="btn btn-gold">
-              Request live demo{' '}
-              <svg>
-                <use href="#arr" />
-              </svg>
-            </a>
-            <a href="#backtesting" className="btn btn-ghost">
-              View sample backtests
-            </a>
-          </>
-        }
-      />
-
-      <section className="sp-sec">
+      <section className={'cover profile ' + product.id}>
         <div className="wrap">
-          <div className="product-identity">
-            <DragonArt product={product} />
-            <div>
-              <h2 style={{ fontSize: 'clamp(24px, 2.6vw, 36px)' }}>{product.traits}</h2>
-              <p className="lede">{product.meaning}</p>
+          <div className="portrait">
+            {product.id === 'ea-01' && <Engraving count={48}/>}
+            {product.id === 'ea-03' && <svg className="lunar-orbits" viewBox="-300 -300 600 600" aria-hidden="true" fill="none" stroke="#c6dcc37a">
+              {Array.from({length:18},(_,i)=><circle key={i} r={205+6*i} cx={i*3}/>)}
+            </svg>}
+            <DragonArt product={product}/>
+          </div>
+          <div className="profile-copy">
+            <span className="imprint">{product.id === 'ea-01' ? 'XAUUSD　/　MT4 + MT5' : product.id === 'ea-02' ? 'FX majors　/　MT4 + MT5' : 'Gold & indices　/　MT5'}</span>
+            <h1>{product.name.split(' ')[0]} <em>Dragon</em></h1>
+            <p>{product.tagline}</p>
+            <div className="cover-links">
+              <a className="cover-action" href={'#contact/'+product.id}>Request demo <ArrowUpRight/></a>
+              <Explore className="strategy-link">How it trades <ArrowDown size={17}/></Explore>
             </div>
           </div>
-          <div className="sp-grid-2" style={{ alignItems: 'start' }}>
-            <div className="sp-panel">
-              <span className="chip">
-                <i />
-                {product.badge}
-              </span>
-              <h2 style={{ marginTop: 14, fontSize: 'clamp(26px, 3vw, 38px)' }}>
-                How {product.name} trades
-              </h2>
-              <p className="lede" style={{ marginTop: 12, fontSize: 16 }}>
-                {product.desc}
-              </p>
-              <ul className="ticks" style={{ marginTop: 22 }}>
-                {product.highlights.map((h) => (
-                  <li key={h}>{h}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="sp-panel tinted">
-              <div className="ui-row" style={{ marginBottom: 14 }}>
-                <div>
-                  <span className="eyebrow" style={{ color: 'var(--em2)' }}>
-                    Interactive preset
-                  </span>
-                  <h3 style={{ marginTop: 4, color: 'var(--fg)' }}>Risk profile &amp; sample performance</h3>
-                </div>
-              </div>
-              <div className="sp-tabs" role="tablist" aria-label={`${product.name} risk presets`}>
-                {presetKeys.map((k) => (
-                  <button
-                    key={k}
-                    type="button"
-                    role="tab"
-                    aria-selected={preset === k}
-                    className={`sp-tab${preset === k ? ' on' : ''}`}
-                    onClick={() => setPreset(k)}
-                  >
-                    {k}
-                  </button>
-                ))}
-              </div>
-              <div className="sp-preset-grid">
-                <div className="sp-preset-box">
-                  <span>Risk / Trade</span>
-                  <b>{activePreset.risk}</b>
-                </div>
-                <div className="sp-preset-box">
-                  <span>Daily Loss Cap</span>
-                  <b>{activePreset.dailyCap}</b>
-                </div>
-                <div className="sp-preset-box">
-                  <span>Trailing Mode</span>
-                  <b>{activePreset.trail}</b>
-                </div>
-                <div className="sp-preset-box">
-                  <span>Profit Factor</span>
-                  <b>{activePreset.pf}</b>
-                </div>
-                <div className="sp-preset-box">
-                  <span>Sample max drawdown</span>
-                  <b>{activePreset.dd}</b>
-                </div>
-                <div className="sp-preset-box">
-                  <span>Annualized Avg</span>
-                  <b>{activePreset.yr}</b>
-                </div>
-              </div>
-            </div>
-          </div>
+          {product.id === 'ea-02' && <div className="currency-loop">{['EURUSD','GBPUSD','USDJPY'].map(pair=><span key={pair}>{pair}</span>)}</div>}
         </div>
       </section>
 
-      <RuleExample key={product.id} productId={product.id} />
-      <section className="sp-sec">
-        <div className="wrap">
-          <div className="sp-panel">
-            <h3 style={{ marginBottom: 14 }}>Technical specifications</h3>
-            <dl className="specs" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0 28px' }}>
-              {product.specs.map(([dt, dd]) => (
-                <div key={dt}>
-                  <dt>{dt}</dt>
-                  <dd>{dd}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
-        <NextPageBridge small="Next in Products" label={product.next.label} href={product.next.href} />
-      </section>
-    </div>
-  );
-}
-
-export function CompareEasPage() {
-  const [platformFilter, setPlatformFilter] = useState('All');
-
-  const plans = [
-    {
-      badge: 'Ready Engine',
-      title: 'Gold Dragon or Jade Dragon',
-      price: '$290',
-      sub: 'One-time setup · MT4 or MT5',
-      items: ['Full licensed .ex4 / .ex5 delivery', 'Conservative & Balanced .set presets', 'Hard drawdown & spread guards built-in', '1-on-1 VPS onboarding session'],
-      href: '#ea-01',
-      cta: 'Inspect EA Product 01',
-    },
-    {
-      badge: 'Most Popular · Bundle',
-      title: 'All three Dragons',
-      price: '$540',
-      sub: 'Complete suite + dual terminal license',
-      items: ['Gold Dragon + Jade Dragon + Shadow Dragon', 'Funded evaluation risk profiles ready', 'Equinix LD4 VPS pre-install checklist', 'Priority Relationship Manager desk'],
-      href: '#ea-03',
-      cta: 'Explore EA Product 03',
-      featured: true,
-    },
-    {
-      badge: 'Bespoke Code',
-      title: 'Custom Strategy Build',
-      price: 'Scoped',
-      sub: 'Your strategy rules coded from scratch',
-      items: ['Complete MQL4 & MQL5 engineering', '99.9% tick-data backtest dossier', 'Forward demo phase before real capital', 'Optional full private source handoff'],
-      href: '#relationship-manager',
-      cta: 'Meet Relationship Manager',
-    },
-  ];
-
-  return (
-    <div className="page" data-page="compare-eas">
-      <PageHero
-        group="Products"
-        current="Compare EAs"
-        title="Compare every"
-        accent="Shenron engine."
-        lede="Side-by-side rules, drawdown behavior, and platform support so you pick the exact fit for your broker or funded challenge."
-      />
-
-      <section className="sp-sec">
-        <div className="wrap">
-          <div className="sp-toolbar">
-            <h2 style={{ fontSize: 'clamp(24px, 3vw, 34px)' }}>Specification comparison</h2>
-            <div className="sp-tabs" role="group" aria-label="Filter platform compatibility">
-              {['All', 'MT4 Ready', 'Prop-Firm'].map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  className={`sp-tab${platformFilter === opt ? ' on' : ''}`}
-                  onClick={() => setPlatformFilter(opt)}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="sp-table-wrap">
-            <table className="sp-table">
-              <thead>
-                <tr>
-                  <th>Specification</th>
-                  <th>EA 01 · Gold Dragon</th>
-                  <th>EA 02 · Jade Dragon</th>
-                  <th>EA 03 · Shadow Dragon</th>
-                </tr>
-              </thead>
-              <tbody>
-                {COMPARE_ROWS.filter((r) => {
-                  if (platformFilter === 'MT4 Ready') return r.metric !== 'Grid / Martingale';
-                  return true;
-                }).map((row) => (
-                  <tr key={row.metric}>
-                    <td style={{ fontWeight: 600 }}>{row.metric}</td>
-                    <td>{row.ea1}</td>
-                    <td>{row.ea2}</td>
-                    <td>
-                      {platformFilter === 'Prop-Firm' && row.metric === 'Prop-Firm Mode' ? (
-                        <span className="sp-pill win">{row.ea3}</span>
-                      ) : (
-                        row.ea3
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section className="sp-sec">
-        <div className="wrap">
-          <h2 style={{ marginBottom: 20, fontSize: 'clamp(24px, 3vw, 34px)' }}>Licensing &amp; onboarding options</h2>
-          <div className="sp-grid-3">
-            {plans.map((p) => (
-              <div key={p.title} className={`sp-panel${p.featured ? ' tinted' : ''}`} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <span className="eyebrow" style={{ color: p.featured ? 'var(--em2)' : 'var(--dim)' }}>
-                  {p.badge}
-                </span>
-                <h3 style={{ color: 'var(--fg)' }}>{p.title}</h3>
-                <div style={{ fontFamily: 'var(--f-display)', fontSize: 38, fontWeight: 700, letterSpacing: '-0.03em' }}>
-                  {p.price}
-                </div>
-                <p style={{ fontSize: 13.5, color: p.featured ? 'var(--muted)' : 'var(--muted)' }}>{p.sub}</p>
-                <ul className="ticks" style={{ marginTop: 6, flex: 1 }}>
-                  {p.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-                <a
-                  href={p.href}
-                  className={`btn ${p.featured ? 'btn-ghost' : 'btn-gold'}`}
-                  style={
-                    p.featured
-                      ? { background: '#ffffff', color: '#0c271a', borderColor: '#ffffff', marginTop: 10 }
-                      : { marginTop: 10 }
-                  }
-                >
-                  {p.cta}{' '}
-                  <svg>
-                    <use href="#arr" />
-                  </svg>
-                </a>
-              </div>
-            ))}
-          </div>
-        </div>
-        <NextPageBridge small="Next category" label="Performance · Backtesting Results" href="#backtesting" />
-      </section>
+      <div className="ea-studies" data-dragon={product.id} key={product.id}>
+        <StrategyStudy product={product}/>
+        <RiskStudy product={product}/>
+        <TradingSpecs product={product}/>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
-import { channels } from '../data/channels';
+import { SocialLinks } from './SocialLinks';
 import './SiteFooter.css';
 
 const year = new Date().getFullYear();
@@ -15,7 +15,7 @@ const columns = [
   ]],
   ['Resources', [
     ['Trading hours', 'timeframes'], ['VPS services', 'vps'], ['Tutorials', 'tutorials'],
-    ['Reviews', 'testimonials'], ['FAQ', 'faq'],
+    ['Feedback', 'testimonials'], ['FAQ', 'faq'],
   ]],
   ['Shenron Global', [
     ['Our story', 'about'], ['Contact', 'relationship-manager'], ['Log in', 'login'], ['Register', 'register'],
@@ -79,7 +79,7 @@ export function SiteFooter({ onTop }) {
           <a href="#home" onClick={() => { if (!location.hash || location.hash === '#home') onTop(); }} className="logo" aria-label="Shenron Global home"><img src="/shenron-logo.png" alt="Shenron Global" width="940" height="302" /></a>
           <p>Expert Advisors for MetaTrader 4 and 5, built around your trading rules.</p>
           <a href="mailto:support@shenronglobal.ae">support@shenronglobal.ae</a>
-          <div className="end-socials">{channels.map(([Icon,name,,url]) => <a key={name} href={url} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}><Icon size={18} /></a>)}</div>
+          <div className="end-socials"><SocialLinks compact /></div>
         </div>
         {columns.map(([heading,links])=><nav key={heading} aria-label={heading}>
           <h3>{heading}</h3>

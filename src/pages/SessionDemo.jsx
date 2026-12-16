@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Pause, Search, Telescope } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Pause, Search, Telescope } from 'lucide-react';
 import './SessionDemo.css';
 
 const moments = [
@@ -16,7 +16,7 @@ const moments = [
     text: 'Another breakout appears with a spread of 1.8 pips. The advisor checks the proposed position size against the remaining daily risk budget before sending an order.',
   },
   {
-    time: '10:30', title: 'Review the log', action: 'Recorded', icon: Check,
+    time: '10:30', title: 'Review the log', action: 'Recorded', icon: BookOpen,
     text: 'The trading window ends. The journal shows which candles qualified, which check blocked the first entry and when the second order was submitted. Compare those times with your demo chart.',
   },
 ];
