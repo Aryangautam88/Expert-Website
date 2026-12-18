@@ -18,7 +18,7 @@ export function RiskCover({ switches, toggle }) {
           {switches.map((s,i)=><circle key={s.key} r="139" cx="200" cy="200" pathLength="100" fill="none" stroke={s.on?'url(#metal)':'#326653'} strokeDasharray="19 81" strokeWidth="14" transform={'rotate('+(72*i-88)+' 200 200)'}/>)}
           <g className="wheel-pointer" style={{rotate:index*72+'deg'}}><path d="M200 67l-12 22h24Z" fill="#fff2ba"/></g>
           <path d="M200 114Q222 135 267 141V205Q266 253 200 288Q134 253 133 205V141Q178 135 200 114Z" stroke="url(#metal)" fill="#10372c" strokeWidth="3"/>
-          <text x="200" y="222" textAnchor="middle" fill="#fff2cc" fontSize="60" fontFamily="Georgia">{switches.filter(s=>s.on).length}/5</text>
+          <text x="200" y="222" textAnchor="middle" fill="#fff2cc" fontSize="60" fontFamily="var(--f-hero-accent)">{switches.filter(s=>s.on).length}/5</text>
         </svg>
       </div>
       <div><span className="imprint">Risk management　/　Demo controls</span>

@@ -102,7 +102,8 @@
 .win-scale input,.win-scale output,.win-scale small { grid-column:1/-1; }
 .win-scale input[type=range] { width:100%; accent-color:#19523c; appearance:auto; margin:0; height:26px; }
 .win-scale strong { font-size:26px; margin-left:8px; }
-.ticket-desk { background:repeating-linear-gradient(0deg,#19463208 0 1px,transparent 1px 34px),#e2eee2; padding-block:clamp(48px,6vw,92px); }
+.ticket-desk { background:repeating-linear-gradient(0deg,#19463208 0 1px,transparent 1px 34px),#e2eee2; }
+.ticket-desk .wrap { padding-block:clamp(48px,6vw,92px); }
 .ledger-title { display:grid; align-items:center; grid-template-columns:1fr auto; }
 .ledger-title .imprint { grid-column:1/-1; }
 .paper-ticket { display:grid; grid-template-columns:.85fr 1.35fr .7fr; margin:32px 0; background:#fffbee; box-shadow:0 32px 44px -26px #203e3159; border-radius:14px; }

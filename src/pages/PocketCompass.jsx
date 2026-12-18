@@ -28,7 +28,7 @@ export function PocketCompass() {
         {[210,185,143,139,77,43].map(radius=><circle r={radius} key={radius} strokeWidth=".8"/>)}
         {Array.from({length:120},(_,i)=><path key={i} d={i%5?'M0-208v10':'M0-210v22'} transform={'rotate('+i*3+')'} strokeWidth={i%5?1:2.2}/>)}
       </g>
-      {['N','E','S','W'].map((label,i)=><text key={label} textAnchor="middle" y="-151" transform={'rotate('+90*i+')'} fill="#ffedc1" fontFamily="Georgia,serif" fontSize="32">{label}</text>)}
+      {['N','E','S','W'].map((label,i)=><text key={label} textAnchor="middle" y="-151" transform={'rotate('+90*i+')'} fill="#ffedc1" fontFamily="var(--f-hero-accent)" fontSize="32">{label}</text>)}
       {Array.from({length:16},(_,i)=><g key={i} transform={'rotate('+i*22.5+') scale('+(i%2?.57:i%4?.8:1)+')'} stroke="#edcd91">
         <path d="M0 -134L-20 -27L0 0Z" fill="#d7b779"/>
         <path d="M0 -134L20 -27L0 0Z" fill="#1c493e"/>

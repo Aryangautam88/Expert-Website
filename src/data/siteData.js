@@ -12,13 +12,8 @@ export const NAV_GROUPS = [
   },
   {
     "id": "results",
-    "label": "Results",
+    "label": "Results & Feedback",
     "href": "#results"
-  },
-  {
-    "id": "testimonials",
-    "label": "Feedback",
-    "href": "#testimonials"
   },
   {
     "id": "about",
@@ -80,6 +75,8 @@ export const CONTACT_TOPICS = {
 
 export const LEGACY_ALIASES = {
   advisors: 'bots',
+  testimonials: 'results',
+  feedback: 'results',
   risk: 'risk-management',
   contact: 'relationship-manager',
 };
@@ -117,7 +114,6 @@ export const VALID_PAGE_IDS = new Set([
   'vps',
   'how',
   'tutorials',
-  'testimonials',
   'faq',
   'relationship-manager',
   'login',
@@ -328,8 +324,8 @@ export const TIMEFRAME_GUIDE = [
 ];
 
 export const LICENSE_PLANS = [
-  { name: 'Single Advisor', topic: 'single', monthly: 290, scope: 'Gold Dragon or Jade Dragon', details: 'Choose one EA for MT4 or MT5. Follow gold during London and New York hours or monitor three major currency pairs.' },
-  { name: 'Advisor Suite', topic: 'suite', monthly: 540, scope: 'Gold, Jade and Shadow Dragon', details: 'Run all three advisors on MT5. Gold and Jade also support MT4. Shadow uses MT5 to monitor equity and daily loss limits.' },
+  { name: 'Single Advisor', topic: 'single', monthly: 99, scope: 'Gold Dragon or Jade Dragon', details: 'Choose one EA for MT4 or MT5. Follow gold during London and New York hours or monitor three major currency pairs.' },
+  { name: 'Advisor Suite', topic: 'suite', monthly: 179, scope: 'Gold, Jade and Shadow Dragon', details: 'Run all three advisors on MT5. Gold and Jade also support MT4. Shadow uses MT5 to monitor equity and daily loss limits.' },
   { name: 'Custom Build', topic: 'custom', monthly: null, scope: 'Your strategy in MQL4 or MQL5', details: 'Share a sample entry, an exit and a trade to skip. We’ll use those examples to define the work and quote the project.' },
 ];
 

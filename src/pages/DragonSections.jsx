@@ -81,7 +81,7 @@ export function PartnerSections() {
             <span className="imprint">Partner broker · Single Advisor</span>
             <h3>Half the license fee.</h3>
             <p>Gold or Jade is available at the partner rate for eligible broker accounts. Your region and account type determine whether the offer applies.</p>
-            <div className="partner-quote"><s>${single}</s><b>${single/2}</b> / month</div>
+            <div className="partner-quote"><s>${single}</s><b>${(single/2).toFixed(2)}</b> / month</div>
             <p className="partner-fine">The discount applies to software only. Broker spreads and commissions are separate.</p>
             <a href="#contact/single" className="tlink">Check my eligibility <ArrowUpRight size={17}/></a>
           </div>

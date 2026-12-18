@@ -11,10 +11,13 @@
 }
 
 .panel.summit::before { content: none; }
-.sc-hero-fill, .panel.summit {
+.sc-hero-fill, .panel.summit, .sc-hero.completed-hero {
   /* shenron-scenes contains three landscapes stacked vertically. Use only the first. */
   --wash: linear-gradient(90deg, #f8faf3f7, #f8faf3dc 31%, #f8faf34d 63%, #fff8e317);
   background: var(--wash), url('/shenron-scenes.png') right top / 185% 300% no-repeat !important;
+}
+@media (min-width: 841px) {
+  .completed-hero .panel.summit { background: transparent !important; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .scene .sc-hero .panel.summit {
@@ -57,54 +60,7 @@
 .nav-login:hover, .nav-login.act { color: var(--em1); }
 
 /* Product discovery and pricing */
-.feature > .wrap {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
-  gap: clamp(24px, 6vw, 98px);
-  align-items: center;
-}
-.feature h2, .handoff h2, .channel-list h2 {
-  font-size: clamp(32px, 3.7vw, 56px);
-  max-width: 20ch;
-  margin-block: 14px 22px;
-}
-.feature p, .handoff p {
-  color: var(--muted);
-  line-height: 1.7;
-  max-width: 58ch;
-  margin-block: 12px;
-}
-.feature h3, .handoff h3 { font-size: clamp(22px, 2vw, 30px); }
-.feature label { display: block; color: var(--em1); font-weight: 600; font-size: 15px; }
-.feature select, .feature textarea {
-  display: block;
-  color: var(--ink);
-  padding: 14px;
-  width: 100%;
-  background: white;
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  margin-block: 8px 18px;
-  font: 500 16px var(--f-body);
-}
-.feature textarea { min-height: 128px; resize: vertical; }
-.feature input { accent-color: var(--em2); }
-.discount-line input { margin-right: 8px; }
-.receipt {
-  padding: clamp(22px, 3vw, 46px);
-  border-radius: 26px;
-  border: 1px solid var(--line-strong);
-  background: #fff;
-  box-shadow: 0 26px 56px -40px #173d2940;
-}
-.receipt { background: linear-gradient(135deg, #e6f3ea, #fff); }
-.receipt > strong { display: block; font: 600 clamp(42px, 4.5vw, 72px) var(--f-display); color: var(--em2); letter-spacing: -.045em; }
-.receipt .sh-metrics { margin-block: 20px; }
-.receipt p { font-size: 14px; }
-.handoff ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3vw; list-style: none; padding: 0; margin-top: 42px; }
-.handoff li { border-top: 1px dashed #72a088; position: relative; padding-top: 40px; }
-.handoff svg { padding: 11px; width: 48px; height: 48px; border-radius: 50%; background: var(--mint); color: var(--em2); border: 1px solid #84b098; position: absolute; top: -24px; }
-
+.channel-list h2 { font-size:clamp(32px,3.7vw,56px); max-width:20ch; margin-block:14px 22px; }
 .topic-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 30px; }
 .topic-options button { text-align: left; padding: 24px; background: white; border: 1px solid var(--line-strong); border-radius: 20px; }
 .topic-options button[aria-pressed=true] { border-color: var(--em2); background: var(--mint); }
@@ -120,23 +76,17 @@
 @media (prefers-reduced-motion: no-preference) {
   .terminal-chart g { animation: candle-in .5s ease both; transform-box: fill-box; transform-origin: center; }
   .completed-hero .summit-terminal:not(:focus-within) .terminal-chart g { animation: none; }
-  .receipt > strong { animation: cost-in .4s ease both; }
   .topic-options button, .channel-list svg { transition: transform .3s, background .3s; }
   .topic-options button:hover { transform: translateY(-5px); }
   .channel-list a:hover svg:last-child { transform: translate(5px,-5px); }
   @supports (animation-timeline: view()) {
 
-    .handoff li { animation: rise-step linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
-    .handoff li:nth-child(2) { animation-range: entry 15% cover 35%; }
-    .handoff li:nth-child(3) { animation-range: entry 25% cover 43%; }
     .channel-list a { animation: open-row linear both; animation-timeline: view(); animation-range: entry 0% cover 23%; }
   }
 }
 
-@keyframes rise-step { from { translate: 0 46px; opacity: .35; } to { translate: 0 0; opacity: 1; } }
 @keyframes open-row { from { clip-path: inset(0 16% 0 0); } to { clip-path: inset(0); } }
 @keyframes candle-in { from { scale: 1 .1; opacity: 0; } }
-@keyframes cost-in { from { transform: translateY(8px); opacity: .4; } }
 
 @media (max-width: 1000px) {
   .panel.summit { gap: 4%; padding: 26px; }
@@ -146,8 +96,7 @@
   .terminal-title { gap: 6px; }
 }
 @media (max-width: 760px) {
-  .feature > .wrap, .handoff ol, .topic-options { grid-template-columns: minmax(0, 1fr); }
-  .handoff ol { gap: 48px; }
+  .topic-options { grid-template-columns: minmax(0, 1fr); }
   .topic-options button { padding: 16px; }
   .channel-list a { gap: 12px; }
 

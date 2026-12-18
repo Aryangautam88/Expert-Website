@@ -71,7 +71,7 @@ function FountainPen() {
     <path d="M-35-151H35L47-91Q17-51 3-3H-3Q-17-51-47-91Z" fill="url(#pen-gold)" stroke="#9f6c28" strokeWidth="2"/>
     <path d="M-28-145L-39-92Q-17-64 0-24Q16-64 39-92L28-145M0-77V-1" stroke="#573a19" fill="none" strokeWidth="2"/>
     <path d="M0-140L25-109L0-85L-25-109Z" stroke="#986318" fill="none" strokeWidth="2"/>
-    <text x="0" y="-98" textAnchor="middle" fill="#6b461d" fontFamily="Georgia,serif" fontStyle="italic" fontSize="33">S</text>
+    <text x="0" y="-98" textAnchor="middle" fill="#6b461d" fontFamily="var(--f-hero-accent)" fontStyle="italic" fontSize="33">S</text>
     <circle cy="-75" r="6" fill="#173d2f"/><circle cy="-2" r="4" fill="#795324"/>
   </g>;
 }

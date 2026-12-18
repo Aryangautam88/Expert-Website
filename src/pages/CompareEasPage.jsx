@@ -3,49 +3,54 @@ import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { EA_PRODUCTS, LICENSE_PLANS } from '../data/siteData';
 import { advisorReport } from '../data/advisorReport';
 import { Explore } from './Covers';
-import { MarketEngraving } from './MarketEngraving';
+import { PlatformFilter } from './PlatformFilter';
 import './CompareEas.css';
 
 const advisors = Object.values(EA_PRODUCTS);
 const presets = Object.keys(advisors[0].presets);
 const usd = new Intl.NumberFormat('en-US', { style:'currency', currency:'USD', trailingZeroDisplay:'stripIfInteger' });
 
-function PlatformFilter({ platform, onChange }) {
-  return <div className="compare-platform" role="group" aria-label="Filter by MetaTrader platform">
-    {['All', 'MT4', 'MT5'].map(option =>
-      <button type="button" key={option} aria-pressed={option === platform} onClick={()=>onChange(option)}>
-        {option === 'All' ? 'All platforms' : option}
-      </button>
-    )}
-  </div>;
-}
-
-function StrategyPrint({ advisor }) {
-  return <a className="strategy-print" data-ea={advisor.id} href={'#'+advisor.id} aria-label={'View '+advisor.name}>
-    <div className="print-border">
-      <span className="print-number">EA {advisor.id.slice(-2)}</span>
-      <MarketEngraving id={advisor.id}/>
-      <strong>{advisor.name.split(' ')[0]}</strong>
-      <span className="print-caption">{advisor.entry}</span>
-      <span className="print-base">{advisor.interval}<ArrowUpRight/></span>
+function RiskDial({ advisor, metric }) {
+  const settings=advisor.presets.Balanced;
+  const value=settings[metric];
+  const angle=parseFloat(value)/5*260-130;
+  return <a className="risk-watch" data-ea={advisor.id} href={'#'+advisor.id}
+    aria-label={advisor.name+' · '+(metric==='risk'?'Risk per trade':'Daily loss cap')+' '+value}>
+    <div className="watch-face">
+      <svg viewBox="-110 -110 220 220" aria-hidden="true">
+        {Array.from({length:51},(_,i)=><path key={i} d={i%10?'M0 -75v6':'M0 -75v12'} stroke="currentColor"
+          strokeWidth={i%10?1:2.5} transform={'rotate('+(-130+i*5.2)+')'}/>)}
+        {[0,1,2,3,4,5].map(n=>{
+          const theta=(52*n-130)*Math.PI/180;
+          return <text key={n} x={87*Math.sin(theta)} y={5-87*Math.cos(theta)}>{n}</text>;
+        })}
+        <g className="watch-hand" style={{'--bearing':angle+'deg'}}>
+          <path d="M-3 16L0 -76L4 16Z" fill="currentColor"/>
+          <path d="M0 16V-76L4 16Z" fill="#854710" opacity=".55"/>
+        </g>
+        <circle r="8" fill="#b78840" stroke="#fff3c7" strokeWidth="2"/>
+        <circle r="3" fill="#594525"/>
+      </svg>
+      <strong>{value}</strong>
     </div>
+    <span>{advisor.name.split(' ')[0]} <ArrowUpRight size={18}/></span>
   </a>;
 }
 
 function ComparisonCover({ products, platform, onChange }) {
+  const [metric,setMetric]=useState('risk');
   return <section className="cover compare-cover">
     <div className="wrap">
-      <div className="compare-intro">
-        <span className="imprint">MetaTrader Expert Advisors</span>
-        <h1>Compare the <em>Dragons.</em></h1>
-        <p>{platform==='MT4' ? 'On MT4, compare gold breakouts with pullbacks in major currency pairs.' :
-          platform==='MT5' ? 'On MT5, compare all three strategies across gold, forex and indices.' :
-          'Choose your platform to compare entry signals, markets and risk limits.'}</p>
+      <span className="imprint">Balanced preset　/　Example limits</span>
+      <h1>Compare the <em>Dragons.</em></h1>
+      <div className="watch-switch" role="group" aria-label="Compare risk limits">
+        <button aria-pressed={metric==='risk'} onClick={()=>setMetric('risk')}>Risk per trade</button>
+        <button aria-pressed={metric==='dailyCap'} onClick={()=>setMetric('dailyCap')}>Daily loss cap</button>
       </div>
-      <div className="print-fan" data-count={products.length}>
-        {products.map(advisor=><StrategyPrint key={advisor.id} advisor={advisor}/>)}
+      <div className="watch-row" aria-live="polite">
+        {products.map(item=><RiskDial key={item.id} advisor={item} metric={metric}/>)}
       </div>
-      <div className="compare-controls">
+      <div className="watch-controls">
         <PlatformFilter platform={platform} onChange={onChange}/>
         <Explore>Compare {products.length} advisors <ArrowDown size={18}/></Explore>
       </div>

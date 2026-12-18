@@ -1,6 +1,3 @@
-.page[data-page="login"], .page[data-page="register"] {
-  min-height: calc(100dvh - var(--header-h));
-}
 .cover.illustrated {
   background:radial-gradient(ellipse at 72% 40%,#fffdf0,transparent 55%),linear-gradient(130deg,#fffef7,#d6e9df);
 }
@@ -46,7 +43,7 @@
   .illustrated .desk-art::after { animation:calibrate 1.6s ease-out; }
 }
 @keyframes calibrate { from { opacity:0; rotate:-40deg; } }
-.illustrated::after, .guide::before, .session-demo::before, .handoff::before {
+.illustrated::after, .guide::before, .session-demo::before {
   content: '';
   position: absolute;
   bottom: 0;
@@ -56,15 +53,13 @@
   height: 1px;
   background: linear-gradient(90deg, var(--line), #286b4c47, var(--line));
 }
-.guide::before, .session-demo::before, .handoff::before { top: 0; }
+.guide::before, .session-demo::before { top: 0; }
 .guide .guide-chapter:first-child { border-top: 0; }
-.handoff h2 { max-width: 25ch; }
 
 /* An annotated print paired with the studio's trading notes. */
 .about-story { color:#123e30; background:#fffef9; }
 .about-story .wrap { max-width:1480px; padding-inline:clamp(22px,6vw,92px); }
 .cover.atelier {
-  min-height:100dvh; padding-top:var(--header-h); display:grid; align-items:center;
   background:radial-gradient(ellipse at 90% 88%,#d6e9d9,transparent 54%),linear-gradient(115deg,#f5faf4,#fffaf0 67%,#f4efdc);
 }
 .atelier .wrap,.desk-story .wrap,.story-handover {
@@ -134,13 +129,13 @@
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
 
-    :is(.sec, .sp-sec) > .wrap, .story-end, .end-directory, .end-invite h2,
-    .guide-chapter, .chapter-copy, .story-text, .story-letter .wrap {
+    .story-end,
+    .guide-chapter, .chapter-copy, .story-text {
       animation: section-arrival ease-out both;
       animation-timeline: view();
       animation-range: entry 0% entry 42%;
     }
-    :is(.feature, .ea-walkthrough) > .wrap > :nth-child(2),
+    .ea-walkthrough > .wrap > :nth-child(2),
     .plan-layout > :last-child, .projection > :last-child, .story-proof, .pocket-compass {
       animation: panel-arrival ease-out both;
       animation-timeline: view();

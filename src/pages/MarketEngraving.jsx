@@ -26,7 +26,7 @@ function Bullion() {
         <path d="M-179 6L51 -93L176 -46L-55 55Z" fill="url(#ingot)" stroke="#fff0b0" strokeWidth="4"/>
         <path d="M-169 6L51 -88L164 -46L-55 49Z" stroke="#955b1b" fill="none"/>
         <path d="M-55 55L-54 117" stroke="#ffe5a4" strokeWidth="3"/>
-        <g transform="matrix(1 -.43 .89 .35 0 -20)" fill="#865318" textAnchor="middle" fontFamily="Georgia,serif">
+        <g transform="matrix(1 -.43 .89 .35 0 -20)" fill="#865318" textAnchor="middle" fontFamily="var(--f-hero-accent)">
           <text y="-20" fontSize="17" letterSpacing="4">FINE GOLD</text>
           <text y="16" fontSize="38">999.9</text>
           <text y="44" fontSize="13" letterSpacing="4">XAU</text>
@@ -51,7 +51,7 @@ function Currencies() {
         <circle r="98"/>
         {Array.from({length:34},(_,i)=><ellipse key={i} rx="72" ry="98" transform={'rotate('+i*180/34+')'} strokeWidth=".6"/>)}
       </g>
-      <text textAnchor="middle" y="45" fontSize="140" fontFamily="Georgia,serif" fill={metal==='bullion'?'#905419':'#193e36'} stroke="#fffce3" strokeWidth="1">{symbol}</text>
+      <text textAnchor="middle" y="45" fontSize="140" fontFamily="var(--f-hero-accent)" fill={metal==='bullion'?'#905419':'#193e36'} stroke="#fffce3" strokeWidth="1">{symbol}</text>
     </g>);
 }
 

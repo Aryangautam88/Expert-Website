@@ -1,9 +1,3 @@
-.cover.profile {
-  display:grid;
-  align-items:center;
-  min-height:100dvh;
-  padding-top:var(--header-h);
-}
 @media(min-width:821px) {
   .profile .portrait { max-width:min(590px,calc((100svh - var(--header-h)) * .76)); }
   .profile.ea-03 .portrait { max-width:min(510px,calc((100svh - var(--header-h)) * .66)); }

@@ -10,13 +10,31 @@ import {
 } from '../data/siteData';
 import { DataTable } from './PageShared';
 
+function selectedTest() {
+  return REPORT_KEYS[window.location.hash.split('/')[1]] ?? 'XAUUSD';
+}
+
 export function BacktestingPage() {
-  const [modelKey, setModelKey] = useState(() => REPORT_KEYS[window.location.hash.split('/')[1]] ?? 'XAUUSD');
+  const [modelKey, setModelKey] = useState(selectedTest);
+  React.useEffect(() => {
+    const sync = () => {
+      if (window.location.hash.startsWith('#backtesting')) setModelKey(selectedTest());
+    };
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
+
+  function chooseModel(key) {
+    setModelKey(key);
+    const id = Object.keys(REPORT_KEYS).find(id => REPORT_KEYS[id] === key);
+    window.history.replaceState(window.history.state, '', '#backtesting/' + id);
+  }
+
   const active = BACKTEST_DATA[modelKey];
 
   return (
     <div className="page" data-page="backtesting">
-      <Replay report={active} model={modelKey} onModel={setModelKey}/>
+      <Replay report={active} model={modelKey} onModel={chooseModel}/>
       <section className="sp-sec">
         <div className="wrap">
           <div className="sp-toolbar">

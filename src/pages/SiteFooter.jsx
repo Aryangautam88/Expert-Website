@@ -10,12 +10,12 @@ const columns = [
     ['Compare advisors', 'compare-eas'], ['Pricing', 'pricing'], ['How it works', 'how'],
   ]],
   ['Performance', [
-    ['Results', 'results'], ['Backtests', 'backtesting'], ['Sample records', 'verified-records'],
+    ['Results & Feedback', 'results'], ['Backtests', 'backtesting'], ['Sample records', 'verified-records'],
     ['Return calculator', 'return-calculator'], ['Position sizing', 'calculator'], ['Risk controls', 'risk-management'],
   ]],
   ['Resources', [
     ['Trading hours', 'timeframes'], ['VPS services', 'vps'], ['Tutorials', 'tutorials'],
-    ['Feedback', 'testimonials'], ['FAQ', 'faq'],
+    ['FAQ', 'faq'],
   ]],
   ['Shenron Global', [
     ['Our story', 'about'], ['Contact', 'relationship-manager'], ['Log in', 'login'], ['Register', 'register'],

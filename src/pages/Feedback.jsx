@@ -47,13 +47,13 @@ export function Feedback() {
     });
   }
 
-  return <section className="cover response-flow">
+  return <section id="session-review" className="cover response-flow">
     <Horizon/>
     <div className="wrap">
       <div className="review-intro">
-        <span className="imprint">Shenron Global　/　Feedback</span>
-        <h1>Notes from<br/><em>your session.</em></h1>
-        <p>How did your Expert Advisor handle the market? Tell us about a trade it took, a setup it skipped or a setting you’d change.</p>
+        <span className="imprint">Private feedback</span>
+        <h2>Notes from<br/><em>your session.</em></h2>
+        <p>Tell us about an unexpected entry, a skipped trade or a setting you’d change. You can review the email before you send it.</p>
         <a href="#relationship-manager">Need help with a trade? <ArrowUpRight size={17}/></a>
       </div>
       <div className="review-sheet">

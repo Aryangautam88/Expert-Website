@@ -1,3 +1,5 @@
+import { FieldNotes } from './pages/FieldNotes';
+import { observeSections } from './pages/sectionMotion';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import './Home.css';
@@ -987,31 +989,7 @@ export default function Home() {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const fine = window.matchMedia('(pointer:fine)').matches && !reduce;
 
-    const io = new IntersectionObserver(
-      (es) =>
-        es.forEach((en) => {
-          if (en.isIntersecting) {
-            en.target.classList.remove('r-wait');
-            io.unobserve(en.target);
-          }
-        }),
-      { threshold: 0.12 }
-    );
-    if (!reduce) {
-      const selectors = ['[data-r]'];
-      if (window.innerWidth <= 740) selectors.push('.collection .dragon-card');
-      if (!CSS.supports('animation-timeline: view()')) {
-        selectors.push('.sec > .wrap', '.sp-sec > .wrap', '.end-invite');
-      }
-      document.querySelectorAll(selectors.join(',')).forEach((el, i) => {
-        if (el.getBoundingClientRect().top > window.innerHeight * 0.92) {
-          el.classList.add('r-wait');
-          requestAnimationFrame(() => el.classList.add('r-in'));
-          el.style.transitionDelay = `${(i % 3) * 90}ms`;
-          io.observe(el);
-        }
-      });
-    }
+    const stopMotion = observeSections();
 
     const cleanups = [];
     document.querySelectorAll('.card').forEach((c) => {
@@ -1065,7 +1043,7 @@ export default function Home() {
     }
 
     return () => {
-      io.disconnect();
+      stopMotion?.();
       cleanups.forEach((fn) => fn());
     };
   }, [page]);
@@ -1607,11 +1585,11 @@ export default function Home() {
                           enough to act.
                         </p>
                         <div className="readout">
-                          <span className="t">spread</span> 1.8 <span className="k">✓</span>
+                          <span className="t">spread</span> 1.8
                           <br />
-                          <span className="t">news window</span> clear <span className="k">✓</span>
+                          <span className="t">news window</span> clear
                           <br />
-                          <span className="t">trend</span> aligned <span className="k">✓</span>
+                          <span className="t">trend</span> aligned
                         </div>
                       </article>
                       <article className="card ecard">
@@ -1637,8 +1615,7 @@ export default function Home() {
                           closes by the rules.
                         </p>
                         <div className="readout">
-                          <span className="t">order</span> <span className="g">BUY 0.10</span> sent{' '}
-                          <span className="k">✓</span>
+                          <span className="t">order</span> <span className="g">BUY 0.10</span> sent
                           <br />
                           <span className="t">sl / tp</span> attached
                           <br />
@@ -1704,7 +1681,7 @@ export default function Home() {
 
         {/* RESOURCES */}
         {page === 'tutorials' && <TutorialsPage />}
-        {['bots', 'pricing', 'results', 'testimonials', 'about', 'terms'].includes(page) && <StorePage page={page} />}
+        {['bots', 'pricing', 'results', 'about', 'terms'].includes(page) && <StorePage page={page} />}
         {page === 'return-calculator' && <ReturnCalculator />}
 
         {/* FAQ */}
@@ -1775,6 +1752,7 @@ export default function Home() {
           </div>
         )}
         {page !== 'home' && <React.Fragment key={page}>
+          <FieldNotes page={page} />
           <PageGuide page={page} />
           <Chapters page={page} />
           <NextPageBridge page={page} />

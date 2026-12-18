@@ -70,7 +70,7 @@
 .preset-results { border-left:1px solid #23463136; padding-left:clamp(22px,3.2vw,54px); }
 .trading-specs .advisor-report { border-radius:26px; align-self:stretch; --inset:clamp(22px,2.6vw,42px); box-shadow:0 24px 45px -30px #1d3c3580; }
 .trading-specs .cover-links { margin-top:30px; }
-.trading-specs .cover-action { background:var(--panel); color:white; }
+.trading-specs .cover-action { padding-inline:22px; background:var(--panel); color:white; }
 .trading-specs .cover-action:hover { background:#1c644d; }
 
 @media(max-width:1020px) {

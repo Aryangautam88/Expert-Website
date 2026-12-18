@@ -10,12 +10,22 @@
   overflow: clip;
   color: var(--forest);
 }
+/* Each cover paints behind the floating navbar. Allow tall content to grow. */
+:where(.page, .about-story) > :where(.cover:first-child) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+}
 .cover h1 {
   font: 560 clamp(50px,6.4vw,104px)/1 var(--f-display);
-  letter-spacing: -.055em;
+  letter-spacing: -.045em;
+  word-spacing: .06em;
   margin: 22px 0;
 }
-.cover h1 em { color: var(--leaf); font: italic 400 1.12em/.92 var(--f-hero-accent); letter-spacing: -.035em; }
+.cover h1 em { color: var(--leaf); font: italic 400 1em/1 var(--f-hero-accent); letter-spacing: -.035em; }
 .cover p { margin: 18px 0 26px; line-height: 1.65; font-size: clamp(16px,1.32vw,20px); max-width: 44ch; text-wrap: pretty; }
 .imprint, .license-card > span:first-of-type {
   font: 650 clamp(10px,.86vw,13px)/1.4 var(--f-body);
@@ -42,8 +52,8 @@
 .license-show {
   background: #e2f0e5;
   text-align: center;
-  padding-block: calc(var(--header-h) + clamp(52px,5vw,92px)) clamp(70px,7vw,110px);
 }
+.license-show .wrap { padding-block: clamp(52px,5vw,92px) clamp(70px,7vw,110px); }
 .license-show p,.help-counter p { margin-inline: auto; max-width: 60ch; }
 .license-tray { margin: clamp(40px,5vw,95px) auto 0; display: flex; justify-content: center; max-width: 1140px; }
 .license-card {
@@ -65,7 +75,6 @@
 .license-card:nth-child(2) .engraving { color: var(--foil); }
 .license-card:last-child { rotate: 7deg; translate: -3% 0; color:#214331; background: linear-gradient(115deg,#ecf4e5,#fafff7,#b5ccba); }
 .license-card:is(:hover,:focus-visible) { z-index: 2; transform: translateY(-10%) scale(1.04); }
-.page .budget .estimator-title { font-size: clamp(32px,3.7vw,56px); }
 
 /* Help library */
 .help-counter { background: #edf5e9; text-align:center; }
@@ -106,7 +115,7 @@
   .cover-action,.cover-links a,.contact-other { font-size:14px; gap:6px; }
   .cover-action { padding-inline:18px; }
 
-  .license-show { padding-block:calc(var(--header-h) + 42px) 42px; }
+  .license-show .wrap { padding-block:42px; }
   .license-tray { display:grid; grid-template-columns:1fr; gap:12px; margin-top:28px; max-width: 440px; }
   .license-tray .license-card { width:100%; aspect-ratio:auto; min-height:110px; translate:none; rotate:none; padding: 18px 24px; }
   .license-card .engraving { width:60%; }
@@ -131,7 +140,7 @@
 .manual b { font:400 clamp(26px,2.7vw,48px) var(--f-hero-accent); }
 .manual span { border-right:3px double; font-size:14px; }
 .manual:hover,.manual:focus-visible { transform:translateX(-8%); }
-.portal { padding-block:clamp(52px,6vw,108px); display:grid; align-items:center; min-height:calc(100svh - var(--header-h)); }
+.portal .wrap { padding-block:clamp(52px,6vw,108px); }
 .portal.login {
   background:linear-gradient(90deg,#09291edf,#0e392aed 20%,#0b261d4d 78%),url('/assets/mountain-hero-hq.jpg') center 50% / cover;
 }
@@ -160,9 +169,10 @@
   .portal .sp-auth-card { padding:24px; }
   .portal .sp-auth-side h1 { font-size:clamp(40px,10vw,56px); }
   .member-pass { padding:18px; gap:6px; margin-top:4px; }
-  .manuals .wrap { padding-block:48px; gap:10px; }
+  .manuals .wrap { padding-block:clamp(18px,calc(15vh - 78px),48px); gap:10px; }
   .manual-set { padding:10px 4%; }
   .manual { padding:5% 6%; gap:8px; }
+  .manuals h1 { font-size:clamp(38px,12vw,50px); }
   .manual b { font-size:clamp(22px,6vw,32px); }
   .manual:hover { transform:none; }
 }

@@ -1,10 +1,49 @@
+import { TradeBreakdown, LogReader } from './BuyerSections';
 import { useState } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowUpRight, ArrowDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Feedback } from './Feedback';
+import { Engraving, Explore } from './Covers';
 import { TRADE_LEDGER } from '../data/siteData';
 
 const trades = [...TRADE_LEDGER].reverse();
 const gain = trade => Number(trade.net.replace(/[$,]/g,''));
 const peak = Math.max(...trades.map(t=>Math.abs(gain(t))));
+
+function JournalCover() {
+  const trade = trades.at(-1);
+  return <section className="cover journal-cover">
+    <div className="wrap">
+      <div className="journal-title">
+        <span className="imprint">Shenron　/　Trading journal</span>
+        <h1>Results &amp;<br/><em>feedback.</em></h1>
+        <p>Explore simulated EA trades, then share what you saw in your own MetaTrader session.</p>
+        <div className="cover-links">
+          <Explore>Explore sample trades <ArrowDown/></Explore>
+          <Explore target="#session-review" className="write-review">Share feedback <ArrowDown/></Explore>
+        </div>
+      </div>
+      <div className="dispatch" aria-hidden="true">
+        <div className="envelope">
+          <div className="dispatch-note">
+            <span>EA</span>
+            <svg viewBox="0 0 200 40" fill="none" stroke="currentColor"><path pathLength="1" d="M3 29 Q30 -9 37 6 T21 25 Q52 11 38 25 T77 16 T92 21 L152 8 Q108 30 181 22"/></svg>
+          </div>
+          <div className="dispatch-slip">
+            <div>Sample trade <span>{trade.id}</span></div>
+            <strong>{trade.ea}</strong>
+            <p>{trade.pair}　/　{trade.side}　/　{trade.lots} lots</p>
+            <div className="dispatch-prices">
+              <span>Entry<b>{trade.entry}</b></span>
+              <span>Exit<b>{trade.exit}</b></span>
+            </div>
+          </div>
+          <div className="dispatch-fold"><Engraving count={48}/></div>
+          <div className="dispatch-seal">S</div>
+        </div>
+      </div>
+    </div>
+  </section>;
+}
 
 export function Results() {
   const [selected,select] = useState(trades.length-1);
@@ -12,12 +51,13 @@ export function Results() {
   const net = gain(trade);
   const count = trades.length;
   return <>
-    <section className="cover trade-record">
+    <JournalCover/>
+    <section className="trade-record">
       <div className="wrap">
         <div className="record-heading">
-          <div><span className="imprint">Performance　/　Sample ledger</span>
-            <h1>Trading <em>results.</em></h1></div>
-          <p>Explore {count} simulated trades, including losses. Select a bar to inspect the order. Verified live results are not available yet.</p>
+          <div><span className="imprint">Sample ledger　/　USD</span>
+            <h2>Inside a <em>trade.</em></h2></div>
+          <p>Choose a bar to see how the entry and exit shaped each result. All {count} trades are simulated. Verified live results are unavailable.</p>
         </div>
         <div className="record-spread">
           <div className="record-graph">
@@ -36,14 +76,15 @@ export function Results() {
               <div><button aria-label="Previous trade" onClick={()=>select((selected+count-1)%count)}><ChevronLeft/></button>
                 <button aria-label="Next trade" onClick={()=>select((selected+1)%count)}><ChevronRight/></button></div>
             </div>
-            <div aria-live="polite">
-              <h2>{trade.ea}</h2>
+            <div key={trade.id} aria-live="polite">
+              <h3>{trade.ea}</h3>
               <output key={trade.id} className={net<0?'debit':''}>{trade.net}</output>
               <dl>
                 <div><dt>Order</dt><dd>{trade.side} · {trade.pair}</dd></div>
                 <div><dt>Entry → Exit</dt><dd>{trade.entry} → {trade.exit}</dd></div>
                 <div><dt>Position</dt><dd>{trade.lots} lots</dd></div>
               </dl>
+              <p>{trade.side==='SELL'?'A sell order gains when the exit is below the entry.':'A buy order gains when the exit is above the entry.'}</p>
             </div>
           </div>
         </div>
@@ -54,18 +95,8 @@ export function Results() {
         </nav>
       </div>
     </section>
-    <section className="report-reading wrap">
-      <span className="imprint">Reading a report</span>
-      <h2>What a winning trade <em>can’t tell you.</em></h2>
-      <div>
-        <article><b>01</b><h3>How deep was the decline?</h3>
-          <p>A profitable exit can hide a large open loss. Look at the equity curve between entry and exit and compare the largest decline with the account’s drawdown limit.</p></article>
-        <article><b>02</b><h3>Which costs were included?</h3>
-          <p>Check the spread, commission and overnight fees used in the test. A strategy that takes frequent, small trades can be especially sensitive to changes in execution costs.</p></article>
-        <article><b>03</b><h3>What did the EA skip?</h3>
-          <p>A trade ledger shows executed orders. The MetaTrader Experts log can also show when a spread filter, session rule or equity limit blocked a setup.</p></article>
-      </div>
-      <a className="tlink" href="#bots">Explore the advisors <ArrowUpRight size={18}/></a>
-    </section>
+    <TradeBreakdown/>
+    <LogReader/>
+    <Feedback/>
   </>;
 }

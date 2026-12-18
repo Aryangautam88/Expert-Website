@@ -14,7 +14,8 @@
 .guard-toggle { display:flex; gap:20px; width:100%; max-width:460px; align-items:center; justify-content:space-between; text-align:left; border-bottom:1px solid #bbcec3; padding:20px 0; margin-bottom:24px; font-size:14px; }
 .guard-toggle b { display:block; font-size:20px; }
 .guard-toggle strong { background:#eed3b2; padding:6px 16px; border-radius:50px; }
-.sizing { padding-block:clamp(45px,6vw,100px); background:linear-gradient(106deg,#f9f4df,#fffaf3 40%,#edefdc); }
+.sizing .wrap { padding-block:clamp(45px,6vw,100px); }
+.sizing { background:linear-gradient(106deg,#f9f4df,#fffaf3 40%,#edefdc); }
 .size-top,.rule-footer { display:flex; align-items:baseline; justify-content:space-between; gap:22px; }
 .size-top output { font:400 clamp(62px,7vw,110px)/1 var(--f-hero-accent); color:#936537; white-space:nowrap; }
 .size-top output small { font-size:.48em; }
@@ -31,7 +32,8 @@
 .slide-rule input[type=range]::-moz-range-thumb { height:78px; width:19px; border-radius:4px; background:#d8b36c; border:2px solid #ffeaab; }
 .rule-footer b { font-size:24px; }
 .rule-footer small { max-width:55ch; }
-.world-time { background:linear-gradient(180deg,#f4eddc,#cddfcd); text-align:center; padding-block:clamp(36px,4.5vw,78px); }
+.world-time { background:linear-gradient(180deg,#f4eddc,#cddfcd); text-align:center; }
+.world-time .wrap { padding-block:clamp(36px,4.5vw,78px); }
 .world-time .desk-art .clocks { width:min(100%,910px); max-width:none; gap:7%; }
 .world-time .clocks svg { filter:drop-shadow(0 13px 9px #25473238); }
 .world-time .clocks strong { font:400 clamp(24px,2.7vw,44px) var(--f-hero-accent); }

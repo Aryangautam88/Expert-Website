@@ -1,6 +1,5 @@
 .response-flow {
-  min-height:100dvh;
-  padding-top:var(--header-h);
+  scroll-margin-top:var(--header-h);
   display:grid;
   align-items:center;
   background:radial-gradient(ellipse at 22% 24%,#fffdf3 6%,transparent 71%),linear-gradient(150deg,#faf9ef,#e4eee5 65%,#cde4d6);
@@ -19,7 +18,8 @@
 .review-intro a { border-bottom:1px solid #739583; padding-bottom:5px; font-size:15px; }
 .review-intro a:hover { color:var(--leaf); }
 .review-intro p { max-width:40ch; color:#354d42; }
-.response-flow h1 { margin-block:28px; font-size:clamp(55px,6.1vw,100px); }
+.review-intro h2 { margin-block:28px; font-size:clamp(44px,5vw,80px); }
+.review-intro em { font:italic 400 1em/1 var(--f-hero-accent); color:var(--leaf); }
 .review-sheet {
   position:relative;
   max-width:620px;
@@ -76,13 +76,13 @@
   .review-sheet form,.review-summary { animation:sh-arrive .45s; }
   .review-track i { transition:width .4s; }
   .rating-scale label span { transition:background-color .25s,color .25s; }
-  .review-horizon { animation:ridge-arrival 1.5s ease-out; }
+  .response-flow:has(.review-intro.in-view) .review-horizon { animation:ridge-arrival 1.5s ease-out both; }
 }
 @keyframes ridge-arrival { from { opacity:0; translate:0 15%; } }
 @media(max-width:940px) {
   .response-flow .wrap { grid-template-columns:1fr; gap:34px; max-width:660px; padding-block:40px 70px; }
   .review-intro { padding:0; }
-  .response-flow h1 { font-size:clamp(48px,10vw,72px); margin:18px 0; }
+  .review-intro h2 { font-size:clamp(36px,10vw,62px); margin:18px 0; }
   .review-intro p { margin:16px 0; }
   .review-horizon { height:26%; }
   .review-intro a { font-size:14px; }

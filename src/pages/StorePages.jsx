@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Results } from './Results';
 import { ArrowUpRight } from 'lucide-react';
-import { Feedback } from './Feedback';
-import { BotCatalog, Pricing } from './Features';
+import { BotCatalog } from './Features';
+import { Pricing } from './Pricing';
 import { StrategyTesting } from './StrategyTesting';
 import { SessionDemo } from './SessionDemo';
 import { Story } from './Editorial';
@@ -70,7 +70,7 @@ export function PlanSelector() {
           <div className="price-body" key={plan.topic}>
             <span className="imprint">{plan.monthly ? plan.name + ' · USD' : 'Custom development'}</span>
             <strong className="sh-amount">{plan.monthly ? <>${plan.monthly} <small>/ month</small></> : 'By quote'}</strong>
-            {plan.topic==='single' && <p className="partner-rate"><b>${plan.monthly/2} / month</b> with the eligible partner broker discount</p>}
+            {plan.topic==='single' && <p className="partner-rate"><b>${(plan.monthly/2).toFixed(2)} / month</b> with the eligible partner broker discount</p>}
             <h3>{plan.topic==='single' ? product.name : plan.scope}</h3>
             <p>{plan.topic==='single' ? 'Choose MT4 or MT5 for your selected advisor. Hosting is optional and billed separately.' : plan.details}</p>
             <p className="price-note">Ask the desk to confirm account limits, setup support and update terms before payment.</p>
@@ -120,7 +120,6 @@ export function StorePage({ page }) {
     <SessionDemo />
     <StrategyTesting/>
   </div>;
-  if (page === 'testimonials') return <div className="page" data-page={page}><Feedback /></div>;
   if (page === 'results') return <div className="page" data-page={page}>
     <Results/>
   </div>;

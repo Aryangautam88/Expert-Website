@@ -1,9 +1,5 @@
 .waterfront {
   background:linear-gradient(166deg,#daefe7,#fff6d9 72%,#b6d7b3);
-  padding-top:var(--header-h);
-  min-height:clamp(690px,53vw,1030px);
-  display:grid;
-  align-items:center;
 }
 .creek { pointer-events:none; position:absolute; bottom:0; right:0; width:100%; height:auto; z-index:-1; }
 .waterfront .wrap { max-width:none; padding-block:30px max(150px,16vw); }
@@ -33,7 +29,7 @@
   .creek { width:110%; }
 }
 @media(max-width:900px) {
-  .waterfront { min-height:0; }
+  .waterfront { grid-template-rows:1fr auto; }
   .waterfront .wrap { text-align:center; padding:40px 6% 28px; }
   .waterfront .wrap p { max-width:44ch; margin-inline:auto; }
   .waterfront h1 { font-size:clamp(57px,10vw,76px); }
