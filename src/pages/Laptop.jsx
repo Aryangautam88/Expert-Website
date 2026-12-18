@@ -15,9 +15,9 @@ export function HeroPanel({ interactive = true, primary = false }) {
   const preset = product.presets.Balanced;
   return <div className="panel summit" inert={!interactive}>
     <div className="summit-copy">
-      <span className="eyebrow">Shenron Global · MetaTrader 4 &amp; 5</span>
-      <Heading>Your strategy.<br /><em>Your rules.</em></Heading>
-      <p>Choose a Dragon and see what it checks before a trade. Set your risk limits, then try the strategy on a demo account.</p>
+      <span className="eyebrow">Shenron Global · Expert Advisor</span>
+      <Heading>Beyond manual trading.<br />Trade smarter.<br /><em>Automate better.</em></Heading>
+      <p>Advanced trading automation, engineered for precision. Discover professionally developed Expert Advisors designed to analyse market conditions, execute strategies, and simplify your trading experience.</p>
       <div className="summit-links">
         <a className="btn btn-gold" href="#bots">Explore the bots <ArrowUpRight /></a>
         <a className="btn btn-ghost" href="#contact/custom">Build my EA</a>

@@ -2,7 +2,7 @@
 .panel.summit {
   isolation: isolate;
   display: grid;
-  grid-template-columns: 1fr minmax(0, .95fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
   padding: clamp(26px, 5vw, 78px);
   align-items: center;
   gap: 6%;
@@ -11,13 +11,23 @@
 }
 
 .panel.summit::before { content: none; }
-.sc-hero-fill, .panel.summit, .sc-hero.completed-hero {
+.sc-hero-fill, .panel.summit {
   /* shenron-scenes contains three landscapes stacked vertically. Use only the first. */
   --wash: linear-gradient(90deg, #f8faf3f7, #f8faf3dc 31%, #f8faf34d 63%, #fff8e317);
   background: var(--wash), url('/shenron-scenes.png') right top / 185% 300% no-repeat !important;
 }
 @media (min-width: 841px) {
-  .completed-hero .panel.summit { background: transparent !important; }
+  /* The zoom measures this panel before handing off to the interactive copy. */
+  .sc-hero > .wrap > .panel.summit {
+    height: auto;
+    min-height: clamp(450px, calc(100dvh - var(--header-h) - 36px), 740px);
+    padding-block: clamp(20px, 6svh, 64px);
+    border-radius: min(32px, 2.3vw);
+  }
+  .completed-hero .panel.summit {
+    border-color: transparent;
+    box-shadow: 0 32px 78px -56px rgba(16,62,47,.5);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .scene .sc-hero .panel.summit {
@@ -27,9 +37,15 @@
     border-radius: 0;
   }
 }
-.summit-copy :is(h1, h2) { font-size: clamp(42px, 5.6vw, 86px); margin: 20px 0; letter-spacing: -.055em; }
-.summit-copy :is(h1, h2) em { font-family: var(--f-hero-accent); font-weight: 400; color: var(--em2); letter-spacing: -.035em; }
-.summit-copy p { color: #253c2d; font-size: clamp(15px, 1.3vw, 19px); line-height: 1.6; max-width: 42ch; }
+.summit-copy { container-type: inline-size; }
+.summit-copy :is(h1, h2) {
+  font-size: clamp(24px, 9cqi, 66px);
+  line-height: 1.1;
+  margin: 18px 0;
+  letter-spacing: -.055em;
+}
+.summit-copy :is(h1, h2) em { font-size: 1.15em; font-family: var(--f-hero-accent); font-weight: 400; color: var(--em2); letter-spacing: -.035em; }
+.summit-copy p { color: #253c2d; font-size: clamp(15px, 1.3vw, 19px); line-height: 1.55; max-width: 54ch; text-wrap: pretty; }
 .summit-copy .eyebrow { font-size: 11px; color: var(--em1); font-weight: 700; }
 .summit-links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
 .summit-terminal {
@@ -55,7 +71,7 @@
 .terminal-risk b { font: 600 20px var(--f-display); color: var(--ink); }
 .terminal-check { margin-top: 14px; font-weight: 600; }
 .scr-in .summit, .sc-mob-scr .summit { padding: 54px; grid-template-columns: 1fr 1fr; }
-.scr-in .summit h2, .sc-mob-scr .summit h2 { font-size: 68px; }
+.scr-in .summit-copy p, .sc-mob-scr .summit-copy p { font-size: 17px; }
 .nav-login { padding-inline: 24px; background: var(--em1); color: white; }
 .nav-login:hover, .nav-login.act { color: var(--em1); }
 
@@ -116,7 +132,7 @@
     --wash: linear-gradient(#ffffffa8, #ffffff5c 46%, #ffffff12);
     background-size: auto, max(185%, 1500px) 300% !important;
   }
-  .summit-copy :is(h1, h2) { font-size: clamp(34px, 9vw, 48px); margin: 8px 0; }
+  .summit-copy :is(h1, h2) { margin: 8px 0; }
   .summit-copy p { font-size: 14px; line-height: 1.45; }
   .summit-copy .eyebrow { font-size: 10px; }
   .summit-links { margin-top: 14px; }
@@ -130,15 +146,17 @@
   .terminal-check { margin-top: 8px; }
 }
 @media (max-height: 745px) and (max-width: 680px) {
-  .summit-copy .eyebrow, .terminal-check { display: none; }
-  .summit-copy :is(h1, h2) { font-size: 31px; }
+  .terminal-check { display: none; }
   .sc-hero > .wrap .summit { gap: 10px; padding: 14px; }
   .terminal-chart svg { height: 58px; }
 }
 @media (max-height: 565px) and (min-width: 530px) {
   .sc-hero > .wrap .summit { height: auto; padding: 16px; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .summit-copy :is(h1, h2) { font-size: 28px; margin: 6px 0; }
-  .summit-copy p, .summit-copy .eyebrow, .terminal-check { display: none; }
+  .summit-copy :is(h1, h2) { margin: 6px 0; }
+  .terminal-check { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .scene .sc-hero > .wrap .summit-copy p { display: none; }
+  }
   .summit-terminal { padding: 12px; }
   .terminal-chart svg { height: 56px; }
   .terminal-title small, .terminal-title svg { display: none; }

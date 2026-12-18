@@ -232,6 +232,11 @@ body::before {
   inset: 0;
   pointer-events: none;
   z-index: -2;
+}
+
+/* Mask the laptop during the zoom, then let the page background show through. */
+body::before,
+:where(.scene) .sc-hero {
   background:
     radial-gradient(ellipse 55% 72% at 90% 16%, #d4ecdf, transparent 86%),
     radial-gradient(ellipse 55% 70% at 0% 84%, #e0f0e6, transparent 80%),
@@ -1032,7 +1037,6 @@ header.nav {
   align-items: center;
   opacity: 0;
   pointer-events: none;
-  background: #fff;
 }
 
 .sc-hero.completed-hero {
@@ -1042,13 +1046,6 @@ header.nav {
   padding: calc(var(--header-h) + env(safe-area-inset-top, 0px)) 0 0;
   pointer-events: auto;
   opacity: 1;
-  background: transparent;
-}
-.completed-hero .panel.summit {
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  height: auto;
 }
 
 .sc-hero > .wrap {
@@ -1452,7 +1449,6 @@ header.nav {
   justify-content: center;
   gap: clamp(18px, 3vh, 30px);
   padding: 88px 16px 32px;
-  border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
 
