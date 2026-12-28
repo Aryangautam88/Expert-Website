@@ -356,7 +356,6 @@ header.nav {
   background: rgba(255, 255, 255, 0.86);
   border: 1px solid rgba(23, 74, 51, 0.12);
   backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 14px 40px -24px rgba(15, 60, 38, 0.35);
 }
 
@@ -820,7 +819,6 @@ header.nav {
   inset: 0;
   background: #26384770;
   backdrop-filter: saturate(0);
-  -webkit-backdrop-filter: saturate(0);
   mask-image: radial-gradient(ellipse 85% 82% at 0 0, #000 43%, transparent 81%);
 }
 
@@ -831,11 +829,11 @@ header.nav {
   inset:0;
   background:#14242d45;
   backdrop-filter:saturate(.12) brightness(.85);
-  -webkit-backdrop-filter:saturate(.12) brightness(.85);
   mask-image:radial-gradient(ellipse 44% 62% at 0% 100%, black 24%, transparent 87%),
     radial-gradient(ellipse 42% 42% at 100% 100%, #000b, transparent 90%);
 }
 
+/* The production CSS build adds the WebKit prefix. Keep the standard property here. */
 /* Outer edge & top-center sky blur leaving table, chair & laptop sharp */
 .sc-edge-blur {
   position: absolute;
@@ -843,7 +841,6 @@ header.nav {
   z-index: 3;
   pointer-events: none;
   backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   mask-image: radial-gradient(
     ellipse 52% 38% at 52% 72%,
     transparent 46%,
@@ -913,7 +910,6 @@ header.nav {
   background: rgba(255, 255, 255, 0.18);
   border: 1px solid rgba(255, 255, 255, 0.3);
   backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
 }
 
 .sc-pill-form input {
@@ -961,7 +957,6 @@ header.nav {
   background: rgba(255, 255, 255, 0.18);
   border: 1px solid rgba(255, 255, 255, 0.3);
   backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   color: #ffffff;
   font-family: var(--f-hero);
   font-size: 14.5px;
@@ -985,7 +980,6 @@ header.nav {
   border-radius: 999px;
   background: rgba(248, 250, 247, 0.82);
   backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   color: var(--muted) !important;
   display: flex;
   align-items: center;
@@ -1198,7 +1192,6 @@ header.nav {
     background: none;
     border: 0;
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 
   .sc-pill-form input {
