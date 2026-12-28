@@ -87,7 +87,7 @@ export function ContactCover() {
     <div className="wrap">
       <span className="imprint">Shenron Global　/　Contact</span>
       <h1>Let’s talk<br/><em>trading.</em></h1>
-      <p>Request a Dragon demo, check your MetaTrader setup or talk through the rules for your own EA.</p>
+      <p>Request an advisor demo, check your MetaTrader setup or talk through the rules for your own EA.</p>
       <div className="cover-links">
         <Explore>Start a message <ArrowDown/></Explore>
         <Explore className="contact-other" target=".channel-list">Other channels</Explore>

@@ -376,37 +376,6 @@
   background: linear-gradient(90deg, var(--em2), #46cf8e);
 }
 
-/* Auth Split Cards */
-.sp-auth-wrap {
-  max-width: 1140px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 0.95fr 1.05fr;
-  gap: 24px;
-  align-items: stretch;
-}
-
-.sp-auth-side {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: start;
-  gap: 20px;
-}
-
-.sp-auth-side .hero-art { width: min(78%, 365px); margin-inline: auto; }
-.sp-auth-side .lede { max-width: 46ch; font-size: 16px; }
-.sp-auth-side a { color: var(--em2); text-decoration: underline; }
-.sp-auth-side .grad { display: block; }
-
-.sp-auth-card {
-  background: #ffffff;
-  border: 1px solid rgba(23, 74, 51, 0.12);
-  border-radius: 26px;
-  padding: 34px;
-  box-shadow: 0 28px 60px -42px rgba(15, 60, 38, 0.35);
-}
-
 .sp-field {
   display: flex;
   flex-direction: column;
@@ -683,10 +652,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .sp-auth-side .hero-art { display: none; }
   .sp-grid-3,
-  .sp-grid-4,
-  .sp-auth-wrap {
+  .sp-grid-4 {
     grid-template-columns: 1fr;
   }
 }
@@ -697,8 +664,7 @@
     grid-template-columns: 1fr;
   }
 
-  .sp-panel,
-  .sp-auth-card {
+  .sp-panel {
     padding: 20px;
     border-radius: 20px;
   }
@@ -707,3 +673,5 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+@media(min-width:1081px) { .nav-drop { max-height:calc(100dvh - 104px); overflow-y:auto; overscroll-behavior:contain; } }

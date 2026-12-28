@@ -5,7 +5,7 @@
   --page-heading: clamp(36px, 4.6vw, 66px);
 }
 html, body { background-color: var(--bg); }
-.page .phero h1, .page .sp-auth-side h1, .page .sc-head {
+.page .phero h1, .page .sc-head {
   font: 600 var(--page-heading)/1.08 var(--f-display);
   letter-spacing: -.035em;
   text-wrap: balance;
@@ -22,27 +22,28 @@ html, body { background-color: var(--bg); }
 .collection .deck-cards { width: min(100%, 1080px); }
 .collection .dragon-card { flex: 1; min-width: 0; }
 @media (min-width: 741px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
-  .collection .deck-pin { padding-block: 96px 54px; }
+  .collection .deck-pin { padding-block: var(--header-h) clamp(36px, 10vh, 104px); gap: clamp(18px, 2.6vh, 26px); }
+  .collection .deck-head { gap: 6px; }
+  .collection .deck-text { opacity: .08; }
   .collection .deck-cards { width: min(89vw, 1040px); }
   .collection .dragon-card {
-    transform: translateZ(-80px) rotateY(calc(var(--angle) + var(--turn, 0deg))) translateY(calc(20px - var(--lift, 0px)));
+    transform: translateZ(-36px) rotateY(calc(var(--angle) + var(--turn, 0deg))) translateY(calc(10px - var(--lift, 0px)));
     box-shadow: 0 36px 72px -30px #0e22173d;
     will-change: transform;
   }
-  .collection .dragon-card:first-child { --angle: -28deg; }
-  .collection .dragon-card:last-child { --angle: 28deg; }
+  .collection .dragon-card:first-child { --angle: -11deg; }
+  .collection .dragon-card:last-child { --angle: 11deg; }
   .collection .dragon-card:nth-child(2) {
     transform: rotateY(var(--turn, 0deg)) translateY(var(--lift, 0px));
   }
-  .collection .dragon-frame { max-width: clamp(105px, 100vh - 574px, 306px); margin: auto; }
   .collection .dragon-caption { padding: 14px 8px 10px; }
   .collection .dragon-caption h3 { font-size: clamp(20px, 2vw, 28px); }
   .collection .dragon-caption p { font-size: 14px; line-height: 1.45; margin-top: 8px; }
   .collection .dragon-caption strong { font-size: 13px; }
 }
 @media (max-width: 740px), (max-height: 639px), (prefers-reduced-motion: reduce) {
-  .collection { height: auto; }
-  .collection .deck-pin { position: relative; height: auto; padding-block: 54px; }
+  .collection { height: auto; scroll-margin-top: var(--header-h); }
+  .collection .deck-pin { position: relative; height: auto; padding-block: 26px 44px; gap: 16px; }
   .collection .deck-text { display: none; }
 }
 .dragon-card, .community a {
@@ -53,6 +54,7 @@ html, body { background-color: var(--bg); }
   box-shadow: 0 26px 54px -44px #163d2940;
 }
 .dragon-card { padding: 10px; transition: box-shadow .4s; }
+.collection .dragon-card { background:linear-gradient(#fff9eb,#fffefa 65%); border-color:#bb935b55; }
 .dragon-card:hover { box-shadow: 0 28px 60px -34px #163d2945; }
 .dragon-frame { overflow: hidden; border-radius: 18px; aspect-ratio: 1; width: 100%; }
 .dragon-art {
@@ -142,8 +144,9 @@ html, body { background-color: var(--bg); }
   .community .sh-grid { grid-template-columns: minmax(0,1fr); }
   .collection .deck-cards { flex-direction: column; align-items: stretch; max-width: 530px; }
   .dragon-card { display: grid; grid-template-columns: 34% minmax(0,1fr); align-items: center; gap: 12px; }
-  .dragon-caption { padding: 12px 0; }
-  .dragon-caption p { font-size: 14px; margin-top: 8px; }
+  .dragon-caption { padding: 4px 0; }
+  .collection .deck-head { gap: 5px; }
+  .dragon-caption p { font-size: 14px; line-height: 1.45; margin-top: 6px; }
   .dragon-caption strong { font-size: 12px; }
 
   .product-identity { flex-direction: column; align-items: start; }

@@ -11,7 +11,7 @@
 .scenario .advisor-choice button { display: flex; justify-content: center; align-items: center; gap: 6px; }
 .advisor-choice i { width: 12px; height: 12px; rotate: 45deg; border-radius: 3px; background: linear-gradient(135deg, #fde89d, #c68c32); }
 .advisor-choice i[data-advisor="ea-02"] { background: linear-gradient(135deg, #b8f4ba, #32a37a); }
-.advisor-choice i[data-advisor="ea-03"] { background: linear-gradient(135deg, #d6cfe9, #5b5f79); }
+.advisor-choice i[data-advisor="ea-03"] { background: linear-gradient(135deg, #9daea1, #16382f); }
 .scenario .capital-options { margin-block: 8px 0; }
 .scenario .capital-options button { font-size: 12px; padding-inline: 6px; border-radius: 10px; }
 .scenario input[type=range] { margin: 10px 0 0; height: 44px; background-size: 100% 5px; background-position: center; background-repeat: no-repeat; }

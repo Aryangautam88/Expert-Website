@@ -57,7 +57,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   scroll-padding-top: env(safe-area-inset-top, 0px);
 }
 
@@ -811,6 +811,29 @@ header.nav {
     rgba(14, 24, 20, 0) 60%
   );
   pointer-events: none;
+}
+
+/* Keep the bright corner of the sky neutral throughout the camera move. */
+.sc-shade::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #26384770;
+  backdrop-filter: saturate(0);
+  -webkit-backdrop-filter: saturate(0);
+  mask-image: radial-gradient(ellipse 85% 82% at 0 0, #000 43%, transparent 81%);
+}
+
+/* Neutralize warm grass bleeding into the chair during the zoom. */
+.sc-shade::after {
+  content: '';
+  position:absolute;
+  inset:0;
+  background:#14242d45;
+  backdrop-filter:saturate(.12) brightness(.85);
+  -webkit-backdrop-filter:saturate(.12) brightness(.85);
+  mask-image:radial-gradient(ellipse 44% 62% at 0% 100%, black 24%, transparent 87%),
+    radial-gradient(ellipse 42% 42% at 100% 100%, #000b, transparent 90%);
 }
 
 /* Outer edge & top-center sky blur leaving table, chair & laptop sharp */
@@ -3261,6 +3284,15 @@ main.leaving .page {
 .nextlink .arr { flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:#e1efe5; }
 .nextlink .arr svg { width:19px; height:19px; }
 .nextlink:hover .arr { background:var(--em1); color:white; }
+.next-tools { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:clamp(16px,3vw,40px); }
+.next-tools .nextlink { padding:22px 4px; }
+.next-tools .nextlink > span:first-child { flex-direction:column; align-items:start; gap:6px; }
+.next-tools .nextlink b { font-size:clamp(18px,1.6vw,24px); }
+@media(max-width:900px) {
+  .next-tools { grid-auto-flow:row; gap:0; }
+  .next-tools .nextlink { padding-block:16px; }
+  .next-tools .nextlink + .nextlink { border-top:0; }
+}
 @media(prefers-reduced-motion:no-preference) {
   .nextlink .arr { transition:rotate .4s,background .3s,color .3s; }
   .nextlink:hover .arr { rotate:-45deg; }

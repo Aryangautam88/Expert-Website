@@ -97,6 +97,9 @@
 @keyframes slide-rate { from { opacity:0; translate:0 15px; } }
 @keyframes fill-limit { from { transform:scaleX(0); } }
 
+.sec.partner-studio { padding-block:clamp(16px,3svh,40px); scroll-margin-top:var(--header-h); }
+.partner-studio .sec-head { margin:0 0 clamp(14px,2.5svh,32px); }
+.partner-studio .sec-head h2 { font-size:clamp(32px,min(4vw,6svh),66px); margin:0; }
 .partner-studio .wrap { max-width:1350px; }
 .partner-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(18px,2vw,34px); }
 .partner-pair article {
@@ -105,16 +108,19 @@
 }
 .partner-pair .vps-showcase { background:#f7fcf7; border-color:#abd0b9; }
 .partner-art {
-  display:grid; place-items:center; height:clamp(184px,17vw,260px); position:relative; overflow:hidden;
+  display:grid; place-items:center; height:clamp(102px,20svh,228px); position:relative; overflow:hidden;
   background:repeating-radial-gradient(ellipse at 50% 155%,transparent 0 9px,#875c1519 10px 10.5px,transparent 11px 14px),linear-gradient(140deg,#f9edce,#f1deb1 70%,#fff6d6);
 }
-.broker-seal { height:80%; position:absolute; rotate:-14deg; transform:perspective(620px) rotateY(-24deg); filter:drop-shadow(9px 13px 8px #7b4a1940); }
+.broker-terminal {
+  position:absolute; width:auto; height:92%; max-width:96%; filter:drop-shadow(0 14px 9px #74481640);
+}
+.broker-showcase .sh-options button[aria-pressed=true] { background:#80501b; border-color:#80501b; color:#fff; }
 .vps-showcase .partner-art {
   background:repeating-radial-gradient(ellipse at 50% 155%,transparent 0 9px,#1850351a 10px 10.5px,transparent 11px 14px),linear-gradient(140deg,#cbe9d7,#92c5ad 70%,#e4f6e8);
 }
 .server-stack {
-  width:clamp(128px,11vw,177px); display:grid; gap:4px; transform:skewY(6deg);
-  margin:9% 6% 0 0; filter:drop-shadow(0 16px 10px #1d453659);
+  width:clamp(72px,13svh,155px); display:grid; gap:4px; transform:skewY(6deg);
+  margin:4svh 4svh 0 0; filter:drop-shadow(0 16px 10px #1d453659);
 }
 .server-unit {
   position:relative; background:linear-gradient(120deg,#356453,#122d25);
@@ -127,19 +133,29 @@
 .server-unit i { height:6px; aspect-ratio:1; border-radius:50%; background:#78978a; }
 .server-unit[data-on=true] i { background:#baffc9; box-shadow:0 0 9px #51ff78; }
 .server-unit i:last-child { border-radius:0; width:53%; margin-left:auto; height:43%; background:repeating-linear-gradient(90deg,#0b251d 0 2px,#487864 2px 4px); box-shadow:none; }
-.partner-copy { padding:clamp(22px,2.6vw,42px); flex:1; display:flex; flex-direction:column; align-items:start; }
-.partner-copy h3 { font:570 clamp(30px,3vw,48px)/1.06 var(--f-display); letter-spacing:-.045em; margin:14px 0; }
-.partner-copy p { color:#41574c; line-height:1.62; font-size:clamp(16px,1.2vw,18px); max-width:49ch; margin:0; }
-.partner-copy .sh-options { margin:20px 0; }
+.partner-copy { padding:clamp(16px,2.6svh,32px) clamp(18px,2.1vw,34px); flex:1; display:flex; flex-direction:column; align-items:start; }
+.partner-copy h3 { font:570 clamp(26px,min(2.6vw,4.4svh),44px)/1.06 var(--f-display); letter-spacing:-.045em; margin:1.2svh 0; }
+.partner-copy p { color:#41574c; line-height:1.45; font-size:clamp(14px,1.1vw,17px); max-width:58ch; margin:0; }
+.partner-copy .sh-options { margin:1.6svh 0; }
 .partner-copy .sh-options button { font-size:13px; padding:8px 13px; }
 .partner-quote { display:flex; align-items:baseline; gap:10px; }
-.partner-quote b { font:600 clamp(40px,3.5vw,58px)/1 var(--f-display); letter-spacing:-.04em; }
-.broker-showcase .partner-quote { margin-top:28px; color:#83551e; }
+.partner-quote b { font:600 clamp(32px,5.3svh,54px)/1 var(--f-display); letter-spacing:-.04em; }
+.broker-showcase .partner-quote { color:#83551e; font-variant-numeric:tabular-nums; }
 .partner-quote s { font-size:21px; color:#76664d; }
-.partner-copy .partner-fine { margin:12px 0 24px; font-size:14px; }
-.partner-copy .tlink { border-top:1px solid #2460352e; margin-top:auto; width:100%; padding-top:20px; justify-content:space-between; }
+.partner-copy .partner-fine { margin:1svh 0 1.8svh; font-size:13px; }
+.partner-copy .tlink { border-top:1px solid #2460352e; margin-top:auto; width:100%; padding-top:1.6svh; justify-content:space-between; }
 @media(max-width:760px) {
   .partner-pair { grid-template-columns:minmax(0,1fr); }
+  .partner-studio .partner-art { display:none; }
+  .partner-copy { padding:14px 16px; }
+  .partner-copy .imprint { font-size:10px; }
+  .partner-copy h3 { font-size:24px; margin:6px 0; }
+  .partner-copy p { font-size:13px; }
+  .partner-copy .sh-options { margin:8px 0; }
+  .partner-copy .partner-fine { margin:5px 0 8px; font-size:12px; }
+  .partner-copy .tlink { padding-top:8px; font-size:14px; }
+  .partner-copy .partner-quote b { font-size:30px; }
+  .partner-copy .partner-quote { font-size:14px; }
   .partner-copy .sh-options { gap:5px; }
   .partner-copy .sh-options button { padding:8px; font-size:12px; }
 }
@@ -147,12 +163,12 @@
   .server-unit[data-on=true] i:first-child { animation:server-pulse 2s ease-in-out infinite alternate; }
   .server-terms { animation:sh-arrive .4s; }
   @supports(animation-timeline:view()) {
-    .broker-seal,.server-stack { animation:present-offer ease-out both; animation-timeline:view(); animation-range:entry 0% cover 40%; }
+    .broker-terminal,.server-stack { animation:present-offer ease-out both; animation-timeline:view(); animation-range:entry 0% cover 40%; }
     .server-stack { animation-name:stack-server; }
   }
 }
 @keyframes server-pulse { to { opacity:.48; } }
-@keyframes present-offer { from { rotate:-52deg; scale:.72; translate:-12% 12%; } }
+@keyframes present-offer { from { opacity:.3; translate:0 14%; } }
 @keyframes stack-server { from { gap:24px; translate:0 22%; opacity:.3; } }
 
 .test-window { background:linear-gradient(120deg,#f7f4e7,#e4f0e6); }
@@ -195,4 +211,24 @@
 @media(prefers-reduced-motion:no-preference) {
   .month-blocks span { transition:background .4s, color .4s; }
   .factor-bars i { transition:width .12s; }
+}
+
+@media(max-width:760px) and (max-height:780px) {
+  .sec.partner-studio { padding-block:8px; }
+  .partner-studio .sec-head h2 { font-size:clamp(20px,6.4vw,29px); }
+  .partner-copy { padding:12px 14px; }
+  .partner-copy .imprint { display:none; }
+  .partner-copy .partner-fine { font-size:11px; }
+  .partner-copy .sh-options button { padding:6px 8px; }
+  .partner-pair { gap:12px; }
+}
+@media(max-width:760px) and (max-height:680px) {
+  .partner-copy .partner-fine { display:none; }
+  .partner-copy .tlink { margin-top:6px; padding-top:6px; }
+  .partner-copy h3 { margin-top:0; }
+}
+@media(min-width:761px) and (max-height:680px) {
+  .partner-art { height:15svh; }
+  .server-stack { width:10svh; }
+  .partner-copy { padding-block:12px; }
 }

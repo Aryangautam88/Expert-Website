@@ -1,6 +1,8 @@
+import { usePrice } from '../session';
+import { usd } from '../data/currency';
 import { useState } from 'react';
 import { ArrowUpRight, ChartCandlestick, ShieldCheck } from 'lucide-react';
-import { EA_PRODUCTS } from '../data/siteData';
+import { EA_PRODUCTS, RISK_LABEL } from '../data/siteData';
 
 const screens = [
   { id: 'ea-01', symbol: 'XAUUSD', interval: 'M15', check: 'Spread within limit', prices: [31, 28, 33, 37, 34, 39, 47, 46, 43, 41, 45, 52, 57, 53, 58, 61, 66, 62, 57, 61, 63, 70, 73, 69, 74, 78, 76] },
@@ -9,10 +11,10 @@ const screens = [
 ];
 
 export function HeroPanel({ interactive = true, primary = false }) {
+  const priceFor = usePrice();
   const Heading = primary ? 'h1' : 'h2';
   const [screen, setScreen] = useState(screens[0]);
   const product = EA_PRODUCTS[screen.id];
-  const preset = product.presets.Balanced;
   return <div className="panel summit" inert={!interactive}>
     <div className="summit-copy">
       <span className="eyebrow">Shenron Global · Expert Advisor</span>
@@ -20,14 +22,14 @@ export function HeroPanel({ interactive = true, primary = false }) {
       <p>Advanced trading automation, engineered for precision. Discover professionally developed Expert Advisors designed to analyse market conditions, execute strategies, and simplify your trading experience.</p>
       <div className="summit-links">
         <a className="btn btn-gold" href="#bots">Explore the bots <ArrowUpRight /></a>
-        <a className="btn btn-ghost" href="#contact/custom">Build my EA</a>
+        <a className="btn btn-ghost" href="#pricing">See pricing</a>
       </div>
     </div>
     <div className="summit-terminal">
       <div className="terminal-title"><ChartCandlestick size={20} />{product.name}<small>Demo</small></div>
-      <div className="terminal-switch" role="group" aria-label="Preview a Dragon">
+      <div className="terminal-switch" role="group" aria-label="Preview an advisor">
         {screens.map(item => <button key={item.id} type="button" aria-pressed={item.id === screen.id} onClick={() => setScreen(item)}>
-          {EA_PRODUCTS[item.id].name.split(' ')[0]}
+          {EA_PRODUCTS[item.id].market}
         </button>)}
       </div>
       <div className="terminal-chart" key={screen.id}>
@@ -46,8 +48,8 @@ export function HeroPanel({ interactive = true, primary = false }) {
         </svg>
       </div>
       <div className="terminal-risk" aria-live="polite">
-        <span>Risk per trade <b>{preset.risk}</b></span>
-        <span>Daily cap <b>{preset.dailyCap}</b></span>
+        <span>Risk per trade <b>{RISK_LABEL}</b></span>
+        <span>Monthly license <b>{usd.format(priceFor(product))}</b></span>
       </div>
       <div className="terminal-check"><ShieldCheck size={17} />{screen.check}</div>
     </div>

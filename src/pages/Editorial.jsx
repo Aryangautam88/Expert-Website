@@ -82,7 +82,7 @@ export function Story() {
         <h2>You keep <em>control.</em></h2>
         <p>We supply the software. Your funds stay with your broker, and you decide which account runs the EA, what limits to set and when to pause it.</p>
         <p>If a trade surprises you, share the symbol, server time and a redacted journal entry. We can trace the decision without your account password.</p>
-        <a className="tlink" href="#contact">Talk to the desk <ArrowUpRight size={18}/></a>
+        <a className="tlink" href="#risk-management">Explore risk controls <ArrowUpRight size={18}/></a>
       </div>
     </section>
     <section className="story-letter">
@@ -90,7 +90,7 @@ export function Story() {
         <span className="imprint">Custom development</span>
         <h2>Have a strategy <em>on paper?</em></h2>
         <p>Bring two examples from your trading journal. Show us a setup you took and a similar one you skipped. We’ll use the difference to define the first rule together.</p>
-        <a className="btn btn-gold" href="#contact/custom">Discuss your strategy <ArrowUpRight size={18}/></a>
+        <a className="btn btn-gold" href="#how">See how custom development works <ArrowUpRight size={18}/></a>
       </div>
     </section>
   </div>;

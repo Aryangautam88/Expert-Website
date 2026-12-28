@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test": "node --test",
+    "start": "node server/start.js",
+    "desk": "node server/desk.js",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"

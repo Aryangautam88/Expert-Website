@@ -1,3 +1,4 @@
+import { RISK_LABEL } from '../data/siteData';
 import { useState } from 'react';
 import { ArrowDown, ArrowRight, Minus, Plus } from 'lucide-react';
 import { Explore } from './Covers';
@@ -42,7 +43,7 @@ export function SizingCover({ stats, stop, setStop, instrument }) {
         <h1>Measure <em>your risk.</em></h1>
         <output>{stats.lot} <small>lots</small></output>
       </div>
-      <p>Move the stop distance to see how the example lot size changes for {stats.amt} at risk. Set your balance and risk percentage below.</p>
+      <p>Move the stop distance to see how the example lot size changes for {stats.amt} at risk. Change the balance below. Planned risk is {RISK_LABEL} per trade.</p>
       <div className="slide-rule">
         <button aria-label="Reduce distance" onClick={()=>setStop(Math.max(5,stop-1))}><Minus/></button>
         <div>
@@ -124,9 +125,9 @@ export function WorksCover() {
   return <section className="cover blueprint">
     <div className="wrap">
       <div><span className="imprint">How it works　/　MQL4 + MQL5</span>
-        <h1>From a rule<br/> <em>to an EA.</em></h1>
-        <p>Follow a trading idea through its first specification, code review and demo session.</p>
-        <Explore>See the process <ArrowDown/></Explore>
+        <h1>How an EA<br/> <em>works.</em></h1>
+        <p>An Expert Advisor reads prices in MetaTrader, checks your trading rules and sends orders to your broker when the conditions match. Learn how to install one and test it on a demo account.</p>
+        <Explore>See installation steps <ArrowDown/></Explore>
       </div>
       <svg viewBox="0 0 530 420" aria-hidden="true">
         <g fill="none" stroke="#43835a" strokeDasharray="5 4" opacity=".65"><path d="M153 0V420M359 0V420M398 0V420M0 225H530M0 124H530M0 310H530"/><circle cx="153" cy="225" r="157"/><circle cx="359" cy="124" r="101"/><circle cx="398" cy="310" r="99"/></g>

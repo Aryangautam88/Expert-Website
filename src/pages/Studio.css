@@ -55,6 +55,8 @@
 .log-paper { border-top:6px solid #1c543e; }
 .log-event { border-block:1px dashed #2d573f4a; padding-block:14px; margin-bottom:18px; font-size:15px; font-weight:620; color:#83561a; }
 .license-fold { background:linear-gradient(135deg,#f1daa1,#fff8df 60%,#e1c187); outline:1px solid #84561d55; outline-offset:-10px; border-radius:18px; }
+.license-fold .imprint { display:flex; gap:12px; align-items:center; }
+.license-fold .advisor-symbol { width:clamp(42px,5vw,64px); border-radius:14px; }
 .license-fold p { color:#624f2d; }
 .cost-ribbon { border-block:1px solid #31553b48; padding-block:28px; }
 .cost-ribbon>div:first-child { display:flex; gap:10px; align-items:center; font-size:14px; font-weight:600; }

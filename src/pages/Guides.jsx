@@ -2,8 +2,8 @@ import { ArrowUpRight } from 'lucide-react';
 
 const guides = {
   terms: {
-    title: 'Keep a record of your order',
-    intro: 'Save your quotation, payment receipt and the version of the terms supplied with your order.',
+    title: 'Keep your quote number',
+    intro: 'You can find quotes requested while logged in under My account. If you used a guest email, save the reference number for support.',
     items: [
       ['Changing brokers or accounts', 'Before moving a license, ask how to deactivate the old installation, whether a transfer fee applies and how long reactivation takes.'],
       ['Custom development', 'Document the entry and exit rules, test period, acceptance criteria and permissions for source code before development begins.'],
@@ -15,7 +15,7 @@ const guides = {
     title: 'Planning a change to your setup?',
     intro: 'A few details help the desk check what will carry over to a new installation.',
     items: [
-      ['Switching platforms', 'Tell us which Dragon you run and which terminal you plan to use. An MT4 installation needs a different file from an MT5 installation.'],
+      ['Switching platforms', 'Tell us which advisor you run and which terminal you plan to use. An MT4 installation needs a different file from an MT5 installation.'],
       ['Moving to a VPS', 'List the terminals you want to run and the one you plan to retire. Ask how to transfer the license and avoid running the same advisor twice.'],
       ['Custom strategy requests', 'Describe one example that should open a trade and one that should be skipped. Include how you would size and exit the position.'],
     ],
@@ -29,7 +29,6 @@ const guides = {
       ['Allow for indicator warm-up', 'Check that both runs have enough price history before the first trade. A moving average needs earlier prices to calculate its first value.'],
       ['Compare with demo execution', 'Match order times and fills against the simulation. Record skipped trades and differences in spread or latency before changing the settings.'],
     ],
-    link: ['#return-calculator', 'Model a scenario'],
   },
 };
 
@@ -41,7 +40,7 @@ export function PageGuide({ page }) {
       <div>
         <h2>{guide.title}</h2>
         <p className="lede">{guide.intro}</p>
-        <a className="tlink" href={guide.link[0]}>{guide.link[1]} <ArrowUpRight size={18} /></a>
+        {guide.link && <a className="tlink" href={guide.link[0]}>{guide.link[1]} <ArrowUpRight size={18} /></a>}
       </div>
       <div>{guide.items.map(([title, text]) => (
         <article className="guide-chapter" key={title}>

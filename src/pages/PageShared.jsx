@@ -17,40 +17,47 @@ export function PageHero({ current, title, accent, lede }) {
   </section>;
 }
 
+const tradingTools = [
+  ['Account limits', 'Risk Management', '#risk-management'],
+  ['Trade size', 'Position Size Calculator', '#calculator'],
+  ['MetaTrader setup', 'VPS Hosting', '#vps'],
+];
+
 const nextPages = {
   'compare-eas': ['Licensing', 'Compare monthly plans', '#pricing'],
-  backtesting: ['Next in Performance', 'Sample Trading Records', '#verified-records'],
   'verified-records': ['Next in Performance', 'Accuracy & Win Rate', '#accuracy'],
   accuracy: ['Next in Performance', 'Trading History Ledger', '#trading-history'],
   'trading-history': ['Next category', 'Tools · Risk Management', '#risk-management'],
-  'risk-management': ['Next in Tools', 'Risk & Profit Calculator', '#calculator'],
-  calculator: ['Next in Tools', 'Trading Timeframe & Sessions', '#timeframes'],
   timeframes: ['Next in Tools', 'VPS Hosting Services', '#vps'],
-  vps: ['Next step', 'MetaTrader setup guides', '#tutorials'],
-  how: ['Next in Resources', 'Setup tutorials', '#tutorials'],
   faq: ['Next section', 'Relationship Manager', '#relationship-manager'],
   disclosure: ['Back to start', 'Home', '#home'],
 };
 
 export function NextPageBridge({ page }) {
+  if (page === 'backtesting' || tradingTools.some(([, , href]) => href === '#' + page)) {
+    return (
+      <nav className="wrap next-page next-tools" aria-label="Related trading tools">
+        {tradingTools.map(link => link[2] !== '#' + page && <PageLink key={link[2]} link={link} />)}
+      </nav>
+    );
+  }
   const product = EA_PRODUCTS[page];
-  const link = product ? ['Next in Products', product.next.label, product.next.href] : nextPages[page];
+  const link = product ? ['Next in Products', 'Compare advisors', '#compare-eas'] : nextPages[page];
   if (!link) return null;
-  const [small, label, href] = link;
+  return <div className="wrap next-page"><PageLink link={link} /></div>;
+}
+
+function PageLink({ link: [small, label, href] }) {
   return (
-    <div className="wrap next-page">
-      <a className="nextlink" href={href}>
-        <span>
-          <small>{small}</small>
-          <b>{label}</b>
-        </span>
-        <span className="arr">
-          <svg>
-            <use href="#arr" />
-          </svg>
-        </span>
-      </a>
-    </div>
+    <a className="nextlink" href={href}>
+      <span>
+        <small>{small}</small>
+        <b>{label}</b>
+      </span>
+      <span className="arr" aria-hidden="true">
+        <svg><use href="#arr" /></svg>
+      </span>
+    </a>
   );
 }
 

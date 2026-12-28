@@ -5,7 +5,7 @@ import './SessionDemo.css';
 const moments = [
   {
     time: '07:45', title: 'Mark the range', action: 'Watching', icon: Telescope,
-    text: 'Gold Dragon marks the morning high. The next candle briefly crosses it, then closes below. In this example, the advisor waits for a close above the line.',
+    text: 'Gold Surge marks the morning high. The next candle briefly crosses it, then closes below. In this example, the advisor waits for a close above the line.',
   },
   {
     time: '08:15', title: 'Check the cost', action: 'Skipped', icon: Pause,
@@ -34,7 +34,7 @@ export function SessionDemo() {
   const active = markers[step];
   return <section className="sec session-demo">
     <div className="wrap">
-      <span className="eyebrow">Gold Dragon · Interactive example</span>
+      <span className="eyebrow">Gold Surge · Interactive example</span>
       <h2>One morning <em>in the market.</em></h2>
       <p className="lede">Follow four decisions on a sample gold chart. Choose a time to see what the advisor checks.</p>
       <div className="session-plot">
@@ -67,7 +67,7 @@ export function SessionDemo() {
           <button aria-label="Next decision" onClick={()=>setStep((step+1)%4)}><ArrowRight /></button>
         </div>
       </div>
-      <div className="session-caption"><small>Illustrative prices and settings · Broker time</small><a className="tlink" href="#ea-01">Explore Gold Dragon <ArrowUpRight size={17}/></a></div>
+      <div className="session-caption"><small>Illustrative prices and settings · Broker time</small><a className="tlink" href="#ea-01">Explore Gold Surge <ArrowUpRight size={17}/></a></div>
     </div>
   </section>;
 }

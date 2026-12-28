@@ -1,3 +1,5 @@
+import { useSession } from '../session';
+import { advisors } from '../data/siteData';
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import { SocialLinks } from './SocialLinks';
 import './SiteFooter.css';
@@ -6,16 +8,16 @@ const year = new Date().getFullYear();
 
 const columns = [
   ['Expert Advisors', [
-    ['Gold Dragon', 'ea-01'], ['Jade Dragon', 'ea-02'], ['Shadow Dragon', 'ea-03'],
+    ...advisors.map(p => [p.name, p.id]),
     ['Compare advisors', 'compare-eas'], ['Pricing', 'pricing'], ['How it works', 'how'],
   ]],
   ['Performance', [
-    ['Results & Feedback', 'results'], ['Backtests', 'backtesting'], ['Sample records', 'verified-records'],
+    ['Results & Feedback', 'results'], ['Backtests', 'backtesting'],
     ['Return calculator', 'return-calculator'], ['Position sizing', 'calculator'], ['Risk controls', 'risk-management'],
   ]],
   ['Resources', [
-    ['Trading hours', 'timeframes'], ['VPS services', 'vps'], ['Tutorials', 'tutorials'],
-    ['FAQ', 'faq'],
+    ['Trading hours', 'timeframes'], ['VPS guide', 'vps'],
+    ['Partner brokers', 'brokers'], ['FAQ', 'faq'],
   ]],
   ['Shenron Global', [
     ['Our story', 'about'], ['Contact', 'relationship-manager'], ['Log in', 'login'], ['Register', 'register'],
@@ -67,6 +69,7 @@ function Valley() {
 const landscape = <Valley />;
 
 export function SiteFooter({ onTop }) {
+  const {user} = useSession();
   return <footer className="site-end">
     <div className="end-invite">
       <h2>Let’s talk <em>strategy.</em></h2>
@@ -83,7 +86,7 @@ export function SiteFooter({ onTop }) {
         </div>
         {columns.map(([heading,links])=><nav key={heading} aria-label={heading}>
           <h3>{heading}</h3>
-          {links.map(([text,id])=><a key={id} href={`#${id}`} onClick={()=>{
+          {links.filter(([,id])=>!user || id!=='register').map(([text,id])=>user && id==='login' ? <a key="account" href="#account">My account</a> : <a key={id} href={`#${id}`} onClick={()=>{
             if (location.hash === '#' + id) onTop();
           }}>{text}</a>)}
         </nav>)}

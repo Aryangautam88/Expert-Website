@@ -1,5 +1,8 @@
-import { ArrowRight, Search } from 'lucide-react';
-import { LICENSE_PLANS } from '../data/siteData';
+import { usePrice } from '../session';
+import { AdvisorSymbol } from './AdvisorSymbol';
+import { ArrowDown, ArrowRight, Search } from 'lucide-react';
+import { usd } from '../data/currency';
+import { advisors } from '../data/siteData';
 
 // Keep section navigation separate from the hash-based page router.
 export function Explore({ children, onSelect, className = 'cover-action', target }) {
@@ -26,18 +29,33 @@ export function Engraving({ count = 48 }) {
   </svg>;
 }
 
-export function PricingCover({ onSelect }) {
+export function PricingCover({ onSelect, term, children }) {
+  const priceFor = usePrice();
   return <section className="cover license-show">
     <div className="wrap">
-      <span className="imprint">Shenron Global　/　Licensing</span>
-      <h1>Choose your <em>license.</em></h1>
-      <p>Select a plan to see your monthly cost or request a custom quote.</p>
-      <div className="license-tray">
-        {LICENSE_PLANS.map((plan,i)=><Explore className="license-card" key={plan.name} onSelect={()=>onSelect(i)}>
-          <Engraving/><span>SHENRON <small>0{i+1}</small></span>
-          <strong>{plan.name}</strong>
-          <span>{['Gold or Jade','All three Dragons','Your own rules'][i]}<ArrowRight/></span>
-        </Explore>)}
+      <div className="license-intro">
+        <span className="imprint">Shenron Global　/　Licensing</span>
+        <h1>Choose your <em>license.</em></h1>
+        <p>Compare all three advisors for your billing period. Select an advisor to see your full estimate.</p>
+        {children}
+        <Explore>Build your plan <ArrowDown/></Explore>
+      </div>
+      <div className="price-printer">
+        <div className="printer-slot" aria-hidden="true"><i/></div>
+        <div className="price-sheet">
+          <div className="sheet-heading">
+            <strong>{term.label} plans</strong><span className="imprint">USD</span>
+          </div>
+          <div aria-live="polite" aria-atomic="true">
+            {advisors.map((plan,i)=><Explore className="price-choice" key={plan.id} onSelect={()=>onSelect(i)}>
+              <AdvisorSymbol product={plan}/>
+              <span>{plan.name.slice(0,-3)}<small>{plan.market}</small></span>
+              <strong>{usd.format(priceFor(plan,term.key))}</strong>
+              <ArrowRight size={18}/>
+            </Explore>)}
+          </div>
+          <div className="sheet-end"><i aria-hidden="true"/>Per advisor · {term.months} {term.months===1?'month':'months'}</div>
+        </div>
       </div>
     </div>
   </section>;

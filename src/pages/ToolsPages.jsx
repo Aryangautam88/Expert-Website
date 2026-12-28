@@ -1,6 +1,5 @@
 import { RiskCover, SizingCover, SessionCover, HostingCover } from './ToolCovers';
 import { RadioTower } from 'lucide-react';
-import { Milestones } from './Forecast';
 import React, { useEffect, useState } from 'react';
 import {
   TIMEFRAME_GUIDE,
@@ -74,20 +73,10 @@ export function CalculatorPage({
   bal,
   setBal,
   rsk,
-  setRsk,
   sl,
   setSl,
   calcStats,
 }) {
-  const [winRate, setWinRate] = useState(58);
-  const [rr, setRr] = useState(2.0);
-  const [tradesPerMo, setTradesPerMo] = useState(24);
-
-  const avgExpectancyR = (winRate / 100) * rr - (1 - winRate / 100);
-  const monthlyPct = avgExpectancyR * rsk * tradesPerMo;
-  const estMonthlyUsd = (bal * monthlyPct) / 100;
-  const qtrBalance = bal * Math.pow(Math.max(0, 1 + monthlyPct / 100), 3);
-
   return (
     <div className="page" data-page="calculator">
       <SizingCover stats={calcStats} stop={sl} setStop={setSl} instrument={instrument}/>
@@ -126,19 +115,7 @@ export function CalculatorPage({
               />
             </div>
             <div className="field">
-              <label htmlFor="calc-rsk">
-                Risk per trade <output>{rsk}%</output>
-              </label>
-              <input
-                id="calc-rsk"
-                type="range"
-                min="0.25"
-                max="5"
-                step="0.25"
-                value={rsk}
-                style={{ '--p': `${((rsk - 0.25) / (5 - 0.25)) * 100}%` }}
-                onChange={(e) => setRsk(Number(e.target.value))}
-              />
+              <div className="ui-row">Risk per trade <output>{rsk}%</output></div>
             </div>
             <div className="field">
               <label htmlFor="calc-sl">
@@ -165,90 +142,13 @@ export function CalculatorPage({
                 <b>{calcStats.lot}</b>
               </div>
             </div>
-            <div className="field">
-              <label>
-                Risk band <output>{calcStats.level}</output>
-              </label>
-              <div className="meter">
-                <i style={{ width: calcStats.widthPct, background: calcStats.bg }} />
-              </div>
-            </div>
+            {calcStats.lot === '0.00' && <p>Even 0.01 lots would exceed the example budget.</p>}
           </div>
-
-          <div className="sp-panel tinted">
-            <span className="eyebrow" style={{ color: 'var(--em2)' }}>
-              Profit &amp; Compounding Projector
-            </span>
-            <h3 style={{ marginTop: 6, color: 'var(--fg)' }}>Monthly expectancy model</h3>
-            <p style={{ marginTop: 6, fontSize: 13.5 }}>
-              Uses your ${bal.toLocaleString('en-US')} balance and {rsk}% risk/trade from the calculator on the left.
-            </p>
-            <div className="field" style={{ marginTop: 18 }}>
-              <label style={{ color: 'var(--muted)' }}>
-                Strategy win rate <output style={{ color: 'var(--em2)' }}>{winRate}%</output>
-              </label>
-              <input
-                type="range"
-                min="35"
-                max="75"
-                step="1"
-                value={winRate}
-                style={{ '--p': `${((winRate - 35) / 40) * 100}%` }}
-                onChange={(e) => setWinRate(Number(e.target.value))}
-              />
-            </div>
-            <div className="field" style={{ marginTop: 14 }}>
-              <label style={{ color: 'var(--muted)' }}>
-                Target Reward : Risk <output style={{ color: 'var(--em2)' }}>1 : {rr}</output>
-              </label>
-              <input
-                type="range"
-                min="1"
-                max="3.5"
-                step="0.1"
-                value={rr}
-                style={{ '--p': `${((rr - 1) / 2.5) * 100}%` }}
-                onChange={(e) => setRr(Number(e.target.value))}
-              />
-            </div>
-            <div className="field" style={{ marginTop: 14 }}>
-              <label style={{ color: 'var(--muted)' }}>
-                Setups per month <output style={{ color: 'var(--em2)' }}>{tradesPerMo} trades</output>
-              </label>
-              <input
-                type="range"
-                min="8"
-                max="60"
-                step="2"
-                value={tradesPerMo}
-                style={{ '--p': `${((tradesPerMo - 8) / 52) * 100}%` }}
-                onChange={(e) => setTradesPerMo(Number(e.target.value))}
-              />
-            </div>
-            <div className="sp-preset-grid">
-              <div className="sp-preset-box">
-                <span>Est. Monthly Return</span>
-                <b style={{ color: monthlyPct >= 0 ? 'var(--em2)' : '#a33a32' }}>
-                  {monthlyPct >= 0 ? '+' : ''}
-                  {monthlyPct.toFixed(1)}%
-                </b>
-              </div>
-              <div className="sp-preset-box">
-                <span>Est. Monthly Profit</span>
-                <b>
-                  {estMonthlyUsd >= 0 ? '+' : ''}${Math.round(estMonthlyUsd).toLocaleString('en-US')}
-                </b>
-              </div>
-              <div className="sp-preset-box">
-                <span>90-Day Compounded</span>
-                <b>${Math.round(qtrBalance).toLocaleString('en-US')}</b>
-              </div>
-            </div>
-            <p className="note" style={{ color: 'var(--muted)', marginTop: 14 }}>
-              This example uses the monthly profit above. Market volatility, spreads and execution costs can change actual returns.
-            </p>
-            <Milestones profit={estMonthlyUsd} />
-            <a className="tlink" href="#return-calculator">Explore longer scenarios →</a>
+          <div className="sp-panel">
+            <h3>How the estimate works</h3>
+            <p>The planned risk is {rsk}% of your account balance. Divide it by the stop distance and the value of a pip per lot, then round down to the nearest 0.01 lot.</p>
+            <p>This example assumes $10 per pip per lot for {instrument}, with {instrument === 'XAUUSD' ? '100 ounces per lot and a $0.10 price move per pip' : '100,000 units per lot and a 0.0001 price move per pip'}. Check the contract size, price increments and lot step with your broker. Fees and slippage can increase losses.</p>
+            <a href="#risk-management" className="tlink">Review risk controls →</a>
           </div>
         </div>
       </section>
@@ -344,15 +244,14 @@ export function VpsServicesPage() {
     <section className="sp-sec">
       <div className="wrap">
         <h2>Compare example configurations.</h2>
-        <p className="lede">These monthly estimates cover hosting only. Confirm server location, backups, support and current rates with the provider.</p>
+        <p className="lede">Shenron does not sell hosting. Use these examples to compare your own providers and test capacity on a demo account.</p>
         <div className="sh-grid hosting-plans">
           {VPS_PLANS.map(plan => <article key={plan.name} className="sh-panel">
             <span className="eyebrow">{plan.hardware}</span>
             <h3>{plan.name}</h3>
-            <b className="hosting-price">${plan.monthly} <small>/ month</small></b>
             <strong>{plan.use}</strong>
             <p>{plan.check}</p>
-            <a className="tlink" href="#contact/vps">Ask about {plan.name} →</a>
+            <a className="tlink" href="#contact/vps">Ask about VPS setup →</a>
           </article>)}
         </div>
       </div>

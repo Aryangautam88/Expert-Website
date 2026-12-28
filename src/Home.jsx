@@ -1,17 +1,15 @@
-import { FieldNotes } from './pages/FieldNotes';
+import { InstallGuide } from './pages/InstallGuide';
 import { observeSections } from './pages/sectionMotion';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import './Home.css';
 import './pages/Subpages.css';
 import './pages/StorePages.css';
-import { PageHero, NextPageBridge } from './pages/PageShared';
-import { PageGuide } from './pages/Guides';
+import { PageHero } from './pages/PageShared';
 import { HelpCover } from './pages/Covers';
-import { Chapters } from './pages/Chapters';
 import RiskNotice from './pages/RiskNotice';
 import { ReturnCalculator } from './pages/Projection';
-import { OurBots, PartnerSections, Community, RuleExample } from './pages/DragonSections';
+import { OurBots, Community, RuleExample } from './pages/DragonSections';
 import './pages/Dragons.css';
 import './pages/Features.css';
 import './pages/Editorial.css';
@@ -19,8 +17,6 @@ import './pages/Trading.css';
 import './pages/Covers.css';
 import './pages/Showroom.css';
 import './pages/ToolCovers.css';
-import './pages/ReportCovers.css';
-import './pages/Profiles.css';
 import './pages/AdvisorDetails.css';
 import { WorksCover } from './pages/ToolCovers';
 import { SiteFooter } from './pages/SiteFooter';
@@ -28,6 +24,8 @@ import { HeroPanel } from './pages/Laptop';
 import { HomeCalculator, PlanSelector, StorePage } from './pages/StorePages';
 import {
   CONTACT_TOPICS,
+  RISK_PERCENT,
+  RISK_LABEL,
   FAQ_ITEMS_EXPANDED,
   LEGACY_ALIASES,
   NAV_GROUPS,
@@ -36,23 +34,21 @@ import {
 } from './data/siteData';
 import { ProductDetailPage } from './pages/ProductsPages';
 import { CompareEasPage } from './pages/CompareEasPage';
-import {
-  AccuracyPage,
-  BacktestingPage,
-  TradingHistoryPage,
-  VerifiedRecordsPage,
-} from './pages/PerformancePages';
+import { BacktestingPage } from './pages/PerformancePages';
+import { RiskExample, SetupGuide } from './pages/SetupGuide';
+import './pages/Market.css';
 import {
   CalculatorPage,
   RiskManagementPage,
   TimeframesPage,
   VpsServicesPage,
 } from './pages/ToolsPages';
-import { TutorialsPage } from './pages/ResourcesPages';
-import { AuthPage, RelationshipManagerPage } from './pages/SupportAndAuthPages';
+import { Account, Brokers } from './pages/Account';
+import { useSession } from './session';
+import { RelationshipManagerPage } from './pages/SupportAndAuthPages';
 
 const INITIAL_SWITCHES = [
-  { key: 'daily', title: 'Daily loss cap', desc: 'Stops new trades after 3% daily loss', on: true },
+  { key: 'daily', title: 'Daily loss cap', desc: 'Stops new trades after a ' + RISK_LABEL + ' daily loss', on: true },
   { key: 'equity', title: 'Equity stop', desc: 'Closes all below your account floor', on: true },
   { key: 'news', title: 'News pause', desc: 'No entries 15 min around major news', on: true },
   { key: 'spread', title: 'Spread guard', desc: 'Skips entries when spreads widen', on: true },
@@ -67,6 +63,10 @@ const contactInterest = () => {
 const getHashRoute = () => {
   if (contactInterest()) return 'relationship-manager';
   const raw = window.location.hash.slice(1);
+  const auth = raw.match(/^(login|register)\/(?:brokers\/ea-0[123]\/(?:monthly|quarterly|yearly)\/[0-7]|pricing\/ea-0[123]\/(?:monthly|quarterly|yearly))$/);
+  if (auth) return auth[1];
+  if (/^brokers\/ea-0[123](?:\/(?:monthly|quarterly|yearly))?(?:\/[0-7])?$/.test(raw)) return 'brokers';
+  if (/^pricing\/ea-0[123](?:\/(monthly|quarterly|yearly))?$/.test(raw)) return 'pricing';
   if (/^backtesting\/ea-0[123]$/.test(raw)) return 'backtesting';
   const h = LEGACY_ALIASES[raw] || raw;
   return VALID_PAGE_IDS.has(h) ? h : 'home';
@@ -75,7 +75,7 @@ const getHashRoute = () => {
 const TV_SYMBOLS = [
   { id: 'OANDA:XAUUSD', label: 'XAUUSD' },
   { id: 'OANDA:EURUSD', label: 'EURUSD' },
-  { id: 'COINBASE:BTCUSD', label: 'BTCUSD' },
+  { id: 'OANDA:NAS100USD', label: 'NAS100' },
 ];
 
 const BOT_STAGES = [
@@ -94,8 +94,8 @@ const BOT_STAGES = [
     label: 'Verify Risk',
     tag: 'Pre-Trade Guard',
     title: 'Size the position',
-    desc: 'With a 1% risk setting, a wider stop calls for a smaller position. The advisor checks the proposed order against the remaining daily loss budget.',
-    facts: ['Risk: Fixed 1.0%', 'Max spread: 2.5 pips', 'Daily DD cap: Guarded'],
+    desc: 'With a ' + RISK_LABEL + ' risk setting, a wider stop calls for a smaller position. The advisor checks the proposed order against the remaining daily loss budget.',
+    facts: ['Risk: Fixed ' + RISK_LABEL, 'Max spread: 2.5 pips', 'Daily DD cap: Guarded'],
   },
   {
     id: 2,
@@ -104,7 +104,7 @@ const BOT_STAGES = [
     tag: 'Auto Management',
     title: 'Set the exit with the order',
     desc: 'The order includes a stop loss and a profit target. In this example the stop moves to the entry price once the trade gains as much as it originally risked.',
-    facts: ['Orders: Example settings', 'Reward ratio: 1 : 2.0', 'Trailing SL: Automatic'],
+    facts: ['Orders: Example settings', 'Risk per trade: ' + RISK_LABEL, 'Trailing SL: Automatic'],
   },
 ];
 
@@ -310,7 +310,9 @@ function Questions({ query = '' }) {
 }
 
 export default function Home() {
+  const { user } = useSession();
   const [page, setPage] = useState(getHashRoute);
+  const [routeHash, setRouteHash] = useState(window.location.hash);
   const [query, setQuery] = useState('');
   const [leaving, setLeaving] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -322,7 +324,7 @@ export default function Home() {
   // Risk calculator state
   const [instrument, setInstrument] = useState('XAUUSD');
   const [bal, setBal] = useState(10000);
-  const [rsk, setRsk] = useState(1);
+  const rsk = RISK_PERCENT;
   const [sl, setSl] = useState(30);
   const [switches, setSwitches] = useState(INITIAL_SWITCHES);
 
@@ -337,8 +339,6 @@ export default function Home() {
     msg: '',
   });
   const [summaryText, setSummaryText] = useState('');
-  const [copyLabel, setCopyLabel] = useState('Copy request');
-  const [heroEmail, setHeroEmail] = useState('');
 
   // Scene refs (exact zoom into laptop -> hero panel)
   const sceneRef = useRef(null);
@@ -371,23 +371,11 @@ export default function Home() {
 
   const calcStats = useMemo(() => {
     const amt = (bal * rsk) / 100;
-    const lot = Math.max(0.01, Math.floor((amt / (sl * 10)) * 100) / 100);
-    const widthPct = Math.min(100, (rsk / 5) * 100);
-    let level = 'Conservative';
-    let bg = 'var(--ok)';
-    if (rsk > 1 && rsk <= 2.5) {
-      level = 'Moderate';
-      bg = 'linear-gradient(90deg,var(--ok),var(--warn))';
-    } else if (rsk > 2.5) {
-      level = 'Aggressive';
-      bg = 'linear-gradient(90deg,var(--warn),var(--bad))';
-    }
+    // Example contract assumes USD 10 per pip for a full lot.
+    const hundredths = Math.floor(amt * 10 / sl);
     return {
-      amt: '$' + Math.round(amt).toLocaleString('en-US'),
-      lot: lot.toFixed(2),
-      widthPct: `${widthPct}%`,
-      level,
-      bg,
+      amt: '$' + amt.toLocaleString('en-US'),
+      lot: (hundredths / 100).toFixed(2),
     };
   }, [bal, rsk, sl]);
 
@@ -443,11 +431,13 @@ export default function Home() {
       }
       setOpenDrop(null);
       if (next === page) {
-        backToTop();
+        setRouteHash(window.location.hash);
+        if (!window.location.hash.startsWith('#backtesting/')) backToTop();
         return;
       }
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduce) {
+        setRouteHash(window.location.hash);
         setPage(next);
         setMenuOpen(false);
         window.scrollTo({ top: 0, behavior: "instant" });
@@ -458,6 +448,7 @@ export default function Home() {
       setLeaving(true);
       setTimeout(() => {
         setLeaving(false);
+        setRouteHash(window.location.hash);
         setPage(getHashRoute());
         setMenuOpen(false);
         if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true, force: true });
@@ -678,7 +669,9 @@ export default function Home() {
       const approach = 0.62;
       const reveal = 1 - approach;
       if (runway > 0 && -r.top >= runway * (approach + reveal * 0.9)) {
-        afterZoom.current = Math.max(0, -r.top - runway);
+        // Absorb the end of a wheel tick, but preserve deliberate jumps past the scene.
+        const overflow = -r.top - runway;
+        afterZoom.current = overflow > H * .2 ? overflow : 0;
         setIntroDone(true);
         return;
       }
@@ -705,7 +698,7 @@ export default function Home() {
       txt.inert = p > 0.1;
       txt.style.pointerEvents = p > 0.1 ? 'none' : '';
       if (scCueRef.current) scCueRef.current.style.opacity = `${1 - clamp(p / 0.08)}`;
-      if (scShadeRef.current) scShadeRef.current.style.opacity = `${1 - clamp(p / 0.25)}`;
+      if (scShadeRef.current) scShadeRef.current.style.opacity = `${1 - clamp((p - approach) / reveal)}`;
 
       // Keep peripheral + top-center sky blur constant during scenic scroll while keeping table/chair sharp
       const blurEl = scEdgeBlurRef.current;
@@ -841,7 +834,7 @@ export default function Home() {
           fill.style.height = `${height}px`;
           fill.style.transform = `translate3d(${left}px,${top}px,0)`;
           fill.style.borderRadius = `${(W <= 840 ? 0 : Math.min(32, W * 0.023)) * fit}px`;
-          fill.style.boxShadow = W > 840 && fit ? `0 32px 78px -56px rgba(16,62,47,${0.5 * fit})` : 'none';
+          fill.style.boxShadow = W > 840 && fit ? `inset 0 0 0 1px rgba(71,101,86,${.53*fit}), inset 0 0 0 3px rgba(255,255,255,${.6*fit}), 0 18px 48px -28px rgba(20,61,50,${.4*fit})` : "none";
         }
 
         if (isMobHero || isPortrait) {
@@ -905,8 +898,8 @@ export default function Home() {
           const offset = progress - 0.5;
           const textX = window.innerWidth * 0.6 - progress * deckText.scrollWidth;
           deckText.style.setProperty('--dx', `${textX}px`);
-          deck.style.setProperty('--turn', `${-50 * offset}deg`);
-          deck.style.setProperty('--lift', `${40 * offset}px`);
+          deck.style.setProperty('--turn', `${-18 * offset}deg`);
+          deck.style.setProperty('--lift', `${16 * offset}px`);
         }
 
         if (!reduce && slSecRef.current) {
@@ -1052,27 +1045,6 @@ export default function Home() {
     setSwitches((prev) => prev.map((s) => (s.key === key ? { ...s, on: !s.on } : s)));
   };
 
-  const handleContactSubmit = (e) => {
-    e.preventDefault();
-    const txt = `Hello Shenron Global,\n\nName: ${formData.name.trim()}\nEmail: ${formData.email.trim()}\nWhatsApp / Telegram: ${
-      formData.wa.trim() || '-'
-    }\nPlatform: ${formData.pf}\nInterested in: ${formData.interest}\n\nMessage:\n${
-      formData.msg.trim() || '-'
-    }`;
-    setSummaryText(txt);
-  };
-
-  const handleCopySummary = async () => {
-    try {
-      await navigator.clipboard.writeText(summaryText);
-      setCopyLabel('Copied');
-      setTimeout(() => setCopyLabel('Copy request'), 1800);
-    } catch {
-      setCopyLabel('Selected, press Ctrl+C');
-    }
-  };
-
-
   return (
     <>
       <div className="cring" ref={cringRef} aria-hidden="true" />
@@ -1196,15 +1168,15 @@ export default function Home() {
 
               <li className="mob-only">
                 <a
-                  href="#login"
+                  href={user ? '#account' : '#login'}
                   className={`nav-login${page === 'login' ? ' act' : ''}`}
                   onClick={() => setMenuOpen(false)}
-                >Log in</a>
+                >{user ? 'My account' : 'Log in'}</a>
               </li>
             </ul>
 
             <div className="nav-auth">
-              <a href="#login" className={`nav-login${page === 'login' ? ' act' : ''}`}>Log in</a>
+              <a href={user ? '#account' : '#login'} className={`nav-login${page === 'login' ? ' act' : ''}`}>{user ? 'My account' : 'Log in'}</a>
             </div>
 
             <button
@@ -1283,27 +1255,7 @@ export default function Home() {
                       Automate gold, forex and index strategies on MT4 and MT5. See the rules behind each entry, exit and skipped trade.
                     </p>
                     <div className="sc-actions">
-                      <form
-                        className="sc-pill-form"
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          if (heroEmail.trim()) {
-                            setFormData((prev) => ({ ...prev, email: heroEmail.trim() }));
-                          }
-                          window.location.hash = '#contact/custom';
-                        }}
-                      >
-                        <input
-                          type="email"
-                          aria-label="Work email"
-                          placeholder="Enter your email"
-                          value={heroEmail}
-                          onChange={(e) => setHeroEmail(e.target.value)}
-                        />
-                        <button type="submit" className="sc-cta-main">
-                          Build my EA
-                        </button>
-                      </form>
+                      <a href="#pricing" className="sc-cta-main">View pricing</a>
                       <a href="#advisors" className="sc-cta-ghost">
                         Explore EAs
                       </a>
@@ -1330,13 +1282,13 @@ export default function Home() {
 
             <OurBots deckRef={deckRef} />
             <PlanSelector />
-            <PartnerSections />
+            <SetupGuide />
             <section className="sec ea-walkthrough">
               <div className="wrap sh-split">
                 <div className="walk-copy">
                   <span className="eyebrow">How an EA works</span>
                   <h2>From a price move <span className="grad">to a decision.</span></h2>
-                  <p className="lede">A candle closes above the morning high. Gold Dragon checks the session, the spread and your loss limit before it can send an order.</p>
+                  <p className="lede">A candle closes above the morning high. Gold Surge checks the session, the spread and your loss limit before it can send an order.</p>
                   <p className="lede">If the gap between the buy and sell prices reaches 2.5 pips, this example skips the entry. The chart shows market prices separately from the sample rules.</p>
                   <a href="#how" className="tlink">See the full process →</a>
                 </div>
@@ -1362,115 +1314,7 @@ export default function Home() {
               </div>
             </section>
 
-            {/* Protection */}
-            <section className="sec sec-protect">
-              <div className="wrap">
-                <div className="prot-head">
-                  <div className="sec-head" style={{ margin: 0 }}>
-                    <span className="eyebrow">
-                      Protection
-                    </span>
-                    <h2>
-                      Set limits <span className="grad">before entry.</span>
-                    </h2>
-                  </div>
-                  <a href="#risk-management" className="tlink">
-                    Explore full risk engine{' '}
-                    <svg width="16" height="16">
-                      <use href="#arr" />
-                    </svg>
-                  </a>
-                </div>
-
-                <div className="rows">
-                  <div className="prow" data-r>
-                    <div className="prow-copy">
-                      <span className="prow-idx">01 · Daily Hard Halt</span>
-                      <h3>Daily loss cap</h3>
-                      <p>
-                        When your daily loss limit is reached, the EA halts all new entries until
-                        the next trading session. Check the reset time against your broker’s clock.
-                      </p>
-                    </div>
-                    <div className="ui prow-card">
-                      <div className="ui-b">
-                        <div className="ui-row">
-                          <span className="ui-k">Example daily budget</span>
-                          <span className="ui-v">1.86% / 3.0%</span>
-                        </div>
-                        <div className="meterbar" style={{ height: 8 }}>
-                          <i style={{ width: '62%' }} />
-                        </div>
-                        <div className="prow-foot">
-                          <div className="logline">
-                            <em>●</em> Buffer remaining: 1.14%
-                          </div>
-                          <span className="prow-pill ok">Entries Permitted</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="prow" data-r>
-                    <div className="prow-copy">
-                      <span className="prow-idx">02 · Account equity</span>
-                      <h3>Equity floor stop</h3>
-                      <p>
-                        When equity falls to the threshold you set, the EA requests that open positions close. The final fill can differ from the trigger price.
-                      </p>
-                    </div>
-                    <div className="ui prow-card">
-                      <div className="ui-b">
-                        <div className="prow-eq-grid">
-                          <div>
-                            <span className="ui-k">Account Floor</span>
-                            <b className="prow-num">$9,200</b>
-                          </div>
-                          <div>
-                            <span className="ui-k">Example equity</span>
-                            <b className="prow-num pos">$10,140</b>
-                          </div>
-                        </div>
-                        <div className="prow-foot">
-                          <div className="logline">
-                            <em>●</em> +$940 cushion above cutoff
-                          </div>
-                          <span className="prow-pill ok">Shield Armed</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="prow" data-r>
-                    <div className="prow-copy">
-                      <span className="prow-idx">03 · Toggle Controls</span>
-                      <h3>Permission switches</h3>
-                      <p>
-                        Try the example switches here. To change a running advisor, edit its inputs in MetaTrader.
-                      </p>
-                    </div>
-                    <div className="ui prow-card">
-                      <div className="ui-b">
-                        {switches.slice(0, 3).map((sw) => (
-                          <div className="ui-row" key={sw.key}>
-                            <span style={{ fontSize: 13.5, fontWeight: 500 }}>{sw.title}</span>
-                            <button
-                              type="button"
-                              role="switch"
-                              aria-checked={sw.on}
-                              aria-label={sw.title}
-                              className={`sw${sw.on ? ' on' : ''}`}
-                              onClick={() => handleToggleSwitch(sw.key)}
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-
+            <RiskExample />
             <HomeCalculator />
             <Community />
             <section className="sec home-questions">
@@ -1490,58 +1334,11 @@ export default function Home() {
         {page === 'compare-eas' && <CompareEasPage />}
 
         {/* PERFORMANCE */}
-        {page === 'backtesting' && <BacktestingPage />}
-        {page === 'verified-records' && <VerifiedRecordsPage />}
-        {page === 'accuracy' && <AccuracyPage />}
-        {page === 'trading-history' && <TradingHistoryPage />}
-
-        {/* HOW IT WORKS */}
+        {page === 'backtesting' && <BacktestingPage key={routeHash} />}
         {page === 'how' && (
           <div className="page" data-page="how">
             <WorksCover/>
-
-            <section className="sec" style={{ paddingTop: 40 }}>
-              <div className="wrap split">
-                <div className="vsteps" ref={stepsRef}>
-                  <div className="vrail">
-                    <i />
-                  </div>
-                  <div className="step">
-                    <div className="n">01</div>
-                    <h3>Share your strategy</h3>
-                    <p>
-                      Send your entry, exit and risk rules as a document, a chart walkthrough or on a
-                      call. We ask questions until every rule is clear.
-                    </p>
-                  </div>
-                  <div className="step">
-                    <div className="n">02</div>
-                    <h3>We code &amp; backtest</h3>
-                    <p>
-                      Our developers write the EA in MQL4 or MQL5 and run it across years of historical
-                      data. You get the full report.
-                    </p>
-                  </div>
-                  <div className="step">
-                    <div className="n">03</div>
-                    <h3>Forward test on demo</h3>
-                    <p>
-                      The EA trades a demo account in live market conditions. You review every trade and
-                      we fine-tune.
-                    </p>
-                  </div>
-                  <div className="step">
-                    <div className="n">04</div>
-                    <h3>Go live on VPS</h3>
-                    <p>
-                      We help install it on your MetaTrader and VPS, then stay on hand for tweaks and
-                      updates.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </section>
-
+            <InstallGuide stepsRef={stepsRef}/>
             <RuleExample />
             <section id="s-engine" ref={engRef}>
               <div className="pin">
@@ -1600,9 +1397,9 @@ export default function Home() {
                           your daily limits.
                         </p>
                         <div className="readout">
-                          <span className="t">risk</span> <span className="g">1.0%</span> of balance
+                          <span className="t">risk</span> <span className="g">{RISK_LABEL}</span> of balance
                           <br />
-                          <span className="t">daily used</span> 0.4% / 3%
+                          <span className="t">daily used</span> 0.4% / {RISK_LABEL}
                           <br />
                           <span className="t">lot</span> <span className="g">0.10</span>
                         </div>
@@ -1628,32 +1425,12 @@ export default function Home() {
               </div>
             </section>
 
-            <section className="sec">
-              <div className="wrap">
-                <div className="sec-head">
-                  <span className="eyebrow">
-                    <b>✦</b> What you receive
-                  </span>
-                  <h2>
-                    Everything to <span className="grad">run it yourself.</span>
-                  </h2>
-                </div>
-                <div className="deliver">
-                  {[
-                    ['.ex5', 'The EA file', 'Compiled for MT4 (.ex4) or MT5 (.ex5), ready to attach to a chart.'],
-                    ['.set', 'Preset files', 'Conservative and standard risk settings, loaded in one click.'],
-                    ['.pdf', 'Backtest report', 'How the logic behaved on historical data, with drawdown figures.'],
-                    ['.pdf', 'Setup guide', 'Step-by-step install for MetaTrader and your VPS.'],
-                    ['.mq5', 'Source code', 'Optional on custom builds, so you fully own the logic.'],
-                    ['24/5', 'Ongoing support', 'Help with installs, broker changes and updates.'],
-                  ].map(([ico, title, desc]) => (
-                    <article className="card" data-r key={title}>
-                      <div className="fileico">{ico}</div>
-                      <h3>{title}</h3>
-                      <p>{desc}</p>
-                    </article>
-                  ))}
-                </div>
+            <section className="sg-section sg-paper">
+              <div className="sg-width">
+                <h2>EA missing from <em>Navigator?</em></h2>
+                <p>Check that you opened the data folder from the same terminal where you want to run the EA. Confirm the file matches your platform and restart the terminal.</p>
+                <p>If the EA loads but places no orders, check both trading permissions, the market session and the Experts log. A valid setup may take time. Keep your risk limits in place.</p>
+                <a className="btn btn-gold" href="#contact">Get setup help</a>
               </div>
             </section>
           </div>
@@ -1670,7 +1447,6 @@ export default function Home() {
             bal={bal}
             setBal={setBal}
             rsk={rsk}
-            setRsk={setRsk}
             sl={sl}
             setSl={setSl}
             calcStats={calcStats}
@@ -1680,8 +1456,7 @@ export default function Home() {
         {page === 'vps' && <VpsServicesPage />}
 
         {/* RESOURCES */}
-        {page === 'tutorials' && <TutorialsPage />}
-        {['bots', 'pricing', 'results', 'about', 'terms'].includes(page) && <StorePage page={page} />}
+        {['bots', 'pricing', 'results', 'about', 'terms'].includes(page) && <StorePage key={routeHash} page={page} />}
         {page === 'return-calculator' && <ReturnCalculator />}
 
         {/* FAQ */}
@@ -1703,14 +1478,12 @@ export default function Home() {
             setFormData={setFormData}
             summaryText={summaryText}
             setSummaryText={setSummaryText}
-            copyLabel={copyLabel}
-            onSubmit={handleContactSubmit}
-            onCopy={handleCopySummary}
           />
         )}
 
         {/* CLIENT AUTH */}
-        {(page === 'login' || page === 'register') && <AuthPage key={`portal-${page}`} mode={page} />}
+        {['login','register','reset','account'].includes(page) && <Account key={routeHash} mode={page}/>}
+        {page === 'brokers' && <Brokers key={routeHash}/>}
 
         {/* RISK DISCLOSURE */}
         {page === 'disclosure' && (
@@ -1718,12 +1491,6 @@ export default function Home() {
             <PageHero current="Risk disclosure" title="Understand" accent="the risks." lede="Read about the limits of automation, historical tests and trading with leverage before using an advisor." />
             <section className="sec" style={{ paddingTop: 20 }}>
               <div className="wrap narrow legal">
-                <p>
-                  <em>
-                    Template text. Please have it reviewed by your compliance or legal advisor before
-                    publishing.
-                  </em>
-                </p>
                 <h2>Trading involves risk</h2>
                 <p>
                   Trading foreign exchange, gold and other leveraged products carries a high level of
@@ -1751,12 +1518,6 @@ export default function Home() {
             </section>
           </div>
         )}
-        {page !== 'home' && <React.Fragment key={page}>
-          <FieldNotes page={page} />
-          <PageGuide page={page} />
-          <Chapters page={page} />
-          <NextPageBridge page={page} />
-        </React.Fragment>}
       </main>
 
       <SiteFooter onTop={backToTop} />

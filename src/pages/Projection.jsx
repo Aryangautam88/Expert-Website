@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Forecast } from './Forecast';
-import { EA_PRODUCTS } from '../data/siteData';
+import { EA_PRODUCTS, RISK_LABEL } from '../data/siteData';
 import { GrowthCover } from './ToolCovers';
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -27,7 +27,7 @@ export function Projection() {
     <div className="scenario">
       <h3>Build your scenario</h3>
       <div className="sh-options advisor-choice" role="group" aria-label="Advisor scenario">
-        {Object.values(EA_PRODUCTS).map(product => <button key={product.id} type="button" aria-pressed={advisor === product.id} onClick={() => setAdvisor(product.id)}><i data-advisor={product.id} />{product.name.split(' ')[0]}</button>)}
+        {Object.values(EA_PRODUCTS).map(product => <button key={product.id} type="button" aria-pressed={advisor === product.id} onClick={() => setAdvisor(product.id)}><i data-advisor={product.id} />{product.market}</button>)}
       </div>
       <label>Starting capital (USD)
         <input type="number" min="1" max="100000000" value={capital} onChange={event => setCapital(event.target.value)} />
@@ -48,7 +48,7 @@ export function Projection() {
         <button type="button" aria-pressed={compound} onClick={() => setCompound(true)}>Reinvest gains</button>
         <button type="button" aria-pressed={!compound} onClick={() => setCompound(false)}>Withdraw monthly</button>
       </div>
-      <p>Each Dragon starts at a hypothetical 1% per month. Try different assumptions, including losses. The examples exclude taxes, fees and trading costs.</p>
+      <p>The monthly return is a hypothetical input, separate from the {RISK_LABEL} trade risk. Try different assumptions, including losses. The examples exclude taxes, fees and trading costs.</p>
     </div>
     {valid ? <Forecast
       key={[advisor, principal, rate, months, compound].join('/')}

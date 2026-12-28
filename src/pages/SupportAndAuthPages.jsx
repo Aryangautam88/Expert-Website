@@ -2,21 +2,31 @@ import { CONTACT_TOPICS } from '../data/siteData';
 import { ContactChannels } from './Features';
 import { ContactCover } from './ContactCover';
 import React, { useState } from 'react';
-import { Engraving } from './Covers';
+import { api } from '../session';
 
 export function RelationshipManagerPage({
   formData,
   setFormData,
   summaryText,
   setSummaryText,
-  copyLabel,
-  onSubmit,
-  onCopy,
 }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function onSubmit(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      const {id} = await api('contact',formData);
+      setSummaryText('Request #' + id + ' received');
+      setFormData(current=>({...current, msg:'', wa:'', name:'', email:''}));
+    } catch(e) { setError(e.message); }
+    finally { setBusy(false); }
+  }
   const topics = [
     ['Choose an advisor', CONTACT_TOPICS['ea-01'], 'Compare instruments, platforms and license options.'],
     ['Plan a custom build', CONTACT_TOPICS.custom, 'Describe the trade you want to automate and the conditions that should stop it.'],
-    ['Set up a VPS', CONTACT_TOPICS.vps, 'Ask about server location, hosting options and terminal capacity.'],
+    ['Get VPS setup help', CONTACT_TOPICS.vps, 'Ask about server location, hosting options and terminal capacity.'],
   ];
 
   return (
@@ -26,7 +36,7 @@ export function RelationshipManagerPage({
         <div className="wrap">
           <div className="topic-options" role="group" aria-label="Contact topic">
             {topics.map(([title, topic, text]) => (
-              <button type="button" key={topic} aria-pressed={formData.interest === topic || (topic === CONTACT_TOPICS['ea-01'] && ![CONTACT_TOPICS.custom, CONTACT_TOPICS.vps].includes(formData.interest))}
+              <button type="button" key={topic} aria-pressed={formData.interest === topic || (topic === CONTACT_TOPICS['ea-01'] && ![CONTACT_TOPICS.custom, CONTACT_TOPICS.vps, CONTACT_TOPICS.recovery].includes(formData.interest))}
                 onClick={() => {
                   setSummaryText('');
                   setFormData({ ...formData, interest: topic });
@@ -44,7 +54,7 @@ export function RelationshipManagerPage({
                     Full name
                     <input
                       required
-                      autoComplete="name"
+                      maxLength={80} autoComplete="name"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     />
@@ -54,7 +64,7 @@ export function RelationshipManagerPage({
                     <input
                       type="email"
                       required
-                      autoComplete="email"
+                      maxLength={254} autoComplete="email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     />
@@ -62,7 +72,7 @@ export function RelationshipManagerPage({
                   <label>
                     WhatsApp / Telegram
                     <input
-                      autoComplete="tel"
+                      maxLength={80} autoComplete="tel"
                       value={formData.wa}
                       onChange={(e) => setFormData({ ...formData, wa: e.target.value })}
                     />
@@ -88,15 +98,16 @@ export function RelationshipManagerPage({
                     </select>
                   </label>
                   <label className="full">
-                    Message for your Relationship Manager
+                    {formData.interest === CONTACT_TOPICS.recovery ? 'Request a reset code for your registered email. Leave out passwords and codes.' : 'Message for your Relationship Manager'}
                     <textarea
-                      placeholder="Share your broker, target risk %, or custom strategy rules..."
+                      maxLength={2000} placeholder="How can we help? Leave out passwords and private account details."
                       value={formData.msg}
                       onChange={(e) => setFormData({ ...formData, msg: e.target.value })}
                     />
                   </label>
-                  <button className="btn btn-gold full" type="submit">
-                    Review my message{' '}
+                  {error && <p className="full" role="alert">{error}</p>}
+                  <button className="btn btn-gold full" type="submit" disabled={busy}>
+                    {busy ? 'Sending…' : 'Send message'}
                     <svg>
                       <use href="#arr" />
                     </svg>
@@ -104,20 +115,9 @@ export function RelationshipManagerPage({
                 </form>
               ) : (
                 <div className="summary show">
-                  <h3>Briefing ready to send</h3>
-                  <p style={{ color: 'var(--muted)' }}>
-                    Check your details and open the draft in your email app to send it to the support desk.
-                  </p>
-                  <pre>{summaryText}</pre>
-                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                    <a className="btn btn-gold" href={`mailto:support@shenronglobal.ae?subject=${encodeURIComponent(formData.interest)}&body=${encodeURIComponent(summaryText)}`}>Open email draft</a>
-                    <button className="btn btn-ink" type="button" onClick={onCopy}>
-                      {copyLabel}
-                    </button>
-                    <button className="btn btn-ghost" type="button" onClick={() => setSummaryText('')}>
-                      Edit request
-                    </button>
-                  </div>
+                  <h3 role="status">{summaryText}</h3>
+                  <p>Your message is in the support inbox. Keep the request number for follow-up. {formData.interest === CONTACT_TOPICS.recovery && <a className="tlink" href="#reset">Enter a reset code</a>}</p>
+                  <button className="btn btn-ghost" type="button" onClick={() => setSummaryText('')}>Send another message</button>
                 </div>
               )}
             </div>
@@ -170,151 +170,6 @@ export function RelationshipManagerPage({
         </div>
       </section>
       <ContactChannels />
-    </div>
-  );
-}
-
-export function AuthPage({ mode = 'login' }) {
-  const isLogin = mode === 'login';
-  const [showPw, setShowPw] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [email, setEmail] = useState('');
-  const [name, setName] = useState('');
-  const [platform, setPlatform] = useState('MT5');
-
-  const handleAuthSubmit = (e) => {
-    e.preventDefault();
-    setSubmitted(true);
-  };
-
-  return (
-    <div className="page" data-page={mode}>
-      <section className={'cover portal ' + mode}>
-        <div className="wrap">
-          <div className="sp-auth-wrap">
-            <div className="sp-auth-side">
-              <span className="imprint">Client portal　/　Preview</span>
-              <h1>{isLogin ? 'Welcome' : 'Your trader'} <em>{isLogin ? 'back.' : 'profile.'}</em></h1>
-              <p className="lede">This is a preview of the client portal. Use sample details to explore the form. For a license or help with MetaTrader, <a href="#contact">contact our team</a>.</p>
-              {!isLogin && <div className="member-pass">
-                <Engraving/>
-                <span>Shenron Global</span>
-                <b>{name.trim() || 'Your name'}</b>
-                <span>Sample profile　·　{platform}</span>
-              </div>}
-            </div>
-
-            <div className="sp-auth-card">
-              {submitted ? (
-                <div className="sp-alert-ok">
-                  <h3 style={{ marginBottom: 8 }}>
-                    {isLogin ? 'Sign-in preview' : 'Trader profile preview'}
-                  </h3>
-                  <p style={{ fontSize: 14, lineHeight: 1.55 }}>
-                    {isLogin
-                      ? `You entered ${email}. No verification email was sent. Contact our team for account access.`
-                      : `Your sample profile for ${name} (${platform} · ${email}) is complete. Contact our team to request access.`}
-                  </p>
-                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
-                    <a href="#relationship-manager" className="btn btn-gold">
-                      Go to Relationship Manager
-                    </a>
-                    <button type="button" className="btn btn-ghost" onClick={() => setSubmitted(false)}>
-                      Reset form
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <form onSubmit={handleAuthSubmit}>
-                  <h2 style={{ fontSize: 28, marginBottom: 6 }}>
-                    {isLogin ? 'Sign in to the client portal' : 'Create trader account'}
-                  </h2>
-                  <p style={{ color: 'var(--muted)', fontSize: 14, marginBottom: 22 }}>
-                    {isLogin ? 'Need access first? ' : 'Already have credentials? '}
-                    <a
-                      href={isLogin ? '#register' : '#login'}
-                      style={{ color: 'var(--em2)', fontWeight: 600 }}
-                    >
-                      {isLogin ? 'Register here →' : 'Sign in here →'}
-                    </a>
-                  </p>
-
-                  {!isLogin && (
-                    <label className="sp-field">
-                      Full name
-                      <input
-                        type="text"
-                        required
-                        placeholder="e.g. Rohan Malhotra"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                      />
-                    </label>
-                  )}
-
-                  <label className="sp-field">
-                    Work or trading email
-                    <input
-                      type="email"
-                      required
-                      placeholder="name@domain.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                    />
-                  </label>
-
-                  {!isLogin && (
-                    <label className="sp-field">
-                      Primary trading platform
-                      <select value={platform} onChange={(e) => setPlatform(e.target.value)}>
-                        <option value="MT5">MetaTrader 5 (MT5)</option>
-                        <option value="MT4">MetaTrader 4 (MT4)</option>
-                        <option value="Both">Both MT4 &amp; MT5</option>
-                      </select>
-                    </label>
-                  )}
-
-                  <label className="sp-field">
-                    Password
-                    <div style={{ position: 'relative', display: 'flex' }}>
-                      <input
-                        type={showPw ? 'text' : 'password'}
-                        required
-                        minLength={6}
-                        placeholder="Enter at least 6 characters"
-                        style={{ width: '100%', paddingRight: 64 }}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPw((s) => !s)}
-                        style={{
-                          position: 'absolute',
-                          right: 10,
-                          top: '50%',
-                          transform: 'translateY(-50%)',
-                          fontSize: 12,
-                          fontWeight: 600,
-                          color: 'var(--em2)',
-                          padding: '4px 6px',
-                        }}
-                      >
-                        {showPw ? 'Hide' : 'Show'}
-                      </button>
-                    </div>
-                  </label>
-
-                  <button type="submit" className="btn btn-gold" style={{ width: '100%', marginTop: 8 }}>
-                    {isLogin ? 'Preview sign-in' : 'Preview registration'}{' '}
-                    <svg>
-                      <use href="#arr" />
-                    </svg>
-                  </button>
-                </form>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

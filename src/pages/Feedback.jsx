@@ -1,3 +1,4 @@
+import { api } from '../session';
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, LockKeyhole, Mail } from 'lucide-react';
 import { EA_PRODUCTS } from '../data/siteData';
@@ -33,7 +34,16 @@ export function Feedback() {
   const [step, setStep] = useState(0);
   const score = rating + '/5 · ' + ratings[rating - 1];
   const body = ['Advisor: ' + advisor, 'Account: ' + account, 'Experience: ' + score, 'Topic: ' + topic, '', note.trim()].join('\n');
-  const draft = 'mailto:support@shenronglobal.ae?subject=' + encodeURIComponent(advisor + ' feedback · ' + topic) + '&body=' + encodeURIComponent(body);
+  const [receipt,setReceipt] = useState('');
+  const [error,setError] = useState('');
+  const [busy,setBusy] = useState(false);
+  async function send() {
+    setBusy(true);
+    setError('');
+    try { setReceipt((await api('feedback',{message:body})).id); }
+    catch(e) { setError(e.message); }
+    finally { setBusy(false); }
+  }
 
   function move(next) {
     setStep(next);
@@ -53,7 +63,7 @@ export function Feedback() {
       <div className="review-intro">
         <span className="imprint">Private feedback</span>
         <h2>Notes from<br/><em>your session.</em></h2>
-        <p>Tell us about an unexpected entry, a skipped trade or a setting you’d change. You can review the email before you send it.</p>
+        <p>Tell us about an unexpected entry, a skipped trade or a setting you’d change. You can review your feedback before you send it.</p>
         <a href="#relationship-manager">Need help with a trade? <ArrowUpRight size={17}/></a>
       </div>
       <div className="review-sheet">
@@ -66,7 +76,7 @@ export function Feedback() {
           <h2 tabIndex="-1">Rate your experience</h2>
           <div className="experience-settings">
             <label>Expert Advisor<select required value={advisor} onChange={event=>setAdvisor(event.target.value)}>
-              <option value="">Select a Dragon</option>
+              <option value="">Select an advisor</option>
               {Object.values(EA_PRODUCTS).map(product=><option key={product.id}>{product.name}</option>)}
             </select></label>
             <label>Account<select value={account} onChange={event=>setAccount(event.target.value)}>
@@ -104,11 +114,13 @@ export function Feedback() {
           <strong>{advisor} · {account}</strong>
           <div>{score} · {topic}</div>
           <p>{note}</p>
-          <small>Your email app will open a draft to support@shenronglobal.ae. You choose when to send it.</small>
-          <div className="response-actions">
-            <button onClick={()=>move(1)}><ArrowLeft size={16}/>Edit</button>
-            <a className="cover-action" href={draft}>Open email draft <Mail/></a>
-          </div>
+          {receipt ? <strong role="status">Feedback #{receipt} received. Thank you.</strong> : <>
+            {error && <p role="alert">{error}</p>}
+            <div className="response-actions">
+              <button disabled={busy} onClick={()=>move(1)}><ArrowLeft size={16}/>Edit</button>
+              <button className="cover-action" disabled={busy} onClick={send}>{busy?'Sending…':'Send feedback'} <Mail/></button>
+            </div>
+          </>}
         </div>}
         <small className="private-line"><LockKeyhole size={14}/>Private feedback for the Shenron team</small>
       </div>

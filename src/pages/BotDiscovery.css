@@ -70,7 +70,7 @@
 .print-number { display:flex; align-items:center; gap:5cqw; }
 .print-number::before,.print-number::after { content:'✦'; font-size:6cqw; }
 .print-border .market-engraving { width:93%; overflow:visible; }
-.print-border strong { font:italic 25cqw/.95 var(--f-hero-accent); letter-spacing:-.025em; }
+.print-border strong { font:italic 15cqw/.95 var(--f-hero-accent); letter-spacing:-.025em; }
 .print-caption { font-size:4.9cqw; letter-spacing:.08em; }
 .print-base {
   width:75%; display:flex; justify-content:space-between; align-items:center;
@@ -131,18 +131,18 @@
 :is(.finder,.platform-guide) h2 em { font:italic 1.1em/1 var(--f-hero-accent); color:var(--em2); letter-spacing:-.03em; }
 .finder-intro>p,.finder-match p,.platform-row p { color:#425b50; line-height:1.65; font-size:clamp(16px,1.15vw,19px); }
 .machine-tabs { display:grid; gap:10px; margin-top:30px; max-width:480px; }
-.machine-tabs button {
-  --alloy:#c68735; --gleam:#fff0af; --stamp:#633911;
+.machine-tabs a {
+  --alloy:#c3903c; --gleam:#fff1bc; --stamp:#5c3b10;
   display:flex; align-items:center; gap:14px; text-align:left;
   border-radius:15px; padding:12px 18px; font:630 clamp(15px,1.2vw,18px) var(--f-display);
   letter-spacing:-.02em; color:#183f32;
   border:1px solid #243c2b33; background:linear-gradient(150deg,#fffef9,#fffdf3b5);
   box-shadow:inset 0 0 0 3px #fff8, 0 8px 18px -14px #193a2f59;
 }
-.machine-tabs [data-dragon=ea-02] { --alloy:#348669; --gleam:#c7f1b9; --stamp:#103f2c; }
-.machine-tabs [data-dragon=ea-03] { --alloy:#717d84; --gleam:#edf4fa; --stamp:#182a36; }
-.machine-tabs button:hover { border-color:var(--alloy); }
-.machine-tabs button[aria-pressed=true] {
+.machine-tabs [data-dragon=ea-02] { --alloy:#419875; --gleam:#d3f1ce; --stamp:#103b2b; }
+.machine-tabs [data-dragon=ea-03] { --alloy:#16382f; --gleam:#486456; --stamp:#ffe5a2; }
+.machine-tabs a:hover { border-color:var(--alloy); }
+.machine-tabs a[data-current=true] {
   color:#fffef2; border-color:#0f3e30; box-shadow:inset 0 0 0 3px #174536, inset 0 0 0 4px var(--alloy),0 10px 20px -11px #0a382e85;
   background:repeating-radial-gradient(ellipse at -5% 125%,transparent 0 4px,#fff1 5px,transparent 6px),linear-gradient(125deg,#205e49,#0b3026);
 }
@@ -154,10 +154,10 @@
 }
 .advisor-coin svg { width:54%; height:54%; }
 
-.machine-tabs button>svg { margin-left:auto; }
+.machine-tabs a>svg { margin-left:auto; }
 .machine-tabs small { display:block; font:500 13px var(--f-body); opacity:.82; margin-top:2px; }
 .finder-match { display:grid; grid-template-columns:36% 1fr; align-items:center; gap:5%; margin-bottom:30px; }
-.finder-match .dragon-frame { box-shadow:0 18px 36px -24px #47250966; }
+.finder-match .advisor-symbol { box-shadow:0 18px 36px -24px #47250966; }
 .finder-match h3 { font:590 clamp(25px,2vw,34px)/1.1 var(--f-display); letter-spacing:-.035em; }
 .finder-match b { display:block; font-size:14px; line-height:1.5; margin:12px 0; font-weight:630; color:var(--em2); }
 .finder-match b span { white-space:nowrap; }
@@ -180,10 +180,10 @@
 @media(prefers-reduced-motion:no-preference) {
   .price-bar { transform-box:fill-box; transform-origin:bottom; animation:quote-in .32s ease-out calc(var(--seq) * 26ms) backwards; }
   .event-marker { animation:quote-mark .55s ease-out .62s backwards; }
-  .machine-tabs button { transition:box-shadow .24s,color .24s,border-color .24s; }
+  .machine-tabs a { transition:box-shadow .24s,color .24s,border-color .24s; }
   .advisor-coin { transition:transform .45s; }
-  .machine-tabs button:is(:hover,:focus-visible) .advisor-coin { transform:rotateY(30deg) rotate(-12deg); }
-  .finder-match .dragon-frame { animation:carve .65s ease-out; }
+  .machine-tabs a:is(:hover,:focus-visible) .advisor-coin { transform:rotateY(30deg) rotate(-12deg); }
+  .finder-match .advisor-symbol { animation:carve .65s ease-out; }
   .finder-match>div:last-child { animation:sh-arrive .5s; }
   .trade-verdict { animation:sh-arrive .42s ease; }
 }
@@ -206,7 +206,7 @@
 .platform-advisors { display:flex; flex-wrap:wrap; gap:8px 16px; justify-content:end; }
 .platform-advisors a { display:flex; align-items:center; font-weight:630; font-size:15px; gap:3px; padding:8px 0; border-bottom:2px solid #27815c; }
 .platform-advisors [data-dragon=ea-01] { border-color:#c38a3c; }
-.platform-advisors [data-dragon=ea-03] { border-color:#6c8594; }
+.platform-advisors [data-dragon=ea-03] { border-color:#284638; }
 .platform-advisors a:hover { color:var(--em2); }
 .platform-guide .tlink { margin-top:18px; }
 @media(max-width:1040px) {
@@ -217,8 +217,9 @@
 @media(max-width:860px) {
   .finder .wrap { max-width:660px; grid-template-columns:1fr; gap:30px; }
   .machine-tabs { max-width:none; grid-template-columns:repeat(3,1fr); gap:6px; }
-  .machine-tabs button { flex-direction:column; gap:6px; text-align:center; font-size:14px; padding:12px 5px; }
-  .machine-tabs button>svg,.machine-tabs small { display:none; }
+  .machine-tabs a { flex-direction:column; gap:6px; text-align:center; font-size:14px; padding:12px 5px; }
+  .machine-tabs a>svg { display:none; }
+  .machine-tabs small { font-size:11px; }
   .finder-match { margin-bottom:22px; }
   .platform-row { grid-template-columns:1fr auto; }
   .platform-row p,.platform-advisors { grid-column:1/-1; }
@@ -226,10 +227,10 @@
 }
 @media(max-width:540px) {
   :is(.finder,.platform-guide) .wrap { padding-inline:5%; }
-  .machine-tabs button { font-size:13px; justify-content:start; border-radius:12px; }
+  .machine-tabs a { font-size:13px; justify-content:start; border-radius:12px; }
   .finder-match { grid-template-columns:30% 1fr; }
   .finder-match>div:last-child { display:contents; }
-  .finder-match .dragon-frame { grid-row:span 2; }
+  .finder-match .advisor-symbol { grid-row:span 2; }
   .finder-match h3 { font-size:22px; align-self:end; }
   .finder-match b { font-size:12px; margin:0; align-self:start; }
   .finder-match p,.finder-match .tlink { grid-column:1/-1; }
@@ -245,7 +246,7 @@
 @media(max-width:375px) {
   .trade-machine { grid-template-columns:1fr; gap:10px; }
   .preview-plot { width:85%; margin:auto; }
-  .machine-tabs button { font-size:12px; }
+  .machine-tabs a { font-size:12px; }
 }
 @media(prefers-reduced-motion:no-preference) {
   @supports(animation-timeline:view()) {

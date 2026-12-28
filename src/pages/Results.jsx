@@ -3,11 +3,10 @@ import { useState } from 'react';
 import { ArrowUpRight, ArrowDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Feedback } from './Feedback';
 import { Engraving, Explore } from './Covers';
-import { TRADE_LEDGER } from '../data/siteData';
+import { trades } from '../data/sampleTrades';
 
-const trades = [...TRADE_LEDGER].reverse();
-const gain = trade => Number(trade.net.replace(/[$,]/g,''));
-const peak = Math.max(...trades.map(t=>Math.abs(gain(t))));
+const signedUSD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', signDisplay: 'always' });
+const peak = Math.max(...trades.map(t=>Math.abs(t.net)));
 
 function JournalCover() {
   const trade = trades.at(-1);
@@ -48,7 +47,7 @@ function JournalCover() {
 export function Results() {
   const [selected,select] = useState(trades.length-1);
   const trade = trades[selected];
-  const net = gain(trade);
+  const net = trade.net;
   const count = trades.length;
   return <>
     <JournalCover/>
@@ -63,9 +62,9 @@ export function Results() {
           <div className="record-graph">
             <div className="record-key"><strong>Net result per trade</strong><span>USD</span></div>
             <div className="record-columns" role="group" aria-label="Inspect simulated trades">
-              {trades.map((t,i)=><button key={t.id} aria-pressed={i===selected} className={gain(t)<0?'debit':''}
-                onClick={()=>select(i)} aria-label={t.ea+' trade '+t.id+' net '+t.net}>
-                <i style={{'--bar': (53*Math.abs(gain(t))/peak)+'%','--seq':i}}/>
+              {trades.map((t,i)=><button key={t.id} aria-pressed={i===selected} className={t.net<0?'debit':''}
+                onClick={()=>select(i)} aria-label={t.ea+' trade '+t.id+' net '+signedUSD.format(t.net)}>
+                <i style={{'--bar': (53*Math.abs(t.net)/peak)+'%','--seq':i}}/>
                 <span>{String(i+1).padStart(2,'0')}</span>
               </button>)}
             </div>
@@ -78,7 +77,7 @@ export function Results() {
             </div>
             <div key={trade.id} aria-live="polite">
               <h3>{trade.ea}</h3>
-              <output key={trade.id} className={net<0?'debit':''}>{trade.net}</output>
+              <output key={trade.id} className={net<0?'debit':''}>{signedUSD.format(net)}</output>
               <dl>
                 <div><dt>Order</dt><dd>{trade.side} · {trade.pair}</dd></div>
                 <div><dt>Entry → Exit</dt><dd>{trade.entry} → {trade.exit}</dd></div>
@@ -89,9 +88,9 @@ export function Results() {
           </div>
         </div>
         <nav className="record-links" aria-label="Performance reports">
-          <a href="#trading-history">Full sample ledger <ArrowUpRight/></a>
-          <a href="#backtesting">Replay a backtest <ArrowUpRight/></a>
-          <a href="#verified-records">Monthly examples <ArrowUpRight/></a>
+          <a href={'#'+trade.productId}>View {trade.ea} <ArrowUpRight/></a>
+          <a href={'#backtesting/'+trade.productId}>Market backtest <ArrowUpRight/></a>
+          <a href="#compare-eas">Compare advisors <ArrowUpRight/></a>
         </nav>
       </div>
     </section>

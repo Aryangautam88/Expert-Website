@@ -14,20 +14,23 @@
 .sc-hero-fill, .panel.summit {
   /* shenron-scenes contains three landscapes stacked vertically. Use only the first. */
   --wash: linear-gradient(90deg, #f8faf3f7, #f8faf3dc 31%, #f8faf34d 63%, #fff8e317);
-  background: var(--wash), url('/shenron-scenes.png') right top / 185% 300% no-repeat !important;
+  background: var(--wash), url('/shenron-scenes.png') right -3px top / 186% 305% no-repeat !important;
 }
 @media (min-width: 841px) {
   /* The zoom measures this panel before handing off to the interactive copy. */
   .sc-hero > .wrap > .panel.summit {
     height: auto;
-    min-height: clamp(450px, calc(100dvh - var(--header-h) - 36px), 740px);
+    min-height: clamp(450px, calc(100dvh - var(--header-h) - 48px), 860px);
     padding-block: clamp(20px, 6svh, 64px);
     border-radius: min(32px, 2.3vw);
   }
   .completed-hero .panel.summit {
-    border-color: transparent;
-    box-shadow: 0 32px 78px -56px rgba(16,62,47,.5);
+    border-color: #47655687;
+    box-shadow: inset 0 0 0 2px #fff9, 0 18px 48px -28px #143d3266;
   }
+}
+@media (prefers-reduced-motion: reduce) and (min-width:841px) {
+  .scene .sc-hero .panel.summit { border-color:#47655687; box-shadow:inset 0 0 0 2px #fff9, 0 18px 48px -28px #143d3266; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .scene .sc-hero .panel.summit {
@@ -53,7 +56,7 @@
   border-radius: 24px;
   background: #fffffff0;
   backdrop-filter: blur(16px);
-  border: 1px solid white;
+  border: 1px solid #244e3f55;
   box-shadow: 0 24px 66px -30px #0a261a59;
   min-width: 0;
 }

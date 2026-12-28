@@ -1,86 +1,14 @@
-import React, { useState } from 'react';
 import { Results } from './Results';
-import { ArrowUpRight } from 'lucide-react';
 import { BotCatalog } from './Features';
-import { Pricing } from './Pricing';
-import { StrategyTesting } from './StrategyTesting';
+import { Pricing, HomePricing } from './Pricing';
+import { SetupGuide } from './SetupGuide';
 import { SessionDemo } from './SessionDemo';
 import { Story } from './Editorial';
 import { Projection } from './Projection';
-import { DragonArt } from './DragonSections';
-import { advisorReport } from '../data/advisorReport';
-import { EA_PRODUCTS, LICENSE_PLANS as plans } from '../data/siteData';
 import { PageHero } from './PageShared';
 
-const advisors = Object.values(EA_PRODUCTS);
-
-function PlanDetails({ product }) {
-  if (!product) return <article className="sh-panel">
-    <span className="imprint">Custom development</span>
-    <h3>Bring your trading rules</h3>
-    <p>A custom quote depends on the number of symbols, timeframes, indicators and order types the EA needs to handle.</p>
-    <p>Send an annotated chart with the rules for sizing and closing a position. Include your preferred MetaTrader version so the desk can scope the build.</p>
-    <a className="tlink" href="#how">Explore the process <ArrowUpRight size={18}/></a>
-  </article>;
-  const report = advisorReport(product.id);
-  const rows = [
-    ['Avg. monthly return', report.monthly],
-    ['Win rate', report.winRate],
-    ['Max. equity drawdown', report.drawdown],
-    ['Minimum capital', report.capital],
-    ['Risk per trade', product.presets.Balanced.risk + ' · Balanced'],
-    ['Markets', product.specs[0][1].split(' (')[0]],
-    ['Timeframe', product.interval],
-    ['Platforms', product.specs[2][1]],
-  ];
-  return <article className="sh-panel plan-details">
-    <div className="plan-identity">
-      <div><span className="imprint">{product.market}</span><h3>{product.name}</h3></div>
-      <DragonArt product={product}/>
-    </div>
-    <div className="simulation-label">Sample backtest · {report.months} months</div>
-    <dl className="sh-metrics">{rows.map(([label,value])=>
-      <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    <a href={report.url} className="tlink">See simulation details <ArrowUpRight size={17}/></a>
-  </article>;
-}
-
 export function PlanSelector() {
-  const [index, setIndex] = useState(0);
-  const [suite, setSuite] = useState(false);
-  const product = advisors[index];
-  const suiteOnly = product?.id === 'ea-03';
-  const plan = !product ? plans[2] : plans[Number(suiteOnly || suite)];
-  return <section className="sec sh-store plan-section">
-    <div className="wrap">
-      <div className="sec-head">
-        <h2>Choose your <span className="grad">plan.</span></h2>
-        <p className="lede">Select an advisor to compare its trading rules, sample results and monthly license options.</p>
-      </div>
-      <div className="sh-options plan-tabs" role="group" aria-label="Select an advisor">
-        {[...advisors.map(item=>item.name.replace(/ EA$/, '')),plans[2].name].map((name,i)=>
-          <button key={name} aria-pressed={index===i} onClick={()=>setIndex(i)}>{name}</button>)}
-      </div>
-      <div className="sh-split plan-layout" aria-live="polite">
-        <PlanDetails key={index} product={product}/>
-        <article className="sh-panel plan-price">
-          {product && !suiteOnly && <div className="sh-options" role="group" aria-label="License coverage">
-            {plans.slice(0,2).map((item,i)=><button key={item.topic} aria-pressed={plan===item} onClick={()=>setSuite(i===1)}>{item.name}</button>)}
-          </div>}
-          <div className="price-body" key={plan.topic}>
-            <span className="imprint">{plan.monthly ? plan.name + ' · USD' : 'Custom development'}</span>
-            <strong className="sh-amount">{plan.monthly ? <>${plan.monthly} <small>/ month</small></> : 'By quote'}</strong>
-            {plan.topic==='single' && <p className="partner-rate"><b>${(plan.monthly/2).toFixed(2)} / month</b> with the eligible partner broker discount</p>}
-            <h3>{plan.topic==='single' ? product.name : plan.scope}</h3>
-            <p>{plan.topic==='single' ? 'Choose MT4 or MT5 for your selected advisor. Hosting is optional and billed separately.' : plan.details}</p>
-            <p className="price-note">Ask the desk to confirm account limits, setup support and update terms before payment.</p>
-          </div>
-          <a className="btn btn-gold" href={'#contact/'+plan.topic}>{plan.monthly?'Request license':'Request a quote'} <ArrowUpRight size={18}/></a>
-        </article>
-      </div>
-      {product && <p className="catalog-note">Simulated returns use a compounded monthly average. Live trading involves risk and can result in losses.</p>}
-    </div>
-  </section>;
+  return <HomePricing/>;
 }
 
 export function HomeCalculator() {
@@ -100,11 +28,13 @@ export function HomeCalculator() {
 const editorial = {
   terms: {
     label: 'Terms of service', title: 'Terms of', accent: 'service.',
-    intro: 'Final terms are pending publication. Request written terms for your license, support and any promotion before paying.',
+    intro: 'All three advisors are in development. A quote request records your interest and creates no order or payment obligation. We’ll supply full license terms before any sale.',
     cards: [
       ['License scope', 'Confirm which advisor, MetaTrader version, account and devices the license covers, and whether account transfers are available.'],
+      ['Partner discount', 'Approved partner accounts receive 50% off each monthly, quarterly or yearly EA license. The discount excludes broker fees, trading costs and external hosting.'],
+      ['Account data', 'We store your name, email, password hash and session records to run your account. Support requests and feedback are saved in our inbox. We use your broker, region and trading account ID to review eligibility. Contact support to request a correction or deletion.'],
       ['Delivery and support', 'Confirm what files and setup assistance are included, how updates are delivered and how to request help.'],
-      ['Payments and promotions', 'Confirm the final price, refund terms and any broker-offer eligibility in writing before making a payment.'],
+      ['Payments and refunds', 'The site does not collect payments. Confirm the final price, billing period and refund terms before purchasing.'],
     ],
     link: ['#relationship-manager', 'Request written terms'],
   },
@@ -118,7 +48,7 @@ export function StorePage({ page }) {
   if (page === 'bots') return <div className="page" data-page={page}>
     <BotCatalog />
     <SessionDemo />
-    <StrategyTesting/>
+    <SetupGuide/>
   </div>;
   if (page === 'results') return <div className="page" data-page={page}>
     <Results/>
